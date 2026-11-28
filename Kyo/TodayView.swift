@@ -323,8 +323,11 @@ struct TodayView: View {
                 .scrollIndicators(.hidden)
                 // The tab bar stays under the keyboard, so dragging the content down puts the keyboard away.
                 .scrollDismissesKeyboard(.interactively)
-                // Content fades softly under the status bar and the bars iOS floats over it.
-                .scrollEdgeEffectStyle(.soft, for: .all)
+                // Content fades softly under the tab bar. At the top it gets the firmer edge, so text
+                // scrolled under the status bar stays out from behind it. On iPhone Duo's outer display that
+                // status bar is a tall cluster of time, signal and battery.
+                .scrollEdgeEffectStyle(.soft, for: .bottom)
+                .scrollEdgeEffectStyle(.hard, for: .top)
                 .safeAreaInset(edge: .bottom, alignment: .trailing, spacing: 0) {
                     AddItemButton(
                         addTask: beginTaskDraft,

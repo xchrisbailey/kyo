@@ -16,6 +16,7 @@ struct TodayView: View {
     /// Where **Record memo** and **Write memo** (controls, Siri, Shortcuts) land.
     @ObservedObject private var quickCapture: QuickCaptureRouter
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @State private var activeSheet: TodayPreviewSheet?
     @State private var sheetAfterDismissal: TodayPreviewSheet?
     /// Which tab is selected. Kyo always launches into Today.
@@ -273,13 +274,13 @@ struct TodayView: View {
 
     /// Today's sections in their own scroll view.
     private var todayTab: some View {
-        mainScroll(showing: .today) { scrollProxy in
-            todaySections(scrollProxy: scrollProxy)
+        mainScroll(showing: .today) { scrollProxy, width in
+            todaySections(scrollProxy: scrollProxy, twoColumns: showsTwoColumns(width: width))
         }
     }
 
     private var monthTab: some View {
-        mainScroll(showing: .month) { _ in
+        mainScroll(showing: .month) { _, _ in
             topBar
                 .padding(.bottom, 17)
             MonthView(model: month, onOpen: { target in
@@ -303,15 +304,15 @@ struct TodayView: View {
     /// each time it's shown, except that + → Task from Month lands Today on the task draft.
     private func mainScroll<Content: View>(
         showing view: MainView,
-        @ViewBuilder content: @escaping (ScrollViewProxy) -> Content
+        @ViewBuilder content: @escaping (ScrollViewProxy, CGFloat) -> Content
     ) -> some View {
         ScrollViewReader { scrollProxy in
             GeometryReader { geometry in
                 ScrollView {
                     VStack(alignment: .leading, spacing: 0) {
-                        content(scrollProxy)
+                        content(scrollProxy, geometry.size.width)
                     }
-                    .frame(maxWidth: 680, alignment: .leading)
+                    .frame(maxWidth: view == .today && showsTwoColumns(width: geometry.size.width) ? 1120 : 680, alignment: .leading)
                     .frame(maxWidth: .infinity)
                     .padding(.horizontal, horizontalPadding(for: geometry.size.width))
                     .padding(.top, 12)
@@ -358,13 +359,40 @@ struct TodayView: View {
     }
 
     /// Everything Today shows in the scroll view. It stays a view of the same stores whether or not Month has
-    /// taken its place for a while, so nothing here is recreated by switching.
+    /// taken its place for a while, so nothing here is recreated by switching. Where there's room, such
+    /// as iPhone Duo's inner display or iPad, the sections sit in two columns under the header: what's
+    /// planned for today on the left, habits and memos on the right.
     @ViewBuilder
-    private func todaySections(scrollProxy: ScrollViewProxy) -> some View {
-        let tasks = taskList.tasksSection(projectsEnabled: projectsPreference.isEnabled)
-        let visibleProjects = taskList.projectSections(projectsEnabled: projectsPreference.isEnabled)
+    private func todaySections(scrollProxy: ScrollViewProxy, twoColumns: Bool) -> some View {
         header
         summaryStats
+        if twoColumns {
+            HStack(alignment: .top, spacing: 28) {
+                VStack(alignment: .leading, spacing: 0) {
+                    todayPlanSections(scrollProxy: scrollProxy)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                VStack(alignment: .leading, spacing: 0) {
+                    todayRoutineSections
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        } else {
+            todayPlanSections(scrollProxy: scrollProxy)
+            todayRoutineSections
+        }
+    }
+
+    /// Two columns once Today has a regular width and room for two readable columns.
+    private func showsTwoColumns(width: CGFloat) -> Bool {
+        horizontalSizeClass == .regular && width >= 900
+    }
+
+    /// Schedule, Tasks and Projects: what's planned for today.
+    @ViewBuilder
+    private func todayPlanSections(scrollProxy: ScrollViewProxy) -> some View {
+        let tasks = taskList.tasksSection(projectsEnabled: projectsPreference.isEnabled)
+        let visibleProjects = taskList.projectSections(projectsEnabled: projectsPreference.isEnabled)
         if schedule.showsSection {
             TodaySection(title: "Schedule", note: schedule.sectionNote, section: .schedule, sections: sections) {
                 ScheduleSectionContent(schedule: schedule)
@@ -438,6 +466,11 @@ struct TodayView: View {
                 }
             }
         }
+    }
+
+    /// Habits and Memos.
+    @ViewBuilder
+    private var todayRoutineSections: some View {
         TodaySection(
             title: "Habits",
             note: "Small steps, daily",

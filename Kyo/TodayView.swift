@@ -16,6 +16,7 @@ struct TodayView: View {
     /// Where **Record memo** and **Write memo** (controls, Siri, Shortcuts) land.
     @ObservedObject private var quickCapture: QuickCaptureRouter
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @State private var activeSheet: TodayPreviewSheet?
     @State private var sheetAfterDismissal: TodayPreviewSheet?
     /// Which tab is selected. Kyo always launches into Today.
@@ -273,27 +274,108 @@ struct TodayView: View {
 
     /// Today's sections in their own scroll view.
     private var todayTab: some View {
-        mainScroll(showing: .today) { scrollProxy in
-            todaySections(scrollProxy: scrollProxy)
+        mainScroll(showing: .today) { scrollProxy, width in
+            todaySections(scrollProxy: scrollProxy, twoColumns: showsTwoColumns(width: width))
         }
     }
 
+    /// Month in the main scroll view. On a partly folded iPhone Duo it splits at the fold instead: the
+    /// calendar on one side and the selected day on the other, each scrolling on its own, so the grid
+    /// never straddles the fold.
     private var monthTab: some View {
-        mainScroll(showing: .month) { _ in
+        GeometryReader { geometry in
+            if let fold = activeFold(in: geometry) {
+                foldedMonth(around: fold)
+            } else {
+                mainScroll(showing: .month) { _, _ in
+                    monthContent(.all)
+                }
+            }
+        }
+        // The Schedule section, which shows these on Today, isn't on screen under Month.
+        .sheet(item: Binding(
+            get: { schedule.presentedDetail },
+            set: { if $0 == nil { schedule.dismissDetail() } }
+        )) { detail in
+            EventDetailSheet(detail: detail)
+        }
+    }
+
+    @ViewBuilder
+    private func monthContent(_ part: MonthView.Part) -> some View {
+        if part != .day {
             topBar
                 .padding(.bottom, 17)
-            MonthView(model: month, onOpen: { target in
-                switch target {
-                case .memo(let id): activeSheet = .memo(id)
-                case .event(let id): schedule.open(id)
+        }
+        MonthView(model: month, part: part, onOpen: { target in
+            switch target {
+            case .memo(let id): activeSheet = .memo(id)
+            case .event(let id): schedule.open(id)
+            }
+        })
+    }
+
+    /// The fold's frame in `geometry` while iPhone Duo is partly folded. A fully open or closed Duo, and
+    /// every other device, has no active fold.
+    private func activeFold(in geometry: GeometryProxy) -> CGRect? {
+        guard #available(iOS 27.1, *) else { return nil }
+        return geometry.reservedRegions(kind: .division).first(where: \.isActive)?.frame
+    }
+
+    /// Month split at `fold`. Folded like a book, the fold runs down the middle and the calendar sits
+    /// beside the day; folded like a laptop, it runs across and the calendar sits above the day.
+    @ViewBuilder
+    private func foldedMonth(around fold: CGRect) -> some View {
+        Group {
+            if fold.height > fold.width {
+                HStack(spacing: 0) {
+                    monthPane { monthContent(.calendar) }
+                        .frame(width: max(fold.minX, 0))
+                    Color.clear
+                        .frame(width: fold.width)
+                    monthPane(withAddButton: true) { monthContent(.day) }
                 }
-            })
-            // The Schedule section, which shows these on Today, isn't on screen under Month.
-            .sheet(item: Binding(
-                get: { schedule.presentedDetail },
-                set: { if $0 == nil { schedule.dismissDetail() } }
-            )) { detail in
-                EventDetailSheet(detail: detail)
+            } else {
+                VStack(spacing: 0) {
+                    monthPane { monthContent(.calendar) }
+                        .frame(height: max(fold.minY, 0))
+                    Color.clear
+                        .frame(height: fold.height)
+                    monthPane(withAddButton: true) { monthContent(.day) }
+                }
+            }
+        }
+        .background(theme.screenBackground)
+    }
+
+    /// One side of a folded Month, scrolling on its own.
+    private func monthPane<Content: View>(
+        withAddButton: Bool = false,
+        @ViewBuilder content: () -> Content
+    ) -> some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                content()
+            }
+            .frame(maxWidth: 680, alignment: .leading)
+            .frame(maxWidth: .infinity)
+            .padding(.horizontal, 20)
+            .padding(.top, 12)
+            .padding(.bottom, 28)
+        }
+        .themedText()
+        .scrollIndicators(.hidden)
+        .scrollEdgeEffectStyle(.hard, for: .top)
+        .safeAreaInset(edge: .bottom, alignment: .trailing, spacing: 0) {
+            if withAddButton {
+                AddItemButton(
+                    addTask: beginTaskDraft,
+                    addHabit: { activeSheet = .habitForm },
+                    addWrittenMemo: { activeSheet = .composeMemo },
+                    addVoiceMemo: { isShowingRecorder = true }
+                )
+                .padding(.trailing, 20)
+                .padding(.bottom, 12)
             }
         }
     }
@@ -303,15 +385,15 @@ struct TodayView: View {
     /// each time it's shown, except that + → Task from Month lands Today on the task draft.
     private func mainScroll<Content: View>(
         showing view: MainView,
-        @ViewBuilder content: @escaping (ScrollViewProxy) -> Content
+        @ViewBuilder content: @escaping (ScrollViewProxy, CGFloat) -> Content
     ) -> some View {
         ScrollViewReader { scrollProxy in
             GeometryReader { geometry in
                 ScrollView {
                     VStack(alignment: .leading, spacing: 0) {
-                        content(scrollProxy)
+                        content(scrollProxy, geometry.size.width)
                     }
-                    .frame(maxWidth: 680, alignment: .leading)
+                    .frame(maxWidth: view == .today && showsTwoColumns(width: geometry.size.width) ? 1120 : 680, alignment: .leading)
                     .frame(maxWidth: .infinity)
                     .padding(.horizontal, horizontalPadding(for: geometry.size.width))
                     .padding(.top, 12)
@@ -358,13 +440,40 @@ struct TodayView: View {
     }
 
     /// Everything Today shows in the scroll view. It stays a view of the same stores whether or not Month has
-    /// taken its place for a while, so nothing here is recreated by switching.
+    /// taken its place for a while, so nothing here is recreated by switching. Where there's room, such
+    /// as iPhone Duo's inner display or iPad, the sections sit in two columns under the header: what's
+    /// planned for today on the left, habits and memos on the right.
     @ViewBuilder
-    private func todaySections(scrollProxy: ScrollViewProxy) -> some View {
-        let tasks = taskList.tasksSection(projectsEnabled: projectsPreference.isEnabled)
-        let visibleProjects = taskList.projectSections(projectsEnabled: projectsPreference.isEnabled)
+    private func todaySections(scrollProxy: ScrollViewProxy, twoColumns: Bool) -> some View {
         header
         summaryStats
+        if twoColumns {
+            HStack(alignment: .top, spacing: 28) {
+                VStack(alignment: .leading, spacing: 0) {
+                    todayPlanSections(scrollProxy: scrollProxy)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                VStack(alignment: .leading, spacing: 0) {
+                    todayRoutineSections
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        } else {
+            todayPlanSections(scrollProxy: scrollProxy)
+            todayRoutineSections
+        }
+    }
+
+    /// Two columns once Today has a regular width and room for two readable columns.
+    private func showsTwoColumns(width: CGFloat) -> Bool {
+        horizontalSizeClass == .regular && width >= 900
+    }
+
+    /// Schedule, Tasks and Projects: what's planned for today.
+    @ViewBuilder
+    private func todayPlanSections(scrollProxy: ScrollViewProxy) -> some View {
+        let tasks = taskList.tasksSection(projectsEnabled: projectsPreference.isEnabled)
+        let visibleProjects = taskList.projectSections(projectsEnabled: projectsPreference.isEnabled)
         if schedule.showsSection {
             TodaySection(title: "Schedule", note: schedule.sectionNote, section: .schedule, sections: sections) {
                 ScheduleSectionContent(schedule: schedule)
@@ -438,6 +547,11 @@ struct TodayView: View {
                 }
             }
         }
+    }
+
+    /// Habits and Memos.
+    @ViewBuilder
+    private var todayRoutineSections: some View {
         TodaySection(
             title: "Habits",
             note: "Small steps, daily",

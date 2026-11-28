@@ -314,10 +314,11 @@ struct TodayView: View {
     /// The scroll view each tab shows its content in, with the Add button floating over its bottom
     /// trailing corner, clear of the tab bar or sidebar wherever iOS puts it.
     private func mainScroll<Content: View>(@ViewBuilder content: () -> Content) -> some View {
-        GeometryReader { geometry in
+        let content = content()
+        return GeometryReader { geometry in
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    content()
+                    content
                 }
                 .frame(maxWidth: 680, alignment: .leading)
                 .frame(maxWidth: .infinity)

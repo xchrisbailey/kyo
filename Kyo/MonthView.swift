@@ -3,50 +3,70 @@ import SwiftUI
 /// Month: one calendar month as a grid, a legend under it, and the selected day's Day summary.
 /// It shows what `MonthModel` reports and changes nothing but the selection.
 struct MonthView: View {
+    /// Which part of Month a view shows. Month is shown whole, except on a partly folded iPhone Duo,
+    /// where the calendar and the selected day sit on either side of the fold.
+    enum Part {
+        case all
+        /// The header, the grid and the legend.
+        case calendar
+        /// The selected day's Day summary.
+        case day
+    }
+
     @Environment(\.theme) private var theme
     @ObservedObject var model: MonthModel
+    var part: Part = .all
     /// Called when a Day summary row that has a target is tapped.
     var onOpen: (MonthSummaryTarget) -> Void = { _ in }
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            header
-                .padding(.bottom, 18)
+            if part != .day {
+                calendar
+            }
+            if part != .calendar {
+                MonthDaySummaryView(summary: model.selectedSummary, onOpen: onOpen)
+                    .padding(.top, part == .all ? 24 : 0)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
 
-            VStack(spacing: 4) {
-                weekdayRow
-                ForEach(model.weeks) { week in
-                    HStack(spacing: 0) {
-                        ForEach(week.cells) { cell in
-                            if let day = cell.day {
-                                MonthDayCell(day: day) { model.select(day.date) }
-                            } else {
-                                Color.clear
-                                    .frame(maxWidth: .infinity, minHeight: 1)
-                                    .accessibilityHidden(true)
-                            }
+    /// The header, the grid and the legend under it.
+    @ViewBuilder
+    private var calendar: some View {
+        header
+            .padding(.bottom, 18)
+
+        VStack(spacing: 4) {
+            weekdayRow
+            ForEach(model.weeks) { week in
+                HStack(spacing: 0) {
+                    ForEach(week.cells) { cell in
+                        if let day = cell.day {
+                            MonthDayCell(day: day) { model.select(day.date) }
+                        } else {
+                            Color.clear
+                                .frame(maxWidth: .infinity, minHeight: 1)
+                                .accessibilityHidden(true)
                         }
                     }
                 }
             }
-            .padding(8)
-            // Seven columns can't hold accessibility-size text, so the grid stops growing at the largest
-            // standard size. The header, legend and Day summary keep scaling.
-            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-            .background(theme.listRow, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-            .contentShape(Rectangle())
-            .simultaneousGesture(swipe)
-            .accessibilityElement(children: .contain)
-            .accessibilityIdentifier("month-grid")
-
-            legend
-                .padding(.top, 12)
-
-            MonthDaySummaryView(summary: model.selectedSummary, onOpen: onOpen)
-                .padding(.top, 24)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(8)
+        // Seven columns can't hold accessibility-size text, so the grid stops growing at the largest
+        // standard size. The header, legend and Day summary keep scaling.
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+        .background(theme.listRow, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .contentShape(Rectangle())
+        .simultaneousGesture(swipe)
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("month-grid")
+
+        legend
+            .padding(.top, 12)
     }
 
     /// The month and year at full size, with the chevrons beside them and, away from the current month,

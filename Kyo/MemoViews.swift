@@ -402,7 +402,6 @@ struct MemoCardSheet: View {
         }
         .presentationDetents([.large])
         .presentationDragIndicator(.visible)
-        .presentationCornerRadius(32)
         .onChange(of: text) { _, newText in if !isReadOnly { onEdit(newText) } }
         // Typing a title is renaming; a generated title arriving in the field is not.
         .onChange(of: title) { _, newTitle in

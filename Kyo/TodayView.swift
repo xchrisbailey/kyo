@@ -18,7 +18,7 @@ struct TodayView: View {
     @Environment(\.scenePhase) private var scenePhase
     @State private var activeSheet: TodayPreviewSheet?
     @State private var sheetAfterDismissal: TodayPreviewSheet?
-    /// Which main view the bottom bar has selected. Kyo always launches into Today.
+    /// Which tab is selected. Kyo always launches into Today.
     @State private var mainView: MainView = .today
     @StateObject private var month: MonthModel
     /// Created when Today first appears, once the memo store exists.
@@ -82,149 +82,112 @@ struct TodayView: View {
     }
 
     var body: some View {
-        GeometryReader { geometry in
-            ScrollViewReader { scrollProxy in
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 0) {
-                        switch mainView {
-                        case .today:
-                            todaySections(scrollProxy: scrollProxy)
-                        case .month:
-                            topBar
-                                .padding(.bottom, 17)
-                            MonthView(model: month, onOpen: { target in
-                                switch target {
-                                case .memo(let id): activeSheet = .memo(id)
-                                case .event(let id): schedule.open(id)
-                                }
-                            })
-                            // The Schedule section, which shows these on Today, isn't on screen under Month.
-                            .sheet(item: Binding(
-                                get: { schedule.presentedDetail },
-                                set: { if $0 == nil { schedule.dismissDetail() } }
-                            )) { detail in
-                                EventDetailSheet(detail: detail)
-                            }
-                        }
-                    }
-                    .frame(maxWidth: 680, alignment: .leading)
-                    .frame(maxWidth: .infinity)
-                    .padding(.horizontal, horizontalPadding(for: geometry.size.width))
-                    .padding(.top, 12)
-                    .padding(.bottom, 28)
-                    .id("main-top")
+        // The system tab view, not a custom bar, so iOS lays it out for the space it has: a Liquid
+        // Glass tab bar on a compact iPhone, a vertical bar at the side on iPhone Duo's outer display,
+        // and a sidebar on iPad and on iPhone Duo's inner display.
+        TabView(selection: $mainView) {
+            Tab("Today", systemImage: "sun.max", value: MainView.today) {
+                todayTab
+            }
+            .accessibilityIdentifier("main-view-today")
+
+            Tab("Month", systemImage: "calendar", value: MainView.month) {
+                monthTab
+            }
+            .accessibilityIdentifier("main-view-month")
+        }
+        .tabViewStyle(.sidebarAdaptable)
+        // Where there's room for one, the tabs open in the sidebar rather than a bar along the top.
+        .defaultAdaptableTabBarPlacement(.sidebar)
+        // Switching to Month always opens on the current month.
+        .onChange(of: mainView) { _, view in
+            if view == .month { month.showCurrentMonth() }
+        }
+        .sheet(item: $activeSheet, onDismiss: openCaptureAfterSheetDismissal) { sheet in
+            switch sheet {
+            case .settings:
+                SettingsSheet(schedule: schedule, themes: .shared, palette: .shared, projectsPreference: projectsPreference, onOpenProjects: {
+                    sheetAfterDismissal = .allProjects
+                    activeSheet = nil
+                })
+            case .habitForm:
+                HabitFormSheet(onSave: { name, schedule in habitList.addHabit(name: name, schedule: schedule) != nil })
+            case .composeMemo:
+                WrittenMemoComposeSheet(
+                    projects: projects.projects,
+                    onSave: { text, photos, projectID in memoStore.addWrittenMemo(text: text, photos: photos, projectID: projectID) },
+                    onDraftChange: { composeHasDraft = $0 }
+                )
+            case .memo(let id):
+                if let memo = memoStore.memo(id: id) {
+                    MemoCardSheet(memo: memo, store: memoStore, languageModel: languageModel, taskList: taskList, projects: projects.projects)
                 }
-                .themedText()
-                .background(theme.screenBackground)
-                .scrollIndicators(.hidden)
-                .safeAreaInset(edge: .bottom, spacing: 0) {
-                    MainBottomBar(
-                        selected: mainView,
-                        select: select,
-                        addTask: beginTaskDraft,
-                        addHabit: { activeSheet = .habitForm },
-                        addWrittenMemo: { activeSheet = .composeMemo },
-                        addVoiceMemo: { isShowingRecorder = true }
+            case .later:
+                LaterSheet(taskList: taskList, languageModel: languageModel)
+            case .scheduleTaskDraft:
+                TaskSchedulingSheet(languageModel: languageModel, onConfirm: { date in
+                    guard createTaskDraft(plannedFor: date) else { return false }
+                    abandonTaskDraft()
+                    return true
+                })
+            case .scheduleTask(let id):
+                TaskSchedulingSheet(languageModel: languageModel, onConfirm: { taskList.deferTask(id: id, to: $0) != nil })
+            case .allProjects:
+                ProjectsSheet(projects: projects, sections: sections, languageModel: languageModel,
+                    voiceRecording: voiceRecording, onCaptureSurfaceChange: { projectCaptureSurface = $0 })
+            case .project(let id):
+                NavigationStack {
+                    ProjectDetailView(projectID: id, projects: projects, taskList: taskList,
+                        languageModel: languageModel, voiceRecording: voiceRecording,
+                        onCaptureSurfaceChange: { projectCaptureSurface = $0 }, sections: sections,
+                        onDone: { activeSheet = nil })
+                }
+            case .addProjectTask(let id):
+                ProjectTextForm(title: "Add task", field: "Task", identifier: "project-task") {
+                    projects.addTaskForToday(text: $0, to: id) != nil
+                }
+            case .newProject:
+                ProjectsSheet(projects: projects, sections: sections, startCreating: true,
+                    languageModel: languageModel, voiceRecording: voiceRecording,
+                    onCaptureSurfaceChange: { projectCaptureSurface = $0 })
+            case .allHabits:
+                HabitsSheet(habitList: habitList)
+            case .allMemos:
+                MemosSheet(memoStore: memoStore, languageModel: languageModel, taskList: taskList, projects: projects.projects)
+            case .editHabit(let id):
+                if let habit = habitList.habits.first(where: { $0.id == id }) {
+                    HabitFormSheet(
+                        habit: habit,
+                        onSave: { name, schedule in habitList.editHabit(id: id, name: name, schedule: schedule) != nil },
+                        onDelete: { habitList.deleteHabit(id: id) }
                     )
                 }
-                .sheet(item: $activeSheet, onDismiss: openCaptureAfterSheetDismissal) { sheet in
-                    switch sheet {
-                    case .settings:
-                        SettingsSheet(schedule: schedule, themes: .shared, palette: .shared, projectsPreference: projectsPreference, onOpenProjects: {
-                            sheetAfterDismissal = .allProjects
-                            activeSheet = nil
-                        })
-                    case .habitForm:
-                        HabitFormSheet(onSave: { name, schedule in habitList.addHabit(name: name, schedule: schedule) != nil })
-                    case .composeMemo:
-                        WrittenMemoComposeSheet(
-                            projects: projects.projects,
-                            onSave: { text, photos, projectID in memoStore.addWrittenMemo(text: text, photos: photos, projectID: projectID) },
-                            onDraftChange: { composeHasDraft = $0 }
-                        )
-                    case .memo(let id):
-                        if let memo = memoStore.memo(id: id) {
-                            MemoCardSheet(memo: memo, store: memoStore, languageModel: languageModel, taskList: taskList, projects: projects.projects)
-                        }
-                    case .later:
-                        LaterSheet(taskList: taskList, languageModel: languageModel)
-                    case .scheduleTaskDraft:
-                        TaskSchedulingSheet(languageModel: languageModel, onConfirm: { date in
-                            guard createTaskDraft(plannedFor: date) else { return false }
-                            abandonTaskDraft()
-                            return true
-                        })
-                    case .scheduleTask(let id):
-                        TaskSchedulingSheet(languageModel: languageModel, onConfirm: { taskList.deferTask(id: id, to: $0) != nil })
-                    case .allProjects:
-                        ProjectsSheet(projects: projects, sections: sections, languageModel: languageModel,
-                            voiceRecording: voiceRecording, onCaptureSurfaceChange: { projectCaptureSurface = $0 })
-                    case .project(let id):
-                        NavigationStack {
-                            ProjectDetailView(projectID: id, projects: projects, taskList: taskList,
-                                languageModel: languageModel, voiceRecording: voiceRecording,
-                                onCaptureSurfaceChange: { projectCaptureSurface = $0 }, sections: sections,
-                                onDone: { activeSheet = nil })
-                        }
-                    case .addProjectTask(let id):
-                        ProjectTextForm(title: "Add task", field: "Task", identifier: "project-task") {
-                            projects.addTaskForToday(text: $0, to: id) != nil
-                        }
-                    case .newProject:
-                        ProjectsSheet(projects: projects, sections: sections, startCreating: true,
-                            languageModel: languageModel, voiceRecording: voiceRecording,
-                            onCaptureSurfaceChange: { projectCaptureSurface = $0 })
-                    case .allHabits:
-                        HabitsSheet(habitList: habitList)
-                    case .allMemos:
-                        MemosSheet(memoStore: memoStore, languageModel: languageModel, taskList: taskList, projects: projects.projects)
-                    case .editHabit(let id):
-                        if let habit = habitList.habits.first(where: { $0.id == id }) {
-                            HabitFormSheet(
-                                habit: habit,
-                                onSave: { name, schedule in habitList.editHabit(id: id, name: name, schedule: schedule) != nil },
-                                onDelete: { habitList.deleteHabit(id: id) }
-                            )
-                        }
-                    }
-                }
-                .fullScreenCover(isPresented: $isShowingRecorder) {
-                    if let voiceRecording {
-                        VoiceRecorderView(session: voiceRecording, projects: projects.projects, onFinish: { isShowingRecorder = false })
-                    }
-                }
-                .confirmationDialog(
-                    "Delete this voice memo?",
-                    isPresented: Binding(
-                        get: { voiceMemoPendingDelete != nil },
-                        set: { if !$0 { voiceMemoPendingDelete = nil } }
-                    ),
-                    titleVisibility: .visible
-                ) {
-                    Button("Delete", role: .destructive) {
-                        if let id = voiceMemoPendingDelete { _ = memoStore.deleteMemo(id: id) }
-                        voiceMemoPendingDelete = nil
-                    }
-                } message: {
-                    Text("Its audio and transcript are removed. This can't be undone.")
-                }
-                .onDisappear(perform: abandonTaskDraft)
-                .onChange(of: sections.isCollapsed(.tasks)) { _, isCollapsed in
-                    // A hidden field mustn't keep the keyboard up. The draft text stays.
-                    if isCollapsed { isTaskDraftFocused = false }
-                }
-                // Today and Month share this scroll view, so each opens at its top, not where the other was left.
-                .onChange(of: mainView) {
-                    scrollProxy.scrollTo("main-top", anchor: .top)
-                }
-                .onChange(of: isShowingTaskDraft) { _, isShowing in
-                    if isShowing {
-                        withAnimation {
-                            scrollProxy.scrollTo("task-draft", anchor: .center)
-                        }
-                    }
-                }
             }
+        }
+        .fullScreenCover(isPresented: $isShowingRecorder) {
+            if let voiceRecording {
+                VoiceRecorderView(session: voiceRecording, projects: projects.projects, onFinish: { isShowingRecorder = false })
+            }
+        }
+        .confirmationDialog(
+            "Delete this voice memo?",
+            isPresented: Binding(
+                get: { voiceMemoPendingDelete != nil },
+                set: { if !$0 { voiceMemoPendingDelete = nil } }
+            ),
+            titleVisibility: .visible
+        ) {
+            Button("Delete", role: .destructive) {
+                if let id = voiceMemoPendingDelete { _ = memoStore.deleteMemo(id: id) }
+                voiceMemoPendingDelete = nil
+            }
+        } message: {
+            Text("Its audio and transcript are removed. This can't be undone.")
+        }
+        .onDisappear(perform: abandonTaskDraft)
+        .onChange(of: sections.isCollapsed(.tasks)) { _, isCollapsed in
+            // A hidden field mustn't keep the keyboard up. The draft text stays.
+            if isCollapsed { isTaskDraftFocused = false }
         }
         .environment(\.projectsEnabled, projectsPreference.isEnabled)
         .onChange(of: projectsPreference.isEnabled) { _, _ in
@@ -302,6 +265,89 @@ struct TodayView: View {
             habitList.refreshForCurrentDay()
             memoStore.refreshForCurrentDay()
             dayBoundaryRefreshToken += 1
+        }
+    }
+
+    /// Today's sections in their own scroll view.
+    private var todayTab: some View {
+        mainScroll(showing: .today) { scrollProxy in
+            todaySections(scrollProxy: scrollProxy)
+        }
+    }
+
+    private var monthTab: some View {
+        mainScroll(showing: .month) { _ in
+            topBar
+                .padding(.bottom, 17)
+            MonthView(model: month, onOpen: { target in
+                switch target {
+                case .memo(let id): activeSheet = .memo(id)
+                case .event(let id): schedule.open(id)
+                }
+            })
+            // The Schedule section, which shows these on Today, isn't on screen under Month.
+            .sheet(item: Binding(
+                get: { schedule.presentedDetail },
+                set: { if $0 == nil { schedule.dismissDetail() } }
+            )) { detail in
+                EventDetailSheet(detail: detail)
+            }
+        }
+    }
+
+    /// The scroll view each tab shows its content in, with the Add button floating over its bottom
+    /// trailing corner, clear of the tab bar or sidebar wherever iOS puts it. The tab opens at its top
+    /// each time it's shown, except that + → Task from Month lands Today on the task draft.
+    private func mainScroll<Content: View>(
+        showing view: MainView,
+        @ViewBuilder content: @escaping (ScrollViewProxy) -> Content
+    ) -> some View {
+        ScrollViewReader { scrollProxy in
+            GeometryReader { geometry in
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 0) {
+                        content(scrollProxy)
+                    }
+                    .frame(maxWidth: 680, alignment: .leading)
+                    .frame(maxWidth: .infinity)
+                    .padding(.horizontal, horizontalPadding(for: geometry.size.width))
+                    .padding(.top, 12)
+                    .padding(.bottom, 28)
+                    .id("main-top")
+                }
+                .themedText()
+                .background(theme.screenBackground)
+                .scrollIndicators(.hidden)
+                // The tab bar stays under the keyboard, so dragging the content down puts the keyboard away.
+                .scrollDismissesKeyboard(.interactively)
+                // Content fades softly under the status bar and the bars iOS floats over it.
+                .scrollEdgeEffectStyle(.soft, for: .all)
+                .safeAreaInset(edge: .bottom, alignment: .trailing, spacing: 0) {
+                    AddItemButton(
+                        addTask: beginTaskDraft,
+                        addHabit: { activeSheet = .habitForm },
+                        addWrittenMemo: { activeSheet = .composeMemo },
+                        addVoiceMemo: { isShowingRecorder = true }
+                    )
+                    .padding(.trailing, horizontalPadding(for: geometry.size.width))
+                    .padding(.bottom, 12)
+                }
+            }
+            .onChange(of: isShowingTaskDraft) { _, isShowing in
+                guard view == .today, isShowing else { return }
+                withAnimation { scrollProxy.scrollTo("task-draft", anchor: .center) }
+            }
+            .onChange(of: mainView) { _, shown in
+                guard shown == view else { return }
+                // + → Task from Month comes back to a draft row that may not appear again by itself.
+                if view == .today, revealTaskDraftWhenShown, isShowingTaskDraft {
+                    revealTaskDraftWhenShown = false
+                    isTaskDraftFocused = true
+                    withAnimation { scrollProxy.scrollTo("task-draft", anchor: .center) }
+                } else {
+                    scrollProxy.scrollTo("main-top", anchor: .top)
+                }
+            }
         }
     }
 
@@ -599,12 +645,6 @@ struct TodayView: View {
     }
 
     /// Switches the main content. Month opens on the current month with Today selected every time.
-    private func select(_ view: MainView) {
-        guard view != mainView else { return }
-        if view == .month { month.showCurrentMonth() }
-        mainView = view
-    }
-
     private func projectGroup(_ project: Project) -> some View {
         let tasks = projects.todayTasks(in: project.id)
         let collapsed = sections.isProjectCollapsed(project.id)
@@ -795,80 +835,43 @@ private struct TaskDraftRow: View {
     }
 }
 
-/// The main content the bottom bar switches between.
+/// The tabs Today and Month, which the tab bar or sidebar switches between.
 private enum MainView: String {
     case today
     case month
 }
 
-private struct MainBottomBar: View {
+/// The Add menu, a Liquid Glass button in the accent that floats over the content on Today and Month.
+private struct AddItemButton: View {
     @Environment(\.theme) private var theme
-    let selected: MainView
-    let select: (MainView) -> Void
     let addTask: () -> Void
     let addHabit: () -> Void
     let addWrittenMemo: () -> Void
     let addVoiceMemo: () -> Void
 
     var body: some View {
-        HStack(spacing: 8) {
-            switchButton(.today, title: "Today", systemImage: "sun.max")
-
-            Menu {
-                Button("Task", systemImage: "checkmark.circle", action: addTask)
-                    .accessibilityIdentifier("add-item-task")
-                Button("Habit", systemImage: "repeat", action: addHabit)
-                    .accessibilityIdentifier("add-item-habit")
-                Button("Written memo", systemImage: "text.alignleft", action: addWrittenMemo)
-                    .accessibilityIdentifier("add-item-written-memo")
-                Button("Voice memo", systemImage: "waveform", action: addVoiceMemo)
-                    .accessibilityIdentifier("add-item-voice-memo")
-            } label: {
-                Image(systemName: "plus")
-                    .font(.system(size: 26, weight: .medium))
-                    .foregroundStyle(theme.onAccentText)
-                    .frame(width: 52, height: 52)
-                    .background(theme.accent, in: Circle())
-                    .contentShape(Circle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel("Add an item")
-            .accessibilityHint("Adds a task, a habit or a memo")
-            .accessibilityIdentifier("add-item")
-
-            switchButton(.month, title: "Month", systemImage: "calendar")
-        }
-        .padding(6)
-        .frame(maxWidth: 430)
-        .background(.regularMaterial, in: Capsule())
-        .glassEffect(.regular, in: Capsule())
-        .padding(.horizontal, 20)
-        .padding(.top, 12)
-        .padding(.bottom, 8)
-        .frame(maxWidth: .infinity)
-    }
-
-    /// A button that shows `view`. The selected one is drawn in the accent on a pill.
-    private func switchButton(_ view: MainView, title: String, systemImage: String) -> some View {
-        let isSelected = selected == view
-        return Button { select(view) } label: {
-            VStack(spacing: 3) {
-                Image(systemName: systemImage)
-                    .font(.system(size: 22, weight: .medium))
-                Text(title)
-                    .font(.caption2.weight(.semibold))
-            }
-            .foregroundStyle(isSelected ? theme.accent : theme.secondaryText)
-            .frame(maxWidth: .infinity, minHeight: 54)
-            .background(isSelected ? theme.accent.opacity(0.09) : .clear, in: Capsule())
-            .contentShape(Capsule())
+        Menu {
+            Button("Task", systemImage: "checkmark.circle", action: addTask)
+                .accessibilityIdentifier("add-item-task")
+            Button("Habit", systemImage: "repeat", action: addHabit)
+                .accessibilityIdentifier("add-item-habit")
+            Button("Written memo", systemImage: "text.alignleft", action: addWrittenMemo)
+                .accessibilityIdentifier("add-item-written-memo")
+            Button("Voice memo", systemImage: "waveform", action: addVoiceMemo)
+                .accessibilityIdentifier("add-item-voice-memo")
+        } label: {
+            Image(systemName: "plus")
+                .font(.system(size: 24, weight: .medium))
+                .foregroundStyle(theme.onAccentText)
+                .frame(width: 56, height: 56)
+                .contentShape(Circle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(title)
-        .accessibilityAddTraits(isSelected ? .isSelected : [])
-        .accessibilityIdentifier("main-view-\(view.rawValue)")
+        .glassEffect(.regular.tint(theme.accent).interactive(), in: Circle())
+        .accessibilityLabel("Add an item")
+        .accessibilityHint("Adds a task, a habit or a memo")
+        .accessibilityIdentifier("add-item")
     }
-
 }
 
 private struct SummaryStat: View {

@@ -37,7 +37,6 @@ struct MemoTaskSheet: View {
                 }
             }
             .themedText()
-            .background(theme.sheetBackground)
             .themedNavigationTitle("Memo → Task")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

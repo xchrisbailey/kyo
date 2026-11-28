@@ -65,7 +65,7 @@ final class ThemeUITests: XCTestCase {
     /// Opens the Month, which starts on the current month, and returns how many months ahead of it
     /// the month is whose header is widest, which it then shows.
     private func showWidestMonthName(in app: XCUIApplication) -> Int {
-        app.buttons["main-view-month"].tap()
+        app.mainViewTab(.month).tap()
         let header = app.staticTexts["month-header"]
         XCTAssertTrue(header.waitForExistence(timeout: 10))
         var widest = (monthsAhead: 0, width: header.frame.width)
@@ -79,7 +79,7 @@ final class ThemeUITests: XCTestCase {
 
     /// Opens the Month and pages `monthsAhead` months from the current one.
     private func showMonth(_ monthsAhead: Int, in app: XCUIApplication) {
-        app.buttons["main-view-month"].tap()
+        app.mainViewTab(.month).tap()
         XCTAssertTrue(app.staticTexts["month-header"].waitForExistence(timeout: 10))
         for _ in 0..<monthsAhead { page(app, "month-next") }
     }

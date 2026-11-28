@@ -140,26 +140,21 @@ struct MemoAudioPlayerBar: View {
         .padding(.horizontal, 20)
         .padding(.vertical, 12)
         .frame(maxWidth: .infinity)
-        .background(barStyle)
+        .background { theme.barBackground }
         .overlay(alignment: .top) { separator }
+        // A theme with its own bar color keeps it; the system look is Liquid Glass.
+        .glassEffect(theme.barBackground == nil ? .regular : .identity, in: Rectangle())
         .onAppear { player.load(loadAudio(), fallbackDuration: duration) }
         .onDisappear { player.stop() }
     }
 
-    /// The theme's bar color, or the system material when it has none.
-    private var barStyle: AnyShapeStyle {
-        theme.barBackground.map { AnyShapeStyle($0) } ?? AnyShapeStyle(.regularMaterial)
-    }
-
-    /// A line in the theme's separator color over its bar color; the system's divider over the material.
+    /// A line in the theme's separator color over its bar color. Liquid Glass draws its own edge.
     @ViewBuilder
     private var separator: some View {
         if theme.barBackground != nil {
             Rectangle()
                 .fill(theme.separator)
                 .frame(height: 1 / displayScale)
-        } else {
-            Divider()
         }
     }
 

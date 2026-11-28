@@ -103,7 +103,7 @@ extension View {
         modifier(ThemedNavigationTitle(title: title))
     }
 
-    /// A list or form drawn on the theme's sheet background instead of iOS's own grouped one.
+    /// A list or form with no background of its own, so the sheet's Liquid Glass shows through.
     func themedListBackground() -> some View {
         modifier(ThemedListBackground())
     }
@@ -154,12 +154,9 @@ struct ThemedListGroup<Content: View>: View {
 }
 
 private struct ThemedListBackground: ViewModifier {
-    @Environment(\.theme) private var theme
-
     func body(content: Content) -> some View {
         content
             .scrollContentBackground(.hidden)
             .themedText()
-            .background(theme.sheetBackground)
     }
 }

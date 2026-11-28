@@ -225,7 +225,6 @@ struct WrittenMemoComposeSheet: View {
                 .padding(20)
             }
             .themedText()
-            .background(theme.sheetBackground)
             .themedNavigationTitle("Written memo")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -394,7 +393,6 @@ struct MemoCardSheet: View {
             .padding(20)
         }
         .themedText()
-        .background(theme.sheetBackground)
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if memo.kind == .voice {
                 MemoAudioPlayerBar(loadAudio: loadAudio, duration: memo.duration)
@@ -402,7 +400,6 @@ struct MemoCardSheet: View {
         }
         .presentationDetents([.large])
         .presentationDragIndicator(.visible)
-        .presentationCornerRadius(32)
         .onChange(of: text) { _, newText in if !isReadOnly { onEdit(newText) } }
         // Typing a title is renaming; a generated title arriving in the field is not.
         .onChange(of: title) { _, newTitle in

@@ -8,7 +8,7 @@ final class MonthEventUITests: XCTestCase {
         app.launchEnvironment["KYO_IN_MEMORY_STORE"] = "1"
         app.launchEnvironment["KYO_FAKE_CALENDAR"] = "full"
         app.launch()
-        let month = app.buttons["main-view-month"]
+        let month = app.mainViewTab(.month)
         XCTAssertTrue(month.waitForExistence(timeout: 10))
         month.tap()
 

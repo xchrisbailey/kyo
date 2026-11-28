@@ -35,7 +35,8 @@ struct Theme {
 struct Palette {
     /// Behind Today and the Month, and behind a full-screen cover.
     var screenBackground: UIColor
-    /// Behind a sheet and the lists inside one.
+    /// The surface sheet text is checked against for contrast. Sheets themselves show iOS's Liquid
+    /// Glass, so nothing draws this color behind them.
     var sheetBackground: UIColor
     /// The surface of a Today section and of a memo row.
     var card: UIColor

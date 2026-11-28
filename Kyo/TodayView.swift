@@ -268,31 +268,15 @@ struct TodayView: View {
         }
     }
 
-    /// Today's sections in their own scroll view, so Today keeps its place while Month is showing.
+    /// Today's sections in their own scroll view.
     private var todayTab: some View {
-        ScrollViewReader { scrollProxy in
-            mainScroll {
-                todaySections(scrollProxy: scrollProxy)
-            }
-            .onChange(of: isShowingTaskDraft) { _, isShowing in
-                if isShowing {
-                    withAnimation {
-                        scrollProxy.scrollTo("task-draft", anchor: .center)
-                    }
-                }
-            }
-            // + → Task from Month comes back to a draft row that may not appear again by itself.
-            .onChange(of: mainView) { _, view in
-                guard view == .today, revealTaskDraftWhenShown, isShowingTaskDraft else { return }
-                revealTaskDraftWhenShown = false
-                isTaskDraftFocused = true
-                withAnimation { scrollProxy.scrollTo("task-draft", anchor: .center) }
-            }
+        mainScroll(showing: .today) { scrollProxy in
+            todaySections(scrollProxy: scrollProxy)
         }
     }
 
     private var monthTab: some View {
-        mainScroll {
+        mainScroll(showing: .month) { _ in
             topBar
                 .padding(.bottom, 17)
             MonthView(model: month, onOpen: { target in
@@ -312,34 +296,57 @@ struct TodayView: View {
     }
 
     /// The scroll view each tab shows its content in, with the Add button floating over its bottom
-    /// trailing corner, clear of the tab bar or sidebar wherever iOS puts it.
-    private func mainScroll<Content: View>(@ViewBuilder content: () -> Content) -> some View {
-        let content = content()
-        return GeometryReader { geometry in
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    content
+    /// trailing corner, clear of the tab bar or sidebar wherever iOS puts it. The tab opens at its top
+    /// each time it's shown, except that + → Task from Month lands Today on the task draft.
+    private func mainScroll<Content: View>(
+        showing view: MainView,
+        @ViewBuilder content: @escaping (ScrollViewProxy) -> Content
+    ) -> some View {
+        ScrollViewReader { scrollProxy in
+            GeometryReader { geometry in
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 0) {
+                        content(scrollProxy)
+                    }
+                    .frame(maxWidth: 680, alignment: .leading)
+                    .frame(maxWidth: .infinity)
+                    .padding(.horizontal, horizontalPadding(for: geometry.size.width))
+                    .padding(.top, 12)
+                    .padding(.bottom, 28)
+                    .id("main-top")
                 }
-                .frame(maxWidth: 680, alignment: .leading)
-                .frame(maxWidth: .infinity)
-                .padding(.horizontal, horizontalPadding(for: geometry.size.width))
-                .padding(.top, 12)
-                .padding(.bottom, 28)
+                .themedText()
+                .background(theme.screenBackground)
+                .scrollIndicators(.hidden)
+                // The tab bar stays under the keyboard, so dragging the content down puts the keyboard away.
+                .scrollDismissesKeyboard(.interactively)
+                // Content fades softly under the status bar and the bars iOS floats over it.
+                .scrollEdgeEffectStyle(.soft, for: .all)
+                .safeAreaInset(edge: .bottom, alignment: .trailing, spacing: 0) {
+                    AddItemButton(
+                        addTask: beginTaskDraft,
+                        addHabit: { activeSheet = .habitForm },
+                        addWrittenMemo: { activeSheet = .composeMemo },
+                        addVoiceMemo: { isShowingRecorder = true }
+                    )
+                    .padding(.trailing, horizontalPadding(for: geometry.size.width))
+                    .padding(.bottom, 12)
+                }
             }
-            .themedText()
-            .background(theme.screenBackground)
-            .scrollIndicators(.hidden)
-            // Content fades softly under the status bar and the bars iOS floats over it.
-            .scrollEdgeEffectStyle(.soft, for: .all)
-            .safeAreaInset(edge: .bottom, alignment: .trailing, spacing: 0) {
-                AddItemButton(
-                    addTask: beginTaskDraft,
-                    addHabit: { activeSheet = .habitForm },
-                    addWrittenMemo: { activeSheet = .composeMemo },
-                    addVoiceMemo: { isShowingRecorder = true }
-                )
-                .padding(.trailing, horizontalPadding(for: geometry.size.width))
-                .padding(.bottom, 12)
+            .onChange(of: isShowingTaskDraft) { _, isShowing in
+                guard view == .today, isShowing else { return }
+                withAnimation { scrollProxy.scrollTo("task-draft", anchor: .center) }
+            }
+            .onChange(of: mainView) { _, shown in
+                guard shown == view else { return }
+                // + → Task from Month comes back to a draft row that may not appear again by itself.
+                if view == .today, revealTaskDraftWhenShown, isShowingTaskDraft {
+                    revealTaskDraftWhenShown = false
+                    isTaskDraftFocused = true
+                    withAnimation { scrollProxy.scrollTo("task-draft", anchor: .center) }
+                } else {
+                    scrollProxy.scrollTo("main-top", anchor: .top)
+                }
             }
         }
     }

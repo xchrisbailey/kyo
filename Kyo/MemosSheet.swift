@@ -29,7 +29,6 @@ struct MemosSheet: View {
                     .padding(.bottom, 28)
             }
             .themedText()
-            .background(theme.sheetBackground)
             .scrollDismissesKeyboard(.interactively)
             .themedNavigationTitle("Memos")
             .navigationBarTitleDisplayMode(.inline)

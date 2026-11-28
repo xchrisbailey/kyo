@@ -199,7 +199,8 @@ final class SectionCollapseUITests: XCTestCase {
 
     /// A section can be below the fold or behind the bottom bar after another section expands.
     private func tapSection(_ section: XCUIElement, in app: XCUIApplication) {
-        let scroll = app.scrollViews.firstMatch
+        // Today's own scroll view, not one of the keyboard's while a field is being typed in.
+        let scroll = app.scrollViews.containing(.button, identifier: section.identifier).firstMatch
         for _ in 0..<5 {
             let frame = section.frame
             let top = scroll.frame.minY

@@ -20,8 +20,8 @@ final class MonthUITests: XCTestCase {
 
     func testSwitchingToMonthAndBackKeepsTodaysTypedTaskAndOpensMonthOnTodayEachTime() throws {
         let app = launchApp()
-        let today = app.buttons["main-view-today"]
-        let month = app.buttons["main-view-month"]
+        let today = app.mainViewTab(.today)
+        let month = app.mainViewTab(.month)
         XCTAssertTrue(today.waitForExistence(timeout: 10))
         XCTAssertEqual(month.label, "Month")
         XCTAssertTrue(today.isSelected)
@@ -35,6 +35,11 @@ final class MonthUITests: XCTestCase {
         field.tap()
         field.typeText("Buy milk")
 
+        // The tab bar stays under the keyboard, so put the keyboard away by dragging Today down.
+        let todayScroll = app.scrollViews.containing(.textField, identifier: "new-task").firstMatch
+        todayScroll.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3))
+            .press(forDuration: 0.05, thenDragTo: todayScroll.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.95)))
+        XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: 10))
         month.tap()
 
         XCTAssertTrue(app.staticTexts["month-header"].waitForExistence(timeout: 10))
@@ -82,7 +87,7 @@ final class MonthUITests: XCTestCase {
 
     func testMemoSheetsOpenOverMonthAndLeaveYouThere() throws {
         let app = launchApp()
-        let month = app.buttons["main-view-month"]
+        let month = app.mainViewTab(.month)
         XCTAssertTrue(month.waitForExistence(timeout: 10))
         month.tap()
         XCTAssertTrue(app.staticTexts["month-header"].waitForExistence(timeout: 10))
@@ -94,13 +99,13 @@ final class MonthUITests: XCTestCase {
         app.buttons["memo-compose-cancel"].tap()
 
         XCTAssertTrue(app.staticTexts["month-header"].waitForExistence(timeout: 10))
-        XCTAssertTrue(app.buttons["main-view-month"].isSelected)
+        XCTAssertTrue(app.mainViewTab(.month).isSelected)
     }
 
     func testMonthAndTodayEachOpenAtTheTopWhateverTheOtherWasScrolledTo() throws {
         // At an accessibility text size Month is taller than the screen too, so it can't hide behind a clamped offset.
         let app = launchApp(textSize: "UICTContentSizeCategoryAccessibilityXXXL")
-        let month = app.buttons["main-view-month"]
+        let month = app.mainViewTab(.month)
         XCTAssertTrue(month.waitForExistence(timeout: 10))
         for index in 1...3 { addTask("Task \(index)", to: app) }
         app.swipeUp()
@@ -113,7 +118,7 @@ final class MonthUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["month-header"].isHittable)
         XCTAssertTrue(app.buttons[dayIdentifier()].isHittable)
 
-        app.buttons["main-view-today"].tap()
+        app.mainViewTab(.today).tap()
 
         let summary = app.descendants(matching: .any)["task-count-summary"]
         XCTAssertTrue(summary.waitForExistence(timeout: 10))
@@ -132,7 +137,7 @@ final class MonthUITests: XCTestCase {
 
     func testChevronsAndSwipesMoveBetweenMonthsAndJumpBackReturnsToTodayWithTheCurrentMonth() throws {
         let app = launchApp()
-        let month = app.buttons["main-view-month"]
+        let month = app.mainViewTab(.month)
         XCTAssertTrue(month.waitForExistence(timeout: 10))
         month.tap()
         let header = app.staticTexts["month-header"]
@@ -153,8 +158,8 @@ final class MonthUITests: XCTestCase {
         XCTAssertTrue(app.buttons[dayIdentifier(inMonthOffset: 1, day: 1)].isSelected, "the 1st stands in for a selection outside the month")
 
         // Away from the current month, switching to Today and back opens Month on the current month again.
-        app.buttons["main-view-today"].tap()
-        XCTAssertTrue(app.buttons["main-view-today"].isSelected)
+        app.mainViewTab(.today).tap()
+        XCTAssertTrue(app.mainViewTab(.today).isSelected)
         month.tap()
         XCTAssertTrue(header.waitForExistence(timeout: 10))
         XCTAssertEqual(header.label, currentHeader)
@@ -196,7 +201,7 @@ final class MonthUITests: XCTestCase {
 
     private func assertPagingAYearKeepsTheHeaderOnOneLineAndTheChevronsInPlace(textSize: String?) throws {
         let app = launchApp(textSize: textSize)
-        app.buttons["main-view-month"].tap()
+        app.mainViewTab(.month).tap()
         let header = app.staticTexts["month-header"]
         XCTAssertTrue(header.waitForExistence(timeout: 10))
         let oneLine = header.frame.height  // the current month, at full size
@@ -239,5 +244,24 @@ final class MonthUITests: XCTestCase {
         app.launchEnvironment["KYO_IN_MEMORY_STORE"] = "1"
         app.launch()
         return app
+    }
+}
+
+/// Today and Month, the two tabs of the main view.
+enum MainViewTab: String {
+    case today
+    case month
+
+    var title: String { rawValue.capitalized }
+}
+
+extension XCUIApplication {
+    /// A tab of the main view, by its `main-view-…` identifier. The system tab bar sometimes comes up
+    /// without the identifier Kyo sets on its tab items (about 1 launch in 4 on iOS 27.2), so a tab
+    /// button that has no identifier at all is matched by its title instead.
+    func mainViewTab(_ tab: MainViewTab) -> XCUIElement {
+        buttons.matching(NSPredicate(
+            format: "identifier == %@ OR (identifier == '' AND label == %@)", "main-view-\(tab.rawValue)", tab.title
+        )).firstMatch
     }
 }

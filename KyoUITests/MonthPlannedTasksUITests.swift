@@ -28,7 +28,7 @@ final class MonthPlannedTasksUITests: XCTestCase {
         wheels.element(boundBy: 2).adjust(toPickerWheelValue: formatter.string(from: date))
         app.buttons["task-scheduling-confirm"].tap()
         XCTAssertTrue(checkbox.waitForNonExistence(timeout: 10))
-        app.buttons["main-view-month"].tap()
+        app.mainViewTab(.month).tap()
         XCTAssertTrue(app.staticTexts["month-header"].waitForExistence(timeout: 10))
         if !calendar.isDate(date, equalTo: Date.now, toGranularity: .month) {
             app.buttons["month-next"].tap()

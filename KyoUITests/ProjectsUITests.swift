@@ -244,7 +244,7 @@ final class ProjectsUITests: XCTestCase {
         XCTAssertEqual(app.staticTexts["later-task-project-\(id)"].label, "Build Kyo")
         capture("project-task-unified-later", in: app)
         app.buttons["later-done"].tap()
-        app.buttons["main-view-month"].tap()
+        app.mainViewTab(.month).tap()
         let calendar = Calendar.current
         let date = try XCTUnwrap(calendar.date(byAdding: .day, value: 7, to: Date.now))
         if !calendar.isDate(date, equalTo: Date.now, toGranularity: .month) { app.buttons["month-next"].tap() }
@@ -260,7 +260,7 @@ final class ProjectsUITests: XCTestCase {
         XCTAssertEqual(summary.value as? String, "Planned")
         XCTAssertNotEqual(summary.elementType, .button)
         capture("project-task-read-only-month", in: app)
-        app.buttons["main-view-today"].tap()
+        app.mainViewTab(.today).tap()
         tapRevealed(app.buttons["section-link-tasks"], in: app)
         let returned = app.buttons["later-task-return-to-project-\(id)"]
         XCTAssertTrue(returned.waitForExistence(timeout: 5))

@@ -18,7 +18,7 @@ final class MonthMemoUITests: XCTestCase {
         XCTAssertTrue(memosHeader.waitForExistence(timeout: 10))
         XCTAssertEqual(memosHeader.label, "Memos, 1 memo")
 
-        app.buttons["main-view-month"].tap()
+        app.mainViewTab(.month).tap()
         XCTAssertTrue(app.staticTexts["month-header"].waitForExistence(timeout: 10))
         XCTAssertFalse(app.staticTexts["month-summary-empty"].exists)
         let parts = Calendar.current.dateComponents([.year, .month, .day], from: .now)

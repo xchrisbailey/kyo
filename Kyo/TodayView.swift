@@ -83,8 +83,8 @@ struct TodayView: View {
 
     var body: some View {
         // The system tab view, not a custom bar, so iOS lays it out for the space it has: a Liquid
-        // Glass tab bar on a compact iPhone, a vertical bar at the side on iPhone Duo's outer display,
-        // and a sidebar on iPad and on iPhone Duo's inner display.
+        // Glass tab bar on a compact iPhone and on iPhone Duo's outer display, and a sidebar on iPad
+        // and on iPhone Duo's inner display.
         TabView(selection: $mainView) {
             Tab("Today", systemImage: "sun.max", value: MainView.today) {
                 todayTab
@@ -99,6 +99,9 @@ struct TodayView: View {
         .tabViewStyle(.sidebarAdaptable)
         // Where there's room for one, the tabs open in the sidebar rather than a bar along the top.
         .defaultAdaptableTabBarPlacement(.sidebar)
+        // On iPhone Duo's outer display the tab bar stays a Liquid Glass bar along the bottom rather than
+        // moving to the side, where it leaves a narrow column of empty space beside Today and Month.
+        .horizontalBars()
         // Switching to Month always opens on the current month.
         .onChange(of: mainView) { _, view in
             if view == .month { month.showCurrentMonth() }
@@ -835,13 +838,25 @@ private struct TaskDraftRow: View {
     }
 }
 
+private extension View {
+    /// Keeps bars horizontal where iOS would otherwise stand them up at the side.
+    @ViewBuilder
+    func horizontalBars() -> some View {
+        if #available(iOS 27.1, *) {
+            toolbarVerticalBehavior(.disabled)
+        } else {
+            self
+        }
+    }
+}
+
 /// The tabs Today and Month, which the tab bar or sidebar switches between.
 private enum MainView: String {
     case today
     case month
 }
 
-/// The Add menu, a Liquid Glass button in the accent that floats over the content on Today and Month.
+/// The Add menu, a clear Liquid Glass button with an accent icon, floating over the content on Today and Month.
 private struct AddItemButton: View {
     @Environment(\.theme) private var theme
     let addTask: () -> Void
@@ -861,13 +876,13 @@ private struct AddItemButton: View {
                 .accessibilityIdentifier("add-item-voice-memo")
         } label: {
             Image(systemName: "plus")
-                .font(.system(size: 24, weight: .medium))
-                .foregroundStyle(theme.onAccentText)
+                .font(.system(size: 24, weight: .semibold))
+                .foregroundStyle(theme.accent)
                 .frame(width: 56, height: 56)
                 .contentShape(Circle())
         }
         .buttonStyle(.plain)
-        .glassEffect(.regular.tint(theme.accent).interactive(), in: Circle())
+        .glassEffect(.regular.interactive(), in: Circle())
         .accessibilityLabel("Add an item")
         .accessibilityHint("Adds a task, a habit or a memo")
         .accessibilityIdentifier("add-item")

@@ -99,6 +99,7 @@ final class ScreenshotUITests: XCTestCase {
             app.buttons["settings-button"].tap()
             reached = app.segmentedControls["palette-picker"].waitForExistence(timeout: 10)
         case "memos":
+            collapseSectionsAboveMemos(in: app)
             reached = reveal(app.buttons["section-link-memos"], in: app) && tap(app.buttons["section-link-memos"])
                 && app.searchFields.firstMatch.waitForExistence(timeout: 10)
         case "memo-detail":
@@ -125,7 +126,18 @@ final class ScreenshotUITests: XCTestCase {
         ScreenshotPlan.attachScreen(named: name, to: self)
     }
 
+    /// At the largest text sizes Today's Tasks rows fill the screen and stop swipes from scrolling
+    /// past them. The memo screens are sheets over Today, so collapsing the sections above Memos
+    /// changes little in the shot and brings the memos within reach.
+    private func collapseSectionsAboveMemos(in app: XCUIApplication) {
+        for section in ["schedule", "tasks", "habits"] {
+            let header = app.buttons["section-header-\(section)"]
+            if reveal(header, in: app), header.value as? String == "expanded" { header.tap() }
+        }
+    }
+
     private func openVoiceMemo(in app: XCUIApplication) -> Bool {
+        collapseSectionsAboveMemos(in: app)
         let row = app.buttons["memo-open-\(voiceMemoID)"]
         return reveal(row, in: app) && tap(row) && app.buttons["memo-audio-play"].waitForExistence(timeout: 10)
     }
@@ -140,7 +152,7 @@ final class ScreenshotUITests: XCTestCase {
 
     /// Swipes up until `element` can be tapped. Today is long at large text sizes, and on Today a row
     /// counts only once it's clear of the floating + button, which would take the tap.
-    private func reveal(_ element: XCUIElement, in app: XCUIApplication, onToday: Bool = true, attempts: Int = 12) -> Bool {
+    private func reveal(_ element: XCUIElement, in app: XCUIApplication, onToday: Bool = true, attempts: Int = 30) -> Bool {
         _ = element.waitForExistence(timeout: 5)
         func ready() -> Bool {
             guard element.exists, element.isHittable else { return false }

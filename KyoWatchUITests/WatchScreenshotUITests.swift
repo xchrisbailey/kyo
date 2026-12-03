@@ -54,8 +54,9 @@ final class WatchScreenshotUITests: XCTestCase {
         }
         if screen != "watch-today" {
             let record = app.buttons["memo-record"]
-            for _ in 0..<8 where !(record.exists && record.isHittable) {
-                app.swipeUp()
+            // Record sits below Tasks and Habits; the crown scrolls the list a row or two at a time.
+            for _ in 0..<30 where !(record.exists && record.isHittable) {
+                XCUIDevice.shared.rotateDigitalCrown(delta: 0.5)
             }
             guard record.exists && record.isHittable else {
                 fail("\(name): no Record button", in: app)

@@ -69,11 +69,11 @@ struct WatchRecorderView: View {
             HStack(spacing: 5) {
                 if session.phase == .paused {
                     Image(systemName: "pause.fill")
-                        .foregroundStyle(palette.warning.style)
+                        .foregroundStyle(palette.warningText.style)
                         .accessibilityHidden(true)
                     Text("Paused")
                         .font(.footnote.weight(.semibold))
-                        .foregroundStyle(palette.warning.style)
+                        .foregroundStyle(palette.warningText.style)
                 } else {
                     Circle()
                         .fill(palette.destructive.style)
@@ -91,7 +91,7 @@ struct WatchRecorderView: View {
             if session.isNearCap {
                 Label("Ends in \(Memo.formattedDuration(session.remaining))", systemImage: "exclamationmark.triangle.fill")
                     .font(.caption2.weight(.semibold))
-                    .foregroundStyle(palette.warning.style)
+                    .foregroundStyle(palette.warningText.style)
                     .accessibilityLabel("Recording ends in \(Int(session.remaining.rounded(.up))) seconds")
             } else {
                 WatchLevelMeter(levels: session.levels, isPaused: session.phase != .recording)

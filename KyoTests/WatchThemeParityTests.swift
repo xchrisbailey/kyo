@@ -43,6 +43,8 @@ final class WatchThemeParityTests: XCTestCase {
             assertEqual(watch.secondaryText, phone.secondaryText, "secondary text", theme: id)
             assertEqual(watch.warning, phone.warning, "warning", theme: id)
             assertEqual(watch.destructive, phone.destructive, "destructive", theme: id)
+            assertEqual(watch.warningText, phone.warningText, "warning text", theme: id)
+            assertEqual(watch.destructiveText, phone.destructiveText, "destructive text", theme: id)
             assertEqual(watch.onAccent, phone.onAccentText, "label on accent", theme: id)
             assertEqual(watch.onWarning, phone.onWarning, "label on warning", theme: id)
             assertEqual(watch.onDestructive, phone.onDestructive, "label on destructive", theme: id)
@@ -115,6 +117,8 @@ final class WatchThemeContrastTests: XCTestCase {
     func testWarningAndDestructiveMeetThreeToOneOnEverySurface() throws {
         try assertContrast("warning", \.warning, on: surfaces, floor: 3)
         try assertContrast("destructive", \.destructive, on: surfaces, floor: 3)
+        try assertContrast("warning text", \.warningText, on: surfaces, floor: 3)
+        try assertContrast("destructive text", \.destructiveText, on: surfaces, floor: 3)
     }
 
     func testTheLabelOfAFilledButtonMeetsThreeToOneAgainstItsFill() throws {

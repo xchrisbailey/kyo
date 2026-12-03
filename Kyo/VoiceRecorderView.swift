@@ -96,7 +96,7 @@ struct VoiceRecorderView: View {
                             .foregroundStyle(theme.warningText)
                     } else {
                         Circle()
-                            .fill(theme.destructiveText)
+                            .fill(theme.destructive)
                             .frame(width: 9, height: 9)
                             .accessibilityHidden(true)
                     }

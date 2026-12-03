@@ -92,9 +92,14 @@ struct WatchPalette: Sendable {
     let accent: WatchPaletteColor
     let primaryText: WatchPaletteColor
     let secondaryText: WatchPaletteColor
+    /// A warning fill.
     let warning: WatchPaletteColor
-    /// Also colors recording.
+    /// Text or a glyph in the warning color, drawn on a background and not on a warning fill.
+    let warningText: WatchPaletteColor
+    /// A destructive fill. Also colors recording.
     let destructive: WatchPaletteColor
+    /// Text or a glyph in the destructive color, drawn on a background and not on a destructive fill.
+    let destructiveText: WatchPaletteColor
     /// The tint of a task row's Edit swipe action. watchOS draws a swipe action's glyph in white
     /// whatever a view sets, so a tint that is light on black, as Bedrock's, Neko's and Techo's
     /// accents are, leaves the glyph unreadable. Those themes keep the system blue, as the Kyo theme
@@ -134,7 +139,9 @@ struct WatchPalette: Sendable {
         primaryText: .system(.primary),
         secondaryText: .system(.secondary, style: HierarchicalShapeStyle.secondary),
         warning: .system(.orange),
+        warningText: .system(.orange),
         destructive: .system(.red),
+        destructiveText: .system(.red),
         editTint: .system(.blue),
         onAccent: nil,
         onWarning: nil,
@@ -155,7 +162,9 @@ extension WatchPalette {
         primaryText: .bedrock(Bedrock.Palette.graphite50),
         secondaryText: .bedrock(Bedrock.Palette.paper300),
         warning: .bedrock(Bedrock.Palette.amber400),
+        warningText: .bedrock(Bedrock.Palette.amber300),
         destructive: .bedrock(Bedrock.Palette.crimson400),
+        destructiveText: .bedrock(Bedrock.Palette.crimson300),
         editTint: .system(.blue),
         onAccent: .bedrock(Bedrock.Palette.indigo900),
         onWarning: .bedrock(Bedrock.Palette.graphite900),
@@ -173,7 +182,9 @@ extension WatchPalette {
         primaryText: .fixed(hex: 0xcdd6f4),
         secondaryText: .fixed(hex: 0xbac2de),
         warning: .fixed(hex: 0xfab387),
+        warningText: .fixed(hex: 0xfab387),
         destructive: .fixed(hex: 0xf38ba8),
+        destructiveText: .fixed(hex: 0xf38ba8),
         editTint: .system(.blue),
         onAccent: .fixed(hex: 0x1e1e2e),
         onWarning: .fixed(hex: 0x1e1e2e),
@@ -191,7 +202,9 @@ extension WatchPalette {
         primaryText: .fixed(hex: 0xeef0e4),
         secondaryText: .fixed(hex: 0xb8c2b6),
         warning: .fixed(hex: 0xf0a265),
+        warningText: .fixed(hex: 0xf0a265),
         destructive: .fixed(hex: 0xf0877d),
+        destructiveText: .fixed(hex: 0xf0877d),
         editTint: .system(.blue),
         onAccent: .fixed(hex: 0x1d2a26),
         onWarning: .fixed(hex: 0x1d2a26),

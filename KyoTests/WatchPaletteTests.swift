@@ -16,7 +16,9 @@ final class WatchPaletteTests: XCTestCase {
             primaryText: fixed(0.7),
             secondaryText: fixed(0.8),
             warning: fixed(0.9),
+            warningText: fixed(0.95),
             destructive: fixed(1.0),
+            destructiveText: fixed(0.85),
             editTint: fixed(0.3),
             onAccent: fixed(0.1),
             onWarning: fixed(0.15),
@@ -32,6 +34,8 @@ final class WatchPaletteTests: XCTestCase {
         XCTAssertEqual(palette.secondaryText.components, .init(red: 0.8, green: 0.4, blue: 0.2, opacity: 1))
         XCTAssertEqual(palette.warning.components, .init(red: 0.9, green: 0.45, blue: 0.225, opacity: 1))
         XCTAssertEqual(palette.destructive.components, .init(red: 1.0, green: 0.5, blue: 0.25, opacity: 1))
+        XCTAssertEqual(palette.warningText.components, .init(red: 0.95, green: 0.475, blue: 0.2375, opacity: 1))
+        XCTAssertEqual(palette.destructiveText.components, .init(red: 0.85, green: 0.425, blue: 0.2125, opacity: 1))
         XCTAssertEqual(palette.editTint.components, .init(red: 0.3, green: 0.15, blue: 0.075, opacity: 1))
         XCTAssertEqual(palette.onAccent?.components, .init(red: 0.1, green: 0.05, blue: 0.025, opacity: 1))
         XCTAssertEqual(palette.onWarning?.components, .init(red: 0.15, green: 0.075, blue: 0.0375, opacity: 1))
@@ -42,8 +46,8 @@ final class WatchPaletteTests: XCTestCase {
         let palette = WatchPalette(
             themeID: "test",
             card: fixed(0.1), listRow: fixed(0.1), divider: fixed(0.1), accent: fixed(0.1),
-            primaryText: fixed(0.1), secondaryText: fixed(0.1), warning: fixed(0.1),
-            destructive: fixed(0.1), editTint: fixed(0.1),
+            primaryText: fixed(0.1), secondaryText: fixed(0.1), warning: fixed(0.1), warningText: fixed(0.1),
+            destructive: fixed(0.1), destructiveText: fixed(0.1), editTint: fixed(0.1),
             onAccent: nil, onWarning: nil, onDestructive: nil
         )
 

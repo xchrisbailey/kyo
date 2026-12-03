@@ -1,0 +1,83 @@
+#!/usr/bin/env swift
+// Lists the team's signing certificates through the App Store Connect API. Read-only: it never
+// creates or revokes anything, so it is safe to run when a TestFlight build fails at signing.
+//
+//   scripts/asc-certificates
+//
+// Credentials come from the environment, or from ~/.config/kyo/asc.env (KEY=value lines):
+//   ASC_KEY_ID       the API key's ID
+//   ASC_ISSUER_ID    the team's issuer ID
+//   ASC_KEY_PATH     optional; defaults to ~/.appstoreconnect/private_keys/AuthKey_<ASC_KEY_ID>.p8
+import CryptoKit
+import Foundation
+
+func fail(_ message: String) -> Never {
+    FileHandle.standardError.write(Data("asc-certificates: \(message)\n".utf8))
+    exit(1)
+}
+
+let home = FileManager.default.homeDirectoryForCurrentUser.path
+var settings = ProcessInfo.processInfo.environment
+if let file = try? String(contentsOfFile: "\(home)/.config/kyo/asc.env", encoding: .utf8) {
+    for line in file.split(separator: "\n") {
+        let trimmed = line.trimmingCharacters(in: .whitespaces)
+        guard !trimmed.hasPrefix("#"), let eq = trimmed.firstIndex(of: "=") else { continue }
+        let key = trimmed[..<eq].replacingOccurrences(of: "export ", with: "")
+        let value = trimmed[trimmed.index(after: eq)...].trimmingCharacters(in: CharacterSet(charactersIn: "\"' "))
+        // The environment wins over the file.
+        if settings[key] == nil { settings[key] = value }
+    }
+}
+guard let keyID = settings["ASC_KEY_ID"], let issuer = settings["ASC_ISSUER_ID"] else {
+    fail("set ASC_KEY_ID and ASC_ISSUER_ID, in the environment or ~/.config/kyo/asc.env")
+}
+let keyPath = settings["ASC_KEY_PATH"] ?? "\(home)/.appstoreconnect/private_keys/AuthKey_\(keyID).p8"
+guard let pem = try? String(contentsOfFile: keyPath, encoding: .utf8) else { fail("no key at \(keyPath)") }
+let key: P256.Signing.PrivateKey
+do { key = try P256.Signing.PrivateKey(pemRepresentation: pem) } catch { fail("can't read the key at \(keyPath): \(error)") }
+
+func base64URL(_ data: Data) -> String {
+    data.base64EncodedString().replacingOccurrences(of: "+", with: "-")
+        .replacingOccurrences(of: "/", with: "_").replacingOccurrences(of: "=", with: "")
+}
+let now = Int(Date().timeIntervalSince1970)
+let header = base64URL(try! JSONSerialization.data(withJSONObject: ["alg": "ES256", "kid": keyID, "typ": "JWT"]))
+let claims = base64URL(try! JSONSerialization.data(withJSONObject: [
+    "iss": issuer, "iat": now, "exp": now + 600, "aud": "appstoreconnect-v1",
+] as [String: Any]))
+let signature = try! key.signature(for: Data("\(header).\(claims)".utf8))
+let token = "\(header).\(claims).\(base64URL(signature.rawRepresentation))"
+
+var request = URLRequest(url: URL(string:
+    "https://api.appstoreconnect.apple.com/v1/certificates?limit=200&fields[certificates]=displayName,name,certificateType,expirationDate,serialNumber")!)
+request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+
+struct Page: Decodable {
+    struct Certificate: Decodable {
+        struct Attributes: Decodable {
+            let displayName: String?
+            let name: String?
+            let certificateType: String
+            let expirationDate: String?
+            let serialNumber: String?
+        }
+        let id: String
+        let attributes: Attributes
+    }
+    let data: [Certificate]
+}
+
+let (body, response) = try await URLSession.shared.data(for: request)
+guard (response as? HTTPURLResponse)?.statusCode == 200 else {
+    fail("App Store Connect answered \((response as? HTTPURLResponse)?.statusCode ?? 0): \(String(decoding: body, as: UTF8.self))")
+}
+let certificates = try JSONDecoder().decode(Page.self, from: body).data
+    .sorted { ($0.attributes.certificateType, $0.attributes.expirationDate ?? "") < ($1.attributes.certificateType, $1.attributes.expirationDate ?? "") }
+print("TYPE\tEXPIRES\tNAME\tSERIAL\tID")
+for certificate in certificates {
+    let a = certificate.attributes
+    print([a.certificateType, String((a.expirationDate ?? "").prefix(10)), a.displayName ?? a.name ?? "", a.serialNumber ?? "", certificate.id].joined(separator: "\t"))
+}
+// Automatic signing on a CI runner creates one of these per run, and they count toward the limit.
+let fromAPI = certificates.filter { $0.attributes.certificateType == "DEVELOPMENT" && ($0.attributes.displayName ?? $0.attributes.name) == "Created via API" }
+print("\n\(certificates.count) certificates, \(fromAPI.count) development certificates created via API (CI runs).")

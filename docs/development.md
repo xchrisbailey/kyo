@@ -167,3 +167,5 @@ Archive and export use the same App Store Connect API key for automatic provisio
 - `ASC_KEY_P8`: the full contents of the downloaded `.p8` file.
 
 Until all three exist, the upload job skips itself with a notice and the run stays green. The app record for `computer.srcery.kyo` must already exist in App Store Connect. If a run fails, the `xcodebuild-logs` artifact holds the archive and export logs.
+
+Automatic signing creates an Apple Development certificate on every run (#296), and a run fails at **Archive** with "Your account has reached the maximum number of certificates" once the team's limit is full. `scripts/asc-certificates` lists the team's certificates without changing anything. Those named "Created via API" come from CI runs and are safe to revoke in the Developer portal. The script reads `ASC_KEY_ID` and `ASC_ISSUER_ID` from the environment or `~/.config/kyo/asc.env`, and the key from `~/.appstoreconnect/private_keys/AuthKey_<ASC_KEY_ID>.p8` (or `ASC_KEY_PATH`).

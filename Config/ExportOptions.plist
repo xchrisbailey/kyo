@@ -7,7 +7,20 @@
 	<key>destination</key>
 	<string>upload</string>
 	<key>signingStyle</key>
-	<string>automatic</string>
+	<string>manual</string>
+	<key>signingCertificate</key>
+	<string>Apple Distribution</string>
+	<key>provisioningProfiles</key>
+	<dict>
+		<key>computer.srcery.kyo</key>
+		<string>Kyo CI App</string>
+		<key>computer.srcery.kyo.widgets</key>
+		<string>Kyo CI Widgets</string>
+		<key>computer.srcery.kyo.watchkitapp</key>
+		<string>Kyo CI Watch</string>
+		<key>computer.srcery.kyo.watchkitapp.widgets</key>
+		<string>Kyo CI Watch Widgets</string>
+	</dict>
 	<key>teamID</key>
 	<string>5U2B7W5F39</string>
 	<key>manageAppVersionAndBuildNumber</key>

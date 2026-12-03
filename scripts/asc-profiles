@@ -1,0 +1,142 @@
+#!/usr/bin/env swift
+// Lists the team's provisioning profiles through the App Store Connect API, or installs named ones.
+// It never creates, edits or deletes a profile.
+//
+//   scripts/asc-profiles                              list every profile
+//   scripts/asc-profiles --install <dir> <name>...    write each named profile to <dir>/<uuid>.mobileprovision
+//
+// --install fails unless every name matches exactly one active App Store profile, so a profile that
+// was invalidated (its certificate revoked, or its App ID's capabilities changed) stops the TestFlight
+// run before the archive rather than partway through it.
+//
+// Credentials come from the environment, or from ~/.config/kyo/asc.env (KEY=value lines):
+//   ASC_KEY_ID       the API key's ID
+//   ASC_ISSUER_ID    the team's issuer ID
+//   ASC_KEY_PATH     optional; defaults to ~/.appstoreconnect/private_keys/AuthKey_<ASC_KEY_ID>.p8
+import CryptoKit
+import Foundation
+
+func fail(_ message: String) -> Never {
+    FileHandle.standardError.write(Data("asc-profiles: \(message)\n".utf8))
+    exit(1)
+}
+
+var arguments = Array(CommandLine.arguments.dropFirst())
+var installDirectory: String?
+if arguments.first == "--install" {
+    guard arguments.count >= 3 else { fail("usage: scripts/asc-profiles --install <dir> <name>...") }
+    installDirectory = arguments[1]
+    arguments = Array(arguments.dropFirst(2))
+} else if !arguments.isEmpty {
+    fail("usage: scripts/asc-profiles [--install <dir> <name>...]")
+}
+
+let home = FileManager.default.homeDirectoryForCurrentUser.path
+var settings = ProcessInfo.processInfo.environment
+if let file = try? String(contentsOfFile: "\(home)/.config/kyo/asc.env", encoding: .utf8) {
+    for line in file.split(separator: "\n") {
+        let trimmed = line.trimmingCharacters(in: .whitespaces)
+        guard !trimmed.hasPrefix("#"), let eq = trimmed.firstIndex(of: "=") else { continue }
+        let key = trimmed[..<eq].replacingOccurrences(of: "export ", with: "")
+        let value = trimmed[trimmed.index(after: eq)...].trimmingCharacters(in: CharacterSet(charactersIn: "\"' "))
+        // The environment wins over the file.
+        if settings[key] == nil { settings[key] = value }
+    }
+}
+guard let keyID = settings["ASC_KEY_ID"], let issuer = settings["ASC_ISSUER_ID"] else {
+    fail("set ASC_KEY_ID and ASC_ISSUER_ID, in the environment or ~/.config/kyo/asc.env")
+}
+let keyPath = settings["ASC_KEY_PATH"] ?? "\(home)/.appstoreconnect/private_keys/AuthKey_\(keyID).p8"
+guard let pem = try? String(contentsOfFile: keyPath, encoding: .utf8) else { fail("no key at \(keyPath)") }
+let key: P256.Signing.PrivateKey
+do { key = try P256.Signing.PrivateKey(pemRepresentation: pem) } catch { fail("can't read the key at \(keyPath): \(error)") }
+
+func base64URL(_ data: Data) -> String {
+    data.base64EncodedString().replacingOccurrences(of: "+", with: "-")
+        .replacingOccurrences(of: "/", with: "_").replacingOccurrences(of: "=", with: "")
+}
+let now = Int(Date().timeIntervalSince1970)
+let header = base64URL(try! JSONSerialization.data(withJSONObject: ["alg": "ES256", "kid": keyID, "typ": "JWT"]))
+let claims = base64URL(try! JSONSerialization.data(withJSONObject: [
+    "iss": issuer, "iat": now, "exp": now + 600, "aud": "appstoreconnect-v1",
+] as [String: Any]))
+let signature = try! key.signature(for: Data("\(header).\(claims)".utf8))
+let token = "\(header).\(claims).\(base64URL(signature.rawRepresentation))"
+
+var request = URLRequest(url: URL(string:
+    "https://api.appstoreconnect.apple.com/v1/profiles?limit=200&include=bundleId"
+    + "&fields[profiles]=name,profileType,profileState,uuid,expirationDate,profileContent,bundleId"
+    + "&fields[bundleIds]=identifier")!)
+request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+
+struct Page: Decodable {
+    struct Profile: Decodable {
+        struct Attributes: Decodable {
+            let name: String
+            let profileType: String
+            let profileState: String
+            let uuid: String
+            let expirationDate: String?
+            let profileContent: String?
+        }
+        struct Relationships: Decodable {
+            struct BundleID: Decodable {
+                struct Link: Decodable { let id: String }
+                let data: Link?
+            }
+            let bundleId: BundleID?
+        }
+        let id: String
+        let attributes: Attributes
+        let relationships: Relationships?
+    }
+    struct Included: Decodable {
+        struct Attributes: Decodable { let identifier: String? }
+        let id: String
+        let type: String
+        let attributes: Attributes?
+    }
+    let data: [Profile]
+    let included: [Included]?
+}
+
+let (body, response) = try await URLSession.shared.data(for: request)
+guard (response as? HTTPURLResponse)?.statusCode == 200 else {
+    fail("App Store Connect answered \((response as? HTTPURLResponse)?.statusCode ?? 0): \(String(decoding: body, as: UTF8.self))")
+}
+let page = try JSONDecoder().decode(Page.self, from: body)
+let bundleIDs = Dictionary((page.included ?? []).filter { $0.type == "bundleIds" }.map { ($0.id, $0.attributes?.identifier ?? "") },
+                           uniquingKeysWith: { first, _ in first })
+func bundleID(of profile: Page.Profile) -> String {
+    profile.relationships?.bundleId?.data.flatMap { bundleIDs[$0.id] } ?? ""
+}
+
+guard let installDirectory else {
+    print("TYPE\tSTATE\tEXPIRES\tBUNDLE ID\tNAME\tUUID")
+    for profile in page.data.sorted(by: { $0.attributes.name < $1.attributes.name }) {
+        let a = profile.attributes
+        print([a.profileType, a.profileState, String((a.expirationDate ?? "").prefix(10)), bundleID(of: profile), a.name, a.uuid]
+            .joined(separator: "\t"))
+    }
+    print("\n\(page.data.count) profiles.")
+    exit(0)
+}
+
+do {
+    try FileManager.default.createDirectory(atPath: installDirectory, withIntermediateDirectories: true)
+} catch { fail("can't create \(installDirectory): \(error)") }
+for name in arguments {
+    let matches = page.data.filter { $0.attributes.name == name }
+    guard matches.count == 1, let profile = matches.first else {
+        fail("expected one profile named \"\(name)\", found \(matches.count). Create it in the Developer portal (see docs/development.md, TestFlight).")
+    }
+    let a = profile.attributes
+    guard a.profileType == "IOS_APP_STORE" else { fail("\"\(name)\" is \(a.profileType), not an App Store profile.") }
+    guard a.profileState == "ACTIVE" else {
+        fail("\"\(name)\" is \(a.profileState). Edit and save it in the Developer portal to regenerate it, usually after its certificate was replaced.")
+    }
+    guard let content = a.profileContent, let data = Data(base64Encoded: content) else { fail("\"\(name)\" has no content.") }
+    let path = "\(installDirectory)/\(a.uuid).mobileprovision"
+    do { try data.write(to: URL(fileURLWithPath: path)) } catch { fail("can't write \(path): \(error)") }
+    print("Installed \"\(name)\" for \(bundleID(of: profile)), expires \(String((a.expirationDate ?? "").prefix(10))).")
+}

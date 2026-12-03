@@ -1,0 +1,16 @@
+// Manual signing for the TestFlight archive (.github/workflows/testflight.yml passes it with -xcconfig).
+// Automatic signing on a fresh runner asks Apple for a new Apple Development certificate on every
+// run, which fills the team's certificate limit (#296). Signing with the stored Apple Distribution
+// certificate and the four App Store profiles creates nothing. Local builds keep automatic signing.
+//
+// A -xcconfig file applies to every target, so each target picks its profile by TARGET_NAME. Targets
+// without an entry (the Bedrock package) resolve to an empty specifier. The names must match
+// provisioningProfiles in Config/ExportOptions.plist and the profiles in the Developer portal.
+CODE_SIGN_STYLE = Manual
+CODE_SIGN_IDENTITY = Apple Distribution
+PROVISIONING_PROFILE_SPECIFIER = $(KYO_CI_PROFILE_$(TARGET_NAME))
+
+KYO_CI_PROFILE_Kyo = Kyo CI App
+KYO_CI_PROFILE_KyoWidgets = Kyo CI Widgets
+KYO_CI_PROFILE_KyoWatch = Kyo CI Watch
+KYO_CI_PROFILE_KyoWatchWidgets = Kyo CI Watch Widgets

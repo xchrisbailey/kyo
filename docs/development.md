@@ -170,7 +170,7 @@ The older `WatchSyncSmokeUITests` remain opt-in through runner variable `TEST_RU
 
 ## TestFlight
 
-`.github/workflows/testflight.yml` archives the `Kyo` scheme (with the Watch app and widgets) using Xcode automatic signing, then re-signs it for distribution on export and uploads it to TestFlight. Signing the archive carries the Projects preference sync entitlement into export. Before exporting, the workflow checks the archived app signature against the configured iCloud key-value store identifier and fails if it is missing or incorrect. It starts when a tag matching `v*` is pushed, and when started by hand from the Actions tab (`workflow_dispatch`). A push to `main` starts nothing. The build number is the workflow run number.
+`.github/workflows/testflight.yml` archives the `Kyo` scheme (with the Watch app and widgets), signed for distribution with a stored certificate, and uploads it to TestFlight. Signing the archive carries the Projects preference sync entitlement into export. Before exporting, the workflow checks the archived app signature against the configured iCloud key-value store identifier and fails if it is missing or incorrect. It starts when a tag matching `v*` is pushed, and when started by hand from the Actions tab (`workflow_dispatch`). A push to `main` starts nothing. The build number is the workflow run number.
 
 To cut a build, change `MARKETING_VERSION` in `project.yml`, run `xcodegen generate`, and merge both files to `main`. Then tag the merged commit `v<version>` and push the tag:
 
@@ -189,12 +189,35 @@ Before archiving, a version check can fail the run, each with a message saying w
 
 To ship another build under the current version, start the workflow by hand. A manual run always archives and uploads, with no tag involved, and runs only the last check above.
 
-Archive and export use the same App Store Connect API key for automatic provisioning, so no certificates or provisioning profiles are stored in the repository. The app identifier must support the configured iCloud key-value store entitlement. Add these repository secrets to turn it on:
+The workflow signs with one stored Apple Distribution certificate and four App Store provisioning profiles, so a run never asks Apple for a certificate. Automatic signing on a fresh runner created an Apple Development certificate every run and filled the team's limit (#296). Nothing signing-related is stored in the repository. The workflow imports the certificate into a temporary keychain, downloads the profiles with `scripts/asc-profiles`, archives with manual signing from `Config/TestFlightSigning.xcconfig`, and exports with the manual settings in `Config/ExportOptions.plist`. It deletes the keychain and the profiles at the end. Local builds keep automatic signing.
 
-- `ASC_KEY_ID`: the key's ID.
+Add these repository secrets to turn it on:
+
+- `ASC_KEY_ID`: the API key's ID.
 - `ASC_ISSUER_ID`: the issuer ID shown above the keys list in App Store Connect.
 - `ASC_KEY_P8`: the full contents of the downloaded `.p8` file.
+- `DIST_CERT_P12`: the Apple Distribution certificate and its private key, exported from Keychain Access as a `.p12` and base64-encoded: `base64 -i kyo-dist.p12 | gh secret set DIST_CERT_P12`.
+- `DIST_CERT_PASSWORD`: the password chosen when exporting the `.p12`.
 
-Until all three exist, the upload job skips itself with a notice and the run stays green. The app record for `computer.srcery.kyo` must already exist in App Store Connect. If a run fails, the `xcodebuild-logs` artifact holds the archive and export logs.
+Until all five exist, the upload job skips itself with a notice and the run stays green. The app record for `computer.srcery.kyo` must already exist in App Store Connect. If a run fails, the `xcodebuild-logs` artifact holds the archive and export logs.
 
-Automatic signing creates an Apple Development certificate on every run (#296), and a run fails at **Archive** with "Your account has reached the maximum number of certificates" once the team's limit is full. `scripts/asc-certificates` lists the team's certificates without changing anything. Those named "Created via API" come from CI runs and are safe to revoke in the Developer portal. The script reads `ASC_KEY_ID` and `ASC_ISSUER_ID` from the environment or `~/.config/kyo/asc.env`, and the key from `~/.appstoreconnect/private_keys/AuthKey_<ASC_KEY_ID>.p8` (or `ASC_KEY_PATH`).
+The profiles live in the Developer portal, one App Store Connect distribution profile per bundle ID, each using the stored certificate. The names must match `Config/ExportOptions.plist` and `Config/TestFlightSigning.xcconfig`:
+
+| Bundle ID | Profile |
+| --- | --- |
+| `computer.srcery.kyo` | `Kyo CI App` |
+| `computer.srcery.kyo.widgets` | `Kyo CI Widgets` |
+| `computer.srcery.kyo.watchkitapp` | `Kyo CI Watch` |
+| `computer.srcery.kyo.watchkitapp.widgets` | `Kyo CI Watch Widgets` |
+
+The `computer.srcery.kyo` App ID must have iCloud enabled before its profile is made, or the archived entitlement check fails. If a capability changes later, edit and save the profile in the portal to regenerate it. `scripts/asc-profiles` lists the team's profiles with their state, and `scripts/asc-certificates` lists the certificates. Both are read-only. They read `ASC_KEY_ID` and `ASC_ISSUER_ID` from the environment or `~/.config/kyo/asc.env`, and the key from `~/.appstoreconnect/private_keys/AuthKey_<ASC_KEY_ID>.p8` (or `ASC_KEY_PATH`). Certificates named "Created via API" are development certificates from runs before #296 and are safe to revoke.
+
+### Renewing the certificate
+
+The distribution certificate expires after a year (`scripts/asc-certificates` shows the date), and revoking it invalidates the four profiles. A run fails at **Install provisioning profiles** when a profile is not active, and at **Import the distribution certificate** when the `.p12` holds no valid identity. Before it expires:
+
+1. In Xcode, open Settings, then Accounts, then Manage Certificates. Add an **Apple Distribution** certificate. Its private key stays in this Mac's login keychain.
+2. In Keychain Access, under login and My Certificates, export the new certificate (the row with the key under it) as a `.p12` with a new password.
+3. In the Developer portal, edit each of the four profiles, select the new certificate, and save.
+4. Run `base64 -i kyo-dist.p12 | gh secret set DIST_CERT_P12` and `gh secret set DIST_CERT_PASSWORD`, then delete the `.p12`.
+5. Start the workflow by hand to check it, then revoke the old certificate.

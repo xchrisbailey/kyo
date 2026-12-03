@@ -2,7 +2,7 @@ import XCTest
 
 /// Whether a theme draws a pinned bar, such as the audio player's, on a color of its own.
 final class ThemeBarBackgroundTests: XCTestCase {
-    /// The Kyo theme keeps the system material, and Bedrock the system's Liquid Glass.
+    /// Neither the Kyo theme nor Bedrock names a bar color: both keep the system's Liquid Glass.
     private let systemBarThemes = [Theme.kyo, Theme.bedrock]
 
     func testTheKyoAndBedrockThemesKeepTheSystemBar() {

@@ -60,7 +60,7 @@ struct Palette {
     /// `nil` leaves iOS's own tint, which is what the Kyo theme uses.
     var controlTint: UIColor?
     /// What a bar pinned over scrolling content, such as the audio player, is drawn on, with a
-    /// separator above it. `nil` leaves the system material, which the Kyo and Bedrock themes use.
+    /// separator above it. `nil` leaves the system Liquid Glass, which the Kyo and Bedrock themes use.
     var barBackground: UIColor?
     /// A checkmark drawn on a circle filled with the accent.
     var onAccent: UIColor
@@ -128,7 +128,7 @@ extension Theme {
         guard let light = light.controlTint, let dark = dark.controlTint else { return nil }
         return dynamicColor(light: light, dark: dark)
     }
-    /// `nil` when the theme keeps the system material. A theme sets one in both modes or in neither.
+    /// `nil` when the theme keeps the system Liquid Glass. A theme sets one in both modes or in neither.
     var barBackground: Color? {
         guard let light = light.barBackground, let dark = dark.barBackground else { return nil }
         return dynamicColor(light: light, dark: dark)

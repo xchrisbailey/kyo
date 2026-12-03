@@ -124,7 +124,7 @@ Terms follow `GLOSSARY.md`: **Theme**, **Header font**, **Today**, **Month**, **
   - In the Kyo theme's dark mode, marks drawn on the accent are dark. This and the next item are the places the Kyo theme was changed on purpose.
   - In the Month, a long month name stays on one line and shrinks to fit, in every theme.
   - Techo's headers use Caveat's own letter spacing, with room for the last letter added as a space after the text.
-  - The audio player bar is drawn on the card color in Neko and Techo; the Kyo theme keeps the system material.
+  - The audio player bar is drawn on the card color in Neko and Techo; the Kyo theme keeps the system Liquid Glass.
   - The screen shown when the store fails to open takes the theme's screen background, which in the Kyo theme is the grouped grey.
 - An adversarial pass on the ticket breakdown changed this spec before any code was written: the palette's extra roles, system colors for the Kyo theme, the contrast floors, the large titles joining the header font, the fallback for navigation bar titles, and one theme across iPad windows.
 - Suggested tickets, in order, each stacked on the one before:

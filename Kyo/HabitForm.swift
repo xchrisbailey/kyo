@@ -98,7 +98,7 @@ struct HabitForm: View {
             if habit != nil {
                 ThemedListGroup {
                     Button("Delete habit", role: .destructive) { isConfirmingDelete = true }
-                        .foregroundStyle(theme.destructive)
+                        .foregroundStyle(theme.destructiveText)
                         .accessibilityHint("Deletes this habit and its log")
                 }
             }

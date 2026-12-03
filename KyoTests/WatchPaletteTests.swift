@@ -57,7 +57,7 @@ final class WatchPaletteTests: XCTestCase {
     }
 
     func testEachThemeIsFoundByItsThemeID() {
-        XCTAssertEqual(WatchPalette.themeIDs, ["kyo", "neko", "techo"])
+        XCTAssertEqual(WatchPalette.themeIDs, ["bedrock", "kyo", "neko", "techo"])
         for id in WatchPalette.themeIDs {
             XCTAssertEqual(WatchPalette.palette(forThemeID: id)?.themeID, id)
         }

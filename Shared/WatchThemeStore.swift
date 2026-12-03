@@ -16,7 +16,7 @@ protocol ThemeIDTransport: AnyObject {
 ///
 /// The id is kept in the device's own `UserDefaults`, so the Watch still has its last theme with
 /// the phone out of reach and after a relaunch. The Watch has no choice of its own: it shows the
-/// Kyo theme until the phone has sent an id, and for an id it has no palette for, which stays
+/// Bedrock theme until the phone has sent an id, and for an id it has no palette for, which stays
 /// stored so the Watch switches once its app knows that theme.
 @MainActor
 final class WatchThemeStore: ObservableObject {
@@ -35,14 +35,14 @@ final class WatchThemeStore: ObservableObject {
         }
     }
 
-    /// Shows `themeID`'s palette, or the Kyo theme's when the Watch has none, and keeps the id.
+    /// Shows `themeID`'s palette, or the Bedrock theme's when the Watch has none, and keeps the id.
     func receive(themeID: String) {
         defaults.set(themeID, forKey: Self.storageKey)
-        palette = WatchPalette.palette(forThemeID: themeID) ?? .kyo
+        palette = WatchPalette.palette(forThemeID: themeID) ?? .bedrock
     }
 
     private static func palette(storedIn defaults: UserDefaults) -> WatchPalette {
-        defaults.string(forKey: storageKey).flatMap(WatchPalette.palette(forThemeID:)) ?? .kyo
+        defaults.string(forKey: storageKey).flatMap(WatchPalette.palette(forThemeID:)) ?? .bedrock
     }
 }
 
@@ -53,7 +53,7 @@ enum WatchThemeSelection {
     /// there, so a run can start the Watch in a chosen theme. It takes no feed from the phone and
     /// writes only to that suite, so a paired simulator can't recolor the run or leave its theme in
     /// the real defaults. Isolated launches without it get a throwaway suite, likewise unfed, so they
-    /// start in the Kyo theme and write nothing lasting.
+    /// start in the Bedrock theme and write nothing lasting.
     static let suiteEnvironmentKey = "KYO_WATCH_THEME_SUITE"
 
     @MainActor

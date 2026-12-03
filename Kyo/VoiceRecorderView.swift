@@ -89,14 +89,14 @@ struct VoiceRecorderView: View {
                 HStack(spacing: 8) {
                     if session.phase == .paused {
                         Image(systemName: "pause.fill")
-                            .foregroundStyle(theme.warning)
+                            .foregroundStyle(theme.warningText)
                             .accessibilityHidden(true)
                         Text("Paused")
                             .font(.title3.weight(.semibold))
-                            .foregroundStyle(theme.warning)
+                            .foregroundStyle(theme.warningText)
                     } else {
                         Circle()
-                            .fill(theme.destructive)
+                            .fill(theme.destructiveText)
                             .frame(width: 9, height: 9)
                             .accessibilityHidden(true)
                     }
@@ -166,7 +166,7 @@ struct VoiceRecorderView: View {
             } label: {
                 Label("Discard", systemImage: "trash")
                     .font(.body.weight(.medium))
-                    .foregroundStyle(theme.destructive)
+                    .foregroundStyle(theme.destructiveText)
                     .frame(minWidth: 110, minHeight: 52)
                     .padding(.horizontal, 6)
                     .background(theme.destructive.opacity(0.12), in: Capsule())

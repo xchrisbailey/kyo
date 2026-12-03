@@ -226,11 +226,13 @@ run_check "scripts/test-tooling" "$always" test-tooling scripts/test-tooling
 plan "scripts/lint-ui-tests" "$ui_test_paths" "no changes under KyoUITests/ or KyoWatchUITests/" lint-ui-tests \
   scripts/lint-ui-tests
 plan "xcodegen generate leaves no diff" "$project_paths" "project.yml unchanged" xcodegen xcodegen_check
+# No -sdk: it would override the SDK of every target, so a package that the iOS app and its embedded
+# Watch app both link is built for only one of them. The destination picks the SDK per target.
 run_check "build Kyo" "$always" build-kyo \
-  xcodebuild -project Kyo.xcodeproj -scheme Kyo -sdk iphonesimulator \
+  xcodebuild -project Kyo.xcodeproj -scheme Kyo \
   -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
 run_check "build KyoWatch" "$always" build-kyowatch \
-  xcodebuild -project Kyo.xcodeproj -scheme KyoWatch -sdk watchsimulator \
+  xcodebuild -project Kyo.xcodeproj -scheme KyoWatch \
   -destination 'generic/platform=watchOS Simulator' CODE_SIGNING_ALLOWED=NO build
 run_check "scripts/test KyoTests" "$always" kyotests scripts/test KyoTests
 plan "scripts/test KyoUITests" "$ios_paths" "no changes under Kyo/, KyoUITests/ or Shared/" kyouitests \

@@ -3,8 +3,8 @@ import XCTest
 
 /// Every theme's palettes against the contrast floors in `docs/specs/themes.md`, in both modes:
 /// primary text 4.5:1 against each background it sits on; secondary text, the accent, and the colors
-/// drawn on the accent, on a warning, and on a destructive fill 3:1; warning and destructive used as
-/// text 3:1. Tertiary text has no floor. A color is resolved for the mode and blended with the
+/// drawn on the accent, on a warning, and on a destructive fill 3:1; the warning and destructive text
+/// colors 3:1. Tertiary text has no floor. A color is resolved for the mode and blended with the
 /// background behind it before it is measured, so a translucent color isn't read as an opaque one.
 /// A theme added to `Theme.all` is covered with no new test.
 final class ThemeContrastTests: XCTestCase {
@@ -45,15 +45,15 @@ final class ThemeContrastTests: XCTestCase {
     private let knownShortfalls: Set<String> = [
         "Kyo light onWarning on warning",  // 2.31:1
         "Kyo dark onWarning on warning",  // 2.23:1
-        "Kyo light warning on screenBackground",  // 2.07:1
-        "Kyo light warning on sheetBackground",  // 2.07:1
-        "Kyo light destructive on screenBackground with destructive tint",  // 2.74:1
-        "Kyo light destructive on sheetBackground with destructive tint",  // 2.74:1
+        "Kyo light warningText on screenBackground",  // 2.07:1
+        "Kyo light warningText on sheetBackground",  // 2.07:1
+        "Kyo light destructiveText on screenBackground with destructive tint",  // 2.74:1
+        "Kyo light destructiveText on sheetBackground with destructive tint",  // 2.74:1
         // No published Latte orange or yellow reaches 3:1 on Base or on the white of an on-warning
         // label, and the Latte colors that do (red, mauve, blue) are Neko's destructive and accent.
         "Neko light onWarning on warning",  // 2.64:1 (Base); Text on Peach is 2.68:1
-        "Neko light warning on screenBackground",  // 2.64:1
-        "Neko light warning on sheetBackground",  // 2.64:1
+        "Neko light warningText on screenBackground",  // 2.64:1
+        "Neko light warningText on sheetBackground",  // 2.64:1
     ]
 
     func testPrimaryTextMeetsAAOnEveryBackground() {
@@ -108,14 +108,14 @@ final class ThemeContrastTests: XCTestCase {
 
     /// "Paused" and the cap note are warning-colored text on the recorder's and a memo's backgrounds.
     func testWarningTextMeetsThreeToOneWhereItIsDrawn() {
-        assertEveryTheme(foreground: ("warning", \.warning), on: [screenBackground, sheetBackground], floor: 3)
+        assertEveryTheme(foreground: ("warningText", \.warningText), on: [screenBackground, sheetBackground], floor: 3)
     }
 
     /// "Delete habit" is destructive text on a row; the memo's Delete and the recorder's Discard are
     /// destructive text on a capsule tinted with the destructive color at 12%.
     func testDestructiveTextMeetsThreeToOneWhereItIsDrawn() {
         assertEveryTheme(
-            foreground: ("destructive", \.destructive),
+            foreground: ("destructiveText", \.destructiveText),
             on: [
                 listRow, screenBackground, sheetBackground,
                 Backdrop("screenBackground with destructive tint", \.destructive, over: \.screenBackground, alpha: 0.12),

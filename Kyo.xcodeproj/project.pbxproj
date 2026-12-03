@@ -30,6 +30,7 @@
 		0A9EA5A5BBA85511C7386694 /* TaskSchedulingSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C0F107C6C828D34B51DF8E6 /* TaskSchedulingSheet.swift */; };
 		0BA111195ACC735A2E499037 /* ProjectsPreferenceSelection.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0357AAC50AE5605D8AA1C92 /* ProjectsPreferenceSelection.swift */; };
 		0BCBCD64E34486325AC7B270 /* ThemeTechoTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7225DC9C4FCF6B3926864E98 /* ThemeTechoTests.swift */; };
+		0C15C35CE73AFF340229A4AB /* OFL-KatagamiSans.txt in Resources */ = {isa = PBXBuildFile; fileRef = 08AE9D19A526E4E1AB6240D5 /* OFL-KatagamiSans.txt */; };
 		0DB5A9608C67C14DDF885EE5 /* MemoHistory.swift in Sources */ = {isa = PBXBuildFile; fileRef = B378E300FD6EAEEEBE0157BC /* MemoHistory.swift */; };
 		0E223BB3931F971499DBD064 /* Project.swift in Sources */ = {isa = PBXBuildFile; fileRef = 689D20E2CD33096309DB6B63 /* Project.swift */; };
 		0E9D36256BE6EDC945A8253B /* ThemeSyncTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6CB47CB7B88A249338D0821 /* ThemeSyncTests.swift */; };
@@ -96,6 +97,7 @@
 		39123F89772732CEF8DEF407 /* DeferredTaskSyncTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F59E9FFFEFC12CE7457F9BAD /* DeferredTaskSyncTests.swift */; };
 		3AFAE4793386762E5AD67255 /* ProjectTaskDraftPreferenceUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA18A7FDCDB1108634B4869A /* ProjectTaskDraftPreferenceUITests.swift */; };
 		3B081FC163933FB33C056D58 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD9217084F21FDCEAFA52A59 /* SettingsView.swift */; };
+		3B1BF1DD8CEE4EE3B11E6F68 /* ThemeBedrockTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0128F0D0484B782D9FC1A2E /* ThemeBedrockTests.swift */; };
 		3D1BC4478D9F78530BD99848 /* HabitOrderBehaviorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 981D3B2280B6BD33C4406F3E /* HabitOrderBehaviorTests.swift */; };
 		3D9AFA010B06B76B8FC3A447 /* ScheduleBehaviorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E6974F2DE46F616F1A9B0F0F /* ScheduleBehaviorTests.swift */; };
 		3DB33E50554A527BF10AC14C /* CalendarService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11B539EA593339A160053B1E /* CalendarService.swift */; };
@@ -131,8 +133,10 @@
 		55EE1AA476B1AD895F35E8E6 /* TaskRecord.swift in Sources */ = {isa = PBXBuildFile; fileRef = 684088AB64E84A91843EB676 /* TaskRecord.swift */; };
 		564BA97C07CE160BA1C37336 /* WatchConnectivityTaskTransport.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3A2339890420970FAB2D52C /* WatchConnectivityTaskTransport.swift */; };
 		56570C38C6C4AA9CF8E02F2C /* MemosSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4CF8B8FC2D53498AFD0D2E92 /* MemosSheet.swift */; };
+		576DD0ECE57CFEBC3D83E0DE /* Bedrock in Frameworks */ = {isa = PBXBuildFile; productRef = CADA8F275B26FA39B94D1369 /* Bedrock */; };
 		57FFBC60CA1C2C91AB8CC7D2 /* ProjectsPreference.swift in Sources */ = {isa = PBXBuildFile; fileRef = F93F1A7DDAB22275B9906D69 /* ProjectsPreference.swift */; };
 		590F0A8CED7D6A6F3633F7B9 /* MemoViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 116077B52324ACC469E50656 /* MemoViews.swift */; };
+		59C47530B2F31262609BE59C /* Bedrock in Frameworks */ = {isa = PBXBuildFile; productRef = 7EB88073F787051F50332314 /* Bedrock */; };
 		5B3FEFF262B91BC2EAEF3CB9 /* WatchSectionCollapseUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2196FB837605D508DA2CAC1B /* WatchSectionCollapseUITests.swift */; };
 		5D09E53DBE2037D92F7ABEA9 /* Memo.swift in Sources */ = {isa = PBXBuildFile; fileRef = 653131DE37B9A35D5F831A52 /* Memo.swift */; };
 		5E2D638DA705A4D990745606 /* WatchRecordingOutbox.swift in Sources */ = {isa = PBXBuildFile; fileRef = F93771BC1E2763ADBC9FADF7 /* WatchRecordingOutbox.swift */; };
@@ -162,6 +166,7 @@
 		6ED9FE45E655887222BE5E7E /* Habit.swift in Sources */ = {isa = PBXBuildFile; fileRef = 414C976EFE544386170551C7 /* Habit.swift */; };
 		6F3EF5168A7A52B6101A7122 /* ScheduleUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27ACD9FD78414F80B3680FAD /* ScheduleUITests.swift */; };
 		6F57BA7AEA051BFF60A19F3C /* WatchQuickCaptureIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B04528AD3397414FE0F9B72 /* WatchQuickCaptureIntents.swift */; };
+		741E56E1654D020DA35A2FD2 /* BedrockColor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5EA5CF4FB464870801EFF367 /* BedrockColor.swift */; };
 		74ED748B535E72D9E9DCC3B9 /* VoiceTranscriber.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92C13E02E17713E5BC746D47 /* VoiceTranscriber.swift */; };
 		75900AE12B0C22C1365F43F5 /* DailyTask.swift in Sources */ = {isa = PBXBuildFile; fileRef = B31A4E18D0934A2E38524F0A /* DailyTask.swift */; };
 		78598615D67BDFE1164CB5B5 /* WatchConnectivityTaskTransport.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3A2339890420970FAB2D52C /* WatchConnectivityTaskTransport.swift */; };
@@ -221,6 +226,7 @@
 		A8CF51FBC6A7E5BC8765D9C8 /* MemoAudioPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8AAB8042959D894D9B7765E /* MemoAudioPlayer.swift */; };
 		A9403D5BABEE2F8D37D9C79F /* OnDeviceLanguageModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AE5820CFA449D4155D9E440 /* OnDeviceLanguageModel.swift */; };
 		A9DE6095DA25770AD70441FA /* ApplicationContextEntries.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1F9E2AF7EDB3257D0D4B193 /* ApplicationContextEntries.swift */; };
+		A9E7C787B2CBAA8924CC1E82 /* BedrockColor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5EA5CF4FB464870801EFF367 /* BedrockColor.swift */; };
 		AA76D45CC25C1E4026F13B90 /* WatchCollapsedCount.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6824E8E5145BC75D43B92A3F /* WatchCollapsedCount.swift */; };
 		AA86F5B931BB2E90CE0DA447 /* WatchQuickCaptureIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B04528AD3397414FE0F9B72 /* WatchQuickCaptureIntents.swift */; };
 		AB6F89D04E0CFCDB8435A036 /* CollapsedSectionsSelection.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB6B94A53DC09FFC4CB2659A /* CollapsedSectionsSelection.swift */; };
@@ -230,6 +236,7 @@
 		B10A666DDDFEE22891393EF1 /* ProjectsPreferenceSelection.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0357AAC50AE5605D8AA1C92 /* ProjectsPreferenceSelection.swift */; };
 		B192ECBCFB12B4A8B99EEBF2 /* KyoWatchWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 687E3948210348853E76970C /* KyoWatchWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		B19927D76989AA18E28B16C7 /* FakeCalendarService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 61105DE0FC56426638108B8B /* FakeCalendarService.swift */; };
+		B1ADE7B3EA3965AD94472254 /* ThemeBedrock.swift in Sources */ = {isa = PBXBuildFile; fileRef = 90229B5100F74C186CE4E0F6 /* ThemeBedrock.swift */; };
 		B2F4195ECC6A223FF3AAAC23 /* CollapsedSections.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE9A83FB927DFD8F729E2CAF /* CollapsedSections.swift */; };
 		B4E4B7F59D2F4573A7DA4ABA /* MonthModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28131AAE7488A3FA49004B8D /* MonthModel.swift */; };
 		B58DEA3D266B25758F1E0F48 /* WatchThemeParityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12B41DEC032BFDCD0E0920EE /* WatchThemeParityTests.swift */; };
@@ -264,6 +271,7 @@
 		C9C9642617DB0B0C5BE05CA4 /* Project.swift in Sources */ = {isa = PBXBuildFile; fileRef = 689D20E2CD33096309DB6B63 /* Project.swift */; };
 		C9DFE18DDE43B00F813FBA28 /* VoiceTranscriber.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92C13E02E17713E5BC746D47 /* VoiceTranscriber.swift */; };
 		CA8DC0B0F5CD5DA05C56A1C3 /* WatchConnectivityRefresh.swift in Sources */ = {isa = PBXBuildFile; fileRef = A16906113B69E376D5D6D982 /* WatchConnectivityRefresh.swift */; };
+		CC311A0572D55A1247727F0D /* ThemeBedrock.swift in Sources */ = {isa = PBXBuildFile; fileRef = 90229B5100F74C186CE4E0F6 /* ThemeBedrock.swift */; };
 		CC835A0A87FA638FFA8378DC /* WatchPalette.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88EEB0B1D04AA7F5E26D0AF0 /* WatchPalette.swift */; };
 		CCC75E590E2B5540B7DAF989 /* HabitSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B97E11A696463E64F14D0E4 /* HabitSync.swift */; };
 		CE09256962C24489FDDC36C9 /* ProjectMemoUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC3C566193F149B2BC5912A5 /* ProjectMemoUITests.swift */; };
@@ -271,6 +279,7 @@
 		CEC521F9E5E85AFE1273FF27 /* HabitSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B97E11A696463E64F14D0E4 /* HabitSync.swift */; };
 		CFABA21249F5D34BD870E591 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 5B3969547B09464204F0BFDB /* Assets.xcassets */; };
 		CFCA650FD4959B7FDE832F7A /* MonthTasksBehaviorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB9A3A6F407499643C968FF7 /* MonthTasksBehaviorTests.swift */; };
+		CFE448C6B41F82490C8CBC42 /* KatagamiSans[wght].ttf in Resources */ = {isa = PBXBuildFile; fileRef = 20D2F183F2DDD49861575CC5 /* KatagamiSans[wght].ttf */; };
 		D0635198A97A92621DEA6E7B /* GeistMono-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 14889361E0DEA7C91EBD6726 /* GeistMono-Bold.ttf */; };
 		D0F150C456EAFD8F07A189AF /* TaskRecord.swift in Sources */ = {isa = PBXBuildFile; fileRef = 684088AB64E84A91843EB676 /* TaskRecord.swift */; };
 		D100E7E0DC58E7818A6956DF /* MonthModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28131AAE7488A3FA49004B8D /* MonthModel.swift */; };
@@ -284,12 +293,14 @@
 		D64BFD1C1EFA324B6C74F593 /* MemoFileTransfer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E08F60476B60AAABBCF8AA5 /* MemoFileTransfer.swift */; };
 		D889D9B56AB318130635DA94 /* ScheduleCompactBehaviorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 701D2A7B71149E23D70CCE73 /* ScheduleCompactBehaviorTests.swift */; };
 		DA4AA3536823DBB2ED12AA4F /* EventDetails.swift in Sources */ = {isa = PBXBuildFile; fileRef = 092DC282981DEFEFF781CB5B /* EventDetails.swift */; };
+		DB78CE05A09382F9999D6641 /* Bedrock in Frameworks */ = {isa = PBXBuildFile; productRef = 64312EAF795D4103EE83018A /* Bedrock */; };
 		DD4533631BF2C725DE09BBCE /* Caveat-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = C011E4C16C6F842015A94C77 /* Caveat-Bold.ttf */; };
 		DE274B9DC2B5555167CF2802 /* WatchCollapsedCount.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6824E8E5145BC75D43B92A3F /* WatchCollapsedCount.swift */; };
 		DF0431A471B696DF95C1B989 /* MonthEventBehaviorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88440B411CB602DEA7455364 /* MonthEventBehaviorTests.swift */; };
 		E0290F75603A10396540BB2F /* GeistMono-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = B8B00E5EC2066B27D6D19702 /* GeistMono-SemiBold.ttf */; };
 		E0778B0A0F1BDC869D3473B3 /* HabitRecord.swift in Sources */ = {isa = PBXBuildFile; fileRef = EAB1FDED2BAFF17283C62172 /* HabitRecord.swift */; };
 		E0C94998685BC6F8FA5E24FC /* PalettePreferenceUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 148FF7761115C467F7019B97 /* PalettePreferenceUITests.swift */; };
+		E12CE7683860346077B46572 /* BedrockColor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5EA5CF4FB464870801EFF367 /* BedrockColor.swift */; };
 		E1690A8C5DB3C4A34E6585E2 /* ControllableTaskTransport.swift in Sources */ = {isa = PBXBuildFile; fileRef = EBB3ABDDC4E15291ED50996E /* ControllableTaskTransport.swift */; };
 		E190351E91576B9A51FE4C1E /* TaskScheduling.swift in Sources */ = {isa = PBXBuildFile; fileRef = 266600354E5CCFBCBEAF3620 /* TaskScheduling.swift */; };
 		E1C56BA74D2B9E2EC923441D /* FoundationOnDeviceLanguageModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 77E9F4B5905CE4F84E22931F /* FoundationOnDeviceLanguageModel.swift */; };
@@ -422,6 +433,7 @@
 		06001DC45BF49ACB89DC28E0 /* KyoWatchApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KyoWatchApp.swift; sourceTree = "<group>"; };
 		072205325C426413529D49A6 /* TranscriptionBehaviorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TranscriptionBehaviorTests.swift; sourceTree = "<group>"; };
 		0859BEDFD9F2BB24A566CACF /* WatchMemoList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchMemoList.swift; sourceTree = "<group>"; };
+		08AE9D19A526E4E1AB6240D5 /* OFL-KatagamiSans.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "OFL-KatagamiSans.txt"; sourceTree = "<group>"; };
 		092DC282981DEFEFF781CB5B /* EventDetails.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EventDetails.swift; sourceTree = "<group>"; };
 		0E08F60476B60AAABBCF8AA5 /* MemoFileTransfer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemoFileTransfer.swift; sourceTree = "<group>"; };
 		1088EDCCB7C23CC15B5D85FB /* MemoTaskSuggestions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemoTaskSuggestions.swift; sourceTree = "<group>"; };
@@ -442,6 +454,7 @@
 		1F6F9F8123D66511CA8C7543 /* MonthUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MonthUITests.swift; sourceTree = "<group>"; };
 		201F6E650E2AB408DB3016DC /* PalettePicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PalettePicker.swift; sourceTree = "<group>"; };
 		203631DFB660F1A78CB0AACA /* WatchStoreSelectionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchStoreSelectionTests.swift; sourceTree = "<group>"; };
+		20D2F183F2DDD49861575CC5 /* KatagamiSans[wght].ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "KatagamiSans[wght].ttf"; sourceTree = "<group>"; };
 		2196FB837605D508DA2CAC1B /* WatchSectionCollapseUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchSectionCollapseUITests.swift; sourceTree = "<group>"; };
 		24CFFEB5475D65547523A1B5 /* HabitStoragePersistenceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HabitStoragePersistenceTests.swift; sourceTree = "<group>"; };
 		266600354E5CCFBCBEAF3620 /* TaskScheduling.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskScheduling.swift; sourceTree = "<group>"; };
@@ -482,6 +495,7 @@
 		5AE5820CFA449D4155D9E440 /* OnDeviceLanguageModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnDeviceLanguageModel.swift; sourceTree = "<group>"; };
 		5B3969547B09464204F0BFDB /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		5E056B7B004FFACC5D4B2B1E /* MonthTestSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MonthTestSupport.swift; sourceTree = "<group>"; };
+		5EA5CF4FB464870801EFF367 /* BedrockColor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BedrockColor.swift; sourceTree = "<group>"; };
 		60F0FA4B0C6B322FE58E2D89 /* ControllableHabitTransport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ControllableHabitTransport.swift; sourceTree = "<group>"; };
 		610AA05480F2B3F4AEA55961 /* PalettePreferenceBehaviorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PalettePreferenceBehaviorTests.swift; sourceTree = "<group>"; };
 		61105DE0FC56426638108B8B /* FakeCalendarService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FakeCalendarService.swift; sourceTree = "<group>"; };
@@ -528,6 +542,7 @@
 		8F3C09A3D4958D13790C07BF /* KyoWatchWidgetsBundle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KyoWatchWidgetsBundle.swift; sourceTree = "<group>"; };
 		8F49140101812C79CEEE87D4 /* PairedProjectsSyncUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PairedProjectsSyncUITests.swift; sourceTree = "<group>"; };
 		8F7FB3DC9CFF9AA178FEDD40 /* MemoSync.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemoSync.swift; sourceTree = "<group>"; };
+		90229B5100F74C186CE4E0F6 /* ThemeBedrock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThemeBedrock.swift; sourceTree = "<group>"; };
 		92302F0E6AB3F647FE212E9C /* UIFailureDiagnostics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UIFailureDiagnostics.swift; sourceTree = "<group>"; };
 		92C13E02E17713E5BC746D47 /* VoiceTranscriber.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceTranscriber.swift; sourceTree = "<group>"; };
 		9306E716C155B8E896399CF2 /* MonthView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MonthView.swift; sourceTree = "<group>"; };
@@ -616,6 +631,7 @@
 		EE9A83FB927DFD8F729E2CAF /* CollapsedSections.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CollapsedSections.swift; sourceTree = "<group>"; };
 		EF7A22E1B36EAB24DFB8F5E8 /* TaskListBehaviorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskListBehaviorTests.swift; sourceTree = "<group>"; };
 		EF864DDA32AE3CFBF168ED59 /* MemoPhotoRecord.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemoPhotoRecord.swift; sourceTree = "<group>"; };
+		F0128F0D0484B782D9FC1A2E /* ThemeBedrockTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThemeBedrockTests.swift; sourceTree = "<group>"; };
 		F0357AAC50AE5605D8AA1C92 /* ProjectsPreferenceSelection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProjectsPreferenceSelection.swift; sourceTree = "<group>"; };
 		F03EDD307CE59DF5F2A81BF3 /* MemoUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemoUITests.swift; sourceTree = "<group>"; };
 		F0613FBBEC1B0028EDC9226D /* TaskListSyncTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskListSyncTests.swift; sourceTree = "<group>"; };
@@ -637,6 +653,33 @@
 		FD5DB96192F2D8F5819939D2 /* HabitEditDeleteBehaviorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HabitEditDeleteBehaviorTests.swift; sourceTree = "<group>"; };
 		FFBF78EA45D5D2F56269A70B /* FakeOnDeviceLanguageModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FakeOnDeviceLanguageModel.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		0785D08CCCA37AD5119616D5 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				DB78CE05A09382F9999D6641 /* Bedrock in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		648BA6B1DDDA888A749AECE4 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				576DD0ECE57CFEBC3D83E0DE /* Bedrock in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AFD29F4FB85E74BA9B704465 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				59C47530B2F31262609BE59C /* Bedrock in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
 		14A28FA97D5F379D00DF4632 = {
@@ -699,6 +742,7 @@
 				35523860ECACBD7958269B0C /* TaskMonthContent.swift */,
 				4C0F107C6C828D34B51DF8E6 /* TaskSchedulingSheet.swift */,
 				8D675B2D7FB3F8100064DCC7 /* Theme.swift */,
+				90229B5100F74C186CE4E0F6 /* ThemeBedrock.swift */,
 				D9AD812B494F66830A89E3CF /* ThemeEnvironment.swift */,
 				953A310DBAA6CC30E4285BC3 /* ThemeNeko.swift */,
 				E0E99CF7FB13D53B4D451331 /* ThemePicker.swift */,
@@ -768,6 +812,7 @@
 				ABE0B8704475321AB42BB057 /* TaskShareBehaviorTests.swift */,
 				6B2362B3CA0D2287DFAF0AD3 /* TaskStoragePersistenceTests.swift */,
 				27A17BCD5220E3FB3465189A /* ThemeBarBackgroundTests.swift */,
+				F0128F0D0484B782D9FC1A2E /* ThemeBedrockTests.swift */,
 				7D1E3D79E6A4FF747E6E8DCB /* ThemeChoiceBehaviorTests.swift */,
 				51B9EB9CC615D77339ECE615 /* ThemeContrastTests.swift */,
 				8954E8748A549D0A5580F21F /* ThemeFontTests.swift */,
@@ -847,6 +892,7 @@
 			children = (
 				E1F9E2AF7EDB3257D0D4B193 /* ApplicationContextEntries.swift */,
 				83017F1F6E304A53AB78724B /* AudioRecording.swift */,
+				5EA5CF4FB464870801EFF367 /* BedrockColor.swift */,
 				EE9A83FB927DFD8F729E2CAF /* CollapsedSections.swift */,
 				EB6B94A53DC09FFC4CB2659A /* CollapsedSectionsSelection.swift */,
 				6E7CFCB39B5C8BACFA102BCE /* ContentView.swift */,
@@ -900,8 +946,10 @@
 				3C724036A944E18A0EA289F7 /* Caveat-SemiBold.ttf */,
 				14889361E0DEA7C91EBD6726 /* GeistMono-Bold.ttf */,
 				B8B00E5EC2066B27D6D19702 /* GeistMono-SemiBold.ttf */,
+				20D2F183F2DDD49861575CC5 /* KatagamiSans[wght].ttf */,
 				C4981CC93D4FBDF7FADA58F4 /* OFL-Caveat.txt */,
 				F7A6365F8FA15DEA82F2C6AB /* OFL-GeistMono.txt */,
+				08AE9D19A526E4E1AB6240D5 /* OFL-KatagamiSans.txt */,
 			);
 			path = Fonts;
 			sourceTree = "<group>";
@@ -983,6 +1031,7 @@
 			buildPhases = (
 				9311104316602DA912BD3E58 /* Sources */,
 				8486E7283B7065102CDF2EBF /* Resources */,
+				648BA6B1DDDA888A749AECE4 /* Frameworks */,
 				C22FFB3988E5F4509C63B231 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
@@ -992,6 +1041,7 @@
 			);
 			name = KyoWatch;
 			packageProductDependencies = (
+				CADA8F275B26FA39B94D1369 /* Bedrock */,
 			);
 			productName = KyoWatch;
 			productReference = B4B522A2DB959943189C2E4F /* KyoWatch.app */;
@@ -1003,6 +1053,7 @@
 			buildPhases = (
 				823A3A237C1CDDFC6EBAFA28 /* Sources */,
 				0D7D721959EA7145B831B056 /* Resources */,
+				AFD29F4FB85E74BA9B704465 /* Frameworks */,
 				623CC94C7E74CE171CD1A902 /* Embed Foundation Extensions */,
 				658FAB68599CCFA0BB95925A /* Embed Watch Content */,
 			);
@@ -1014,6 +1065,7 @@
 			);
 			name = Kyo;
 			packageProductDependencies = (
+				7EB88073F787051F50332314 /* Bedrock */,
 			);
 			productName = Kyo;
 			productReference = 0464ABE6A075B9B56A37ADE1 /* Kyo.app */;
@@ -1060,6 +1112,7 @@
 			buildConfigurationList = 20F961A474DB2843C9B3EB51 /* Build configuration list for PBXNativeTarget "KyoTests" */;
 			buildPhases = (
 				8DF87C27E622619A44F22B37 /* Sources */,
+				0785D08CCCA37AD5119616D5 /* Frameworks */,
 			);
 			buildRules = (
 			);
@@ -1067,6 +1120,7 @@
 			);
 			name = KyoTests;
 			packageProductDependencies = (
+				64312EAF795D4103EE83018A /* Bedrock */,
 			);
 			productName = KyoTests;
 			productReference = E48D02F64E2A2A21CE7FECEE /* KyoTests.xctest */;
@@ -1141,6 +1195,9 @@
 			);
 			mainGroup = 14A28FA97D5F379D00DF4632;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				EBF095E1F0294EF20B425D27 /* XCRemoteSwiftPackageReference "bedrock" */,
+			);
 			preferredProjectObjectVersion = 77;
 			projectDirPath = "";
 			projectRoot = "";
@@ -1166,8 +1223,10 @@
 				81210F5F689D2BDE27556149 /* Caveat-SemiBold.ttf in Resources */,
 				D0635198A97A92621DEA6E7B /* GeistMono-Bold.ttf in Resources */,
 				E0290F75603A10396540BB2F /* GeistMono-SemiBold.ttf in Resources */,
+				CFE448C6B41F82490C8CBC42 /* KatagamiSans[wght].ttf in Resources */,
 				B868AE0DDB38B9F5EE2FE6ED /* OFL-Caveat.txt in Resources */,
 				C3477E34D0D0A39AD5B065C7 /* OFL-GeistMono.txt in Resources */,
+				0C15C35CE73AFF340229A4AB /* OFL-KatagamiSans.txt in Resources */,
 				92D3CED6B3482C497554EFA0 /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -1247,6 +1306,7 @@
 			files = (
 				8AA79CF6744436F044231161 /* ApplicationContextEntries.swift in Sources */,
 				02A09FFD4A7735B0DA303CC8 /* AudioRecording.swift in Sources */,
+				741E56E1654D020DA35A2FD2 /* BedrockColor.swift in Sources */,
 				3DB33E50554A527BF10AC14C /* CalendarService.swift in Sources */,
 				EE836408D030FD492F793072 /* CalendarServiceSelection.swift in Sources */,
 				3FEC1AEDF83B303AEBB944EE /* CollapsedSections.swift in Sources */,
@@ -1317,6 +1377,7 @@
 				05EF1E07472B38F23B72A5BD /* TaskShare.swift in Sources */,
 				937292FE94990A28B95D119A /* TaskSync.swift in Sources */,
 				A313323D56A12E53A4565353 /* Theme.swift in Sources */,
+				CC311A0572D55A1247727F0D /* ThemeBedrock.swift in Sources */,
 				BEEE0D05F2AF3F9E45E71583 /* ThemeEnvironment.swift in Sources */,
 				7BA2BD3974621F0A5F3A0CA8 /* ThemeNeko.swift in Sources */,
 				54645A6FF7562B1847873640 /* ThemePicker.swift in Sources */,
@@ -1347,6 +1408,7 @@
 				895B358CF3E2470DF8FC78A8 /* ApplicationContextEntries.swift in Sources */,
 				D2767EBBD70E09A9D8FEFF33 /* ApplicationContextEntriesTests.swift in Sources */,
 				A31E5B7D3C723DD15CEB8BC6 /* AudioRecording.swift in Sources */,
+				A9E7C787B2CBAA8924CC1E82 /* BedrockColor.swift in Sources */,
 				28A0B50D8A8F5E5D3CDACBF5 /* CalendarService.swift in Sources */,
 				1B90107340B674D0E9C3DD52 /* CollapsedSections.swift in Sources */,
 				F36A3B2A906C66C9FDAF29FE /* CollapsedSectionsBehaviorTests.swift in Sources */,
@@ -1439,6 +1501,8 @@
 				EC41327604FF061FE6EF4C08 /* TaskSync.swift in Sources */,
 				51FE326FE264E8FC7DB6CF6E /* Theme.swift in Sources */,
 				C6C949AA95E2D574CE2C1C01 /* ThemeBarBackgroundTests.swift in Sources */,
+				B1ADE7B3EA3965AD94472254 /* ThemeBedrock.swift in Sources */,
+				3B1BF1DD8CEE4EE3B11E6F68 /* ThemeBedrockTests.swift in Sources */,
 				53E7E6E590AEB2F5944E8952 /* ThemeChoiceBehaviorTests.swift in Sources */,
 				7BF287F41E88A7630EA35311 /* ThemeContrastTests.swift in Sources */,
 				287BC05AD59D4B7901C7F3FD /* ThemeEnvironment.swift in Sources */,
@@ -1487,6 +1551,7 @@
 			files = (
 				A9DE6095DA25770AD70441FA /* ApplicationContextEntries.swift in Sources */,
 				7B01456F6057FEBB66857A60 /* AudioRecording.swift in Sources */,
+				E12CE7683860346077B46572 /* BedrockColor.swift in Sources */,
 				B2F4195ECC6A223FF3AAAC23 /* CollapsedSections.swift in Sources */,
 				89CEB1E36F9CBAC554FA619F /* CollapsedSectionsSelection.swift in Sources */,
 				F5CDB91F31B41A6C6104FF76 /* ContentView.swift in Sources */,
@@ -1927,6 +1992,35 @@
 			defaultConfigurationName = Debug;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		EBF095E1F0294EF20B425D27 /* XCRemoteSwiftPackageReference "bedrock" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/xchrisbailey/bedrock";
+			requirement = {
+				kind = revision;
+				revision = 599fa3d06adbe1df33e6f69aef794d7db2d0debb;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		64312EAF795D4103EE83018A /* Bedrock */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = EBF095E1F0294EF20B425D27 /* XCRemoteSwiftPackageReference "bedrock" */;
+			productName = Bedrock;
+		};
+		7EB88073F787051F50332314 /* Bedrock */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = EBF095E1F0294EF20B425D27 /* XCRemoteSwiftPackageReference "bedrock" */;
+			productName = Bedrock;
+		};
+		CADA8F275B26FA39B94D1369 /* Bedrock */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = EBF095E1F0294EF20B425D27 /* XCRemoteSwiftPackageReference "bedrock" */;
+			productName = Bedrock;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 4C3C2B95BB8CCDC2612C0F44 /* Project object */;
 }

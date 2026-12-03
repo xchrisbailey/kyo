@@ -1,0 +1,14 @@
+{
+  "originHash" : "fe679d30b006ca519cd781ecaf825fb092432f4ed2f21b1c4403b50657bae882",
+  "pins" : [
+    {
+      "identity" : "bedrock",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/xchrisbailey/bedrock",
+      "state" : {
+        "revision" : "599fa3d06adbe1df33e6f69aef794d7db2d0debb"
+      }
+    }
+  ],
+  "version" : 3
+}

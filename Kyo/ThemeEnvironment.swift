@@ -31,7 +31,7 @@ private struct HeaderText: View {
 
     var body: some View {
         let header = theme.headerFont
-        let shown = header.trailingRoom.isEmpty ? text : text + Text(header.trailingRoom)
+        let shown = header.trailingRoom.isEmpty ? text : Text("\(text)\(header.trailingRoom)")
         shown
             .font(header.font(for: style))
             .tracking(header.tracking(for: style))

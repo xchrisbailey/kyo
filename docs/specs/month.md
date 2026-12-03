@@ -223,4 +223,3 @@ Replace the placeholder sheet with **Month**, a second main view on iPhone and i
 - No ADR was written. This is a product-scope change that is easy to reverse and is explained by this spec and `GLOSSARY.md`.
 - An adversarial pass on the ticket breakdown tightened this spec: blank cells outside the month, event rows on other days, the future-day rule, habits checked off on a day they weren't due, and keeping Today's work running under Month.
 - Decisions were made in one grilling session. The ticket breakdown is done separately.
-- No implementation agents should be launched by this spec-writing request. Delegation follows `docs/agents/orchestration.md`.

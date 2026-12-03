@@ -79,4 +79,3 @@ Terms follow `GLOSSARY.md`: **Palette preference**, **Theme**. Settings is divid
 
 - Decisions were made in one grilling session on #223 and #224. No ADR was written: per-device storage is easy to reverse and doesn't touch sync or storage design.
 - This supersedes two lines in `docs/specs/themes.md`: "The app always follows the device's light or dark setting. There is no override." and, under Reach, that what iOS draws "still follow[s] light and dark", which now means the palette the preference picks.
-- Execution policy: as in the themes spec.

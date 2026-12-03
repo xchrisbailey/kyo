@@ -113,4 +113,3 @@ Terms follow `GLOSSARY.md`: **Today**, **Section**, **Collapsed section**, **Tas
 - Decisions were made in one grilling session. No ADR was written: the choices are easy to reverse and don't touch sync or storage design.
 - The watch showing no count for an empty collapsed section wasn't discussed in the session; it's the spec author's call and can be changed in review.
 - Suggested tickets: rename the Schedule's collapse vocabulary; collapsible sections on iPhone and iPad (stacked on the rename, since both touch the Today and Schedule views); collapsible sections on Apple Watch (parallel).
-- Execution policy: **Opus 5.5** (`claude-opus-5-5`) runs orchestration and owns review; the coder assignment is **Sonnet 5.5, high reasoning** (`claude-sonnet-5-5`, `high`).

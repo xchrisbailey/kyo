@@ -40,7 +40,8 @@ struct Palette {
     var sheetBackground: UIColor
     /// The surface of a Today section and of a memo row.
     var card: UIColor
-    /// A hairline around a Today section card and the card Memos groups its rows in. `nil` draws none.
+    /// A hairline around each card drawn on the screen: Today's sections, the card Memos groups its
+    /// rows in, and the Month's grid and Day summary. `nil` draws none.
     var cardBorder: UIColor?
     /// A row or card in a grouped list, and the Month's grid and Day summary.
     var listRow: UIColor

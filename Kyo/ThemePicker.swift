@@ -75,6 +75,7 @@ private struct ThemePreviewSwatch: View {
             color(palette.screenBackground)
             RoundedRectangle(cornerRadius: 6, style: .continuous)
                 .fill(color(palette.card))
+                .strokeBorder(palette.cardBorder.map(color) ?? .clear, lineWidth: 1)
                 .overlay(alignment: .leading) {
                     VStack(alignment: .leading, spacing: 5) {
                         Capsule().fill(color(palette.primaryText)).frame(width: 34, height: 4)

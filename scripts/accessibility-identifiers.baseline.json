@@ -30,13 +30,13 @@
     "count": 1
   },
   {
-    "path": "Kyo/ScheduleViews.swift",
+    "path": "Kyo/SchedulePromptLine.swift",
     "argument": "buttonID",
     "reason": "dynamic identifier expression requires review",
     "count": 1
   },
   {
-    "path": "Kyo/ScheduleViews.swift",
+    "path": "Kyo/ScheduleToggleLine.swift",
     "argument": "identifier",
     "reason": "dynamic identifier expression requires review",
     "count": 1

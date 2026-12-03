@@ -219,7 +219,36 @@ final class ProjectsPreferenceBehaviorTests: XCTestCase {
         XCTAssertTrue(ProjectsPreferenceStore(defaults: defaults).isEnabled)
     }
 
+    /// TodayView's @State takes its value on every init, so each new TodayView value asks the
+    /// selection again; only the first may build a store, publish to the Watch and register with iCloud.
+    func testASecondTodayViewInitReusesThePreferenceWithoutPublishingOrRegisteringAgain() throws {
+        let suite = "kyo.projectsSelection.tests.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let cloud = ControllableProjectsPreferenceCloud()
+        let transport = RecordingProjectsPreferenceTransport()
+        var builds = 0
+        let build = {
+            builds += 1
+            return ProjectsPreferenceStore(defaults: defaults, cloud: cloud, transport: transport)
+        }
+        let first = ProjectsPreferenceSelection.shared(orBuild: build)
+        let publishedByFirst = transport.published.count
+        let second = ProjectsPreferenceSelection.shared(orBuild: build)
+        XCTAssertTrue(first === second)
+        XCTAssertLessThanOrEqual(builds, 1)
+        XCTAssertEqual(transport.published.count, publishedByFirst)
+        XCTAssertLessThanOrEqual(cloud.changeHandlerRegistrations, 1)
+    }
+
     private func decode(_ data: Data?) throws -> ProjectsPreferenceRecord {
         try JSONDecoder().decode(ProjectsPreferenceRecord.self, from: XCTUnwrap(data))
     }
+}
+
+@MainActor
+private final class RecordingProjectsPreferenceTransport: ProjectsPreferenceTransport {
+    private(set) var published: [WatchProjectsPreference] = []
+    func publish(projectsPreference: WatchProjectsPreference) { published.append(projectsPreference) }
+    func setProjectsPreferenceHandler(_ handler: @escaping @MainActor (WatchProjectsPreference) -> Void) {}
 }

@@ -4,7 +4,7 @@ import UIKit
 /// The Appearance group's picker: one preview card per theme, the current one marked. Tapping a card
 /// applies that theme at once.
 struct ThemePicker: View {
-    @ObservedObject var store: ThemeStore
+    let store: ThemeStore
 
     var body: some View {
         LazyVGrid(columns: [GridItem(.adaptive(minimum: 140), spacing: 12)], spacing: 12) {

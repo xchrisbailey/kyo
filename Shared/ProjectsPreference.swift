@@ -1,5 +1,6 @@
 import Combine
 import Foundation
+import Observation
 import SwiftData
 
 @MainActor
@@ -46,18 +47,20 @@ protocol ProjectsPreferenceTransport: AnyObject {
 }
 
 @MainActor
-final class ProjectsPreferenceStore: ObservableObject, ProjectsPreferenceBehavior {
+@Observable
+final class ProjectsPreferenceStore: ProjectsPreferenceBehavior {
     static let storageKey = "kyo.projectsPreference.v1"
     static let deviceStorageKey = "kyo.projectsPreferenceDevice.v1"
     static let revisionStorageKey = "kyo.projectsPreferenceRevision.v1"
-    @Published private(set) var isEnabled: Bool
-    private var record: ProjectsPreferenceRecord?
-    private var revision: Int64
-    private let defaults: UserDefaults
-    private let cloud: (any ProjectsPreferenceCloud)?
-    private let transport: (any ProjectsPreferenceTransport)?
-    private let now: () -> Date
-    private let deviceID: String
+    private(set) var isEnabled: Bool
+    // Only isEnabled is observable, as it was the one published value before Observation.
+    @ObservationIgnored private var record: ProjectsPreferenceRecord?
+    @ObservationIgnored private var revision: Int64
+    @ObservationIgnored private let defaults: UserDefaults
+    @ObservationIgnored private let cloud: (any ProjectsPreferenceCloud)?
+    @ObservationIgnored private let transport: (any ProjectsPreferenceTransport)?
+    @ObservationIgnored private let now: () -> Date
+    @ObservationIgnored private let deviceID: String
 
     init(defaults: UserDefaults = .standard, hasExistingProjects: Bool = false,
          cloud: (any ProjectsPreferenceCloud)? = nil,

@@ -69,7 +69,19 @@ enum ProjectsPreferenceSelection {
 
     #if os(iOS)
     static func make(modelContainer: ModelContainer) -> ProjectsPreferenceStore {
+        shared { build(modelContainer: modelContainer) }
+    }
+
+    /// The first store built, for every window and every new TodayView value. `build` runs only
+    /// when none exists yet, because a store publishes to the Watch and registers with iCloud as it starts.
+    static func shared(orBuild build: () -> ProjectsPreferenceStore) -> ProjectsPreferenceStore {
         if let shared { return shared }
+        let store = build()
+        shared = store
+        return store
+    }
+
+    private static func build(modelContainer: ModelContainer) -> ProjectsPreferenceStore {
         let environment = ProcessInfo.processInfo.environment
         let isolated = KyoModelContainer.isInMemoryRequested(in: environment)
             || environment[suiteEnvironmentKey] != nil
@@ -87,7 +99,6 @@ enum ProjectsPreferenceSelection {
             cloud: cloud,
             transport: isolated ? nil : WatchConnectivityTaskTransport.shared)
         if isolated, let enabled = environment[enabledEnvironmentKey] { store.setEnabled(enabled == "1") }
-        shared = store
         return store
     }
     #endif

@@ -4,7 +4,7 @@ import UIKit
 
 struct TodayView: View {
     @StateObject private var taskList: TaskListStore
-    @StateObject private var projectsPreference: ProjectsPreferenceStore
+    @State private var projectsPreference: ProjectsPreferenceStore
     @StateObject private var projects: ProjectListStore
     @StateObject private var habitList: HabitListStore
     @StateObject private var memoStore: MemoStore
@@ -48,8 +48,10 @@ struct TodayView: View {
         // Built on first use, once, so a new TodayView value made while the view is on screen builds nothing.
         lazy var taskList = TaskListStore(modelContainer: modelContainer, sync: sync)
         _taskList = StateObject(wrappedValue: taskList)
+        // State has no autoclosure, so this runs for every TodayView value; the selection hands each
+        // one the store it built first, and Month reads that same store.
         lazy var preference = ProjectsPreferenceSelection.make(modelContainer: modelContainer)
-        _projectsPreference = StateObject(wrappedValue: preference)
+        _projectsPreference = State(initialValue: preference)
         let habitSync: HabitListSync? = isInMemory ? nil : .publish(to: WatchConnectivityTaskTransport.shared)
         // Built on first use, once, so a new TodayView value made while the view is on screen builds nothing.
         lazy var habits = HabitListStore(modelContainer: modelContainer, sync: habitSync)

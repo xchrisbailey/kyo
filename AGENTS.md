@@ -162,14 +162,14 @@ In web work, a TanStack library is the default whenever one covers the need. Che
 ## B1. Tokens only
 
 - **Do not write raw colour values** in app code: no hex, `rgb()`, `hsl()`, `oklch()`, SwiftUI `Color.blue` or `Color(red:…)`, and no Tailwind default palette classes (`bg-gray-100`, `text-blue-600`). Every colour comes from Bedrock's tokens.
-- **Use semantic tokens first:** `bg`, `bg-surface`, `bg-subtle`, `bg-muted`, `border`, `border-strong`, `text`, `text-muted`, `text-subtle`, `primary`, `primary-hover`, `on-primary`, `primary-subtle`, `primary-text`, `accent*`, `reward*`, `info*`, `success*`, `warning*`, `on-warning`, `danger*`, `on-danger`.
+- **Use semantic tokens first:** `bg`, `bg-surface`, `bg-subtle`, `bg-muted`, `border`, `border-strong`, `text`, `text-muted`, `text-subtle`, `primary`, `primary-hover`, `on-primary`, `primary-subtle`, `primary-text`, `accent*`, `reward*`, `info*`, `success*`, `warning*`, `on-warning`, `danger*`, `on-danger`, `scrim`, `on-scrim`.
 - **Use raw ramps only for** charts, tags, avatars and illustration (`teal-500`, `clay-300`…). Never use a ramp for text, backgrounds or borders of standard UI.
 - **Spacing is a 4px grid**: Tailwind `p-1`…`p-16`, Swift `Space.s1`…`Space.s16`. No arbitrary values (`p-[13px]`, `mt-[7px]`).
 - **Radius**: `xs` 4 · `sm` 6 · `md` 10 · `lg` 14 · `xl` 20 · `full`. Buttons and cards use `md`, sheets use `lg`, pills and avatars use `full`.
 - **Type styles only**: `hero`, `display`, `title1`, `title2`, `title3`, `body`, `callout`, `caption`, `code`. No ad-hoc font sizes or weights. `hero` is for one glanceable number per screen at most.
 - **Numbers that must line up** (timers, weights, counts, tables) use the style's mono variant: Swift `.bedrockType(.title2.numeric)`, web `font-mono` with the type class.
 - **Pairings that pass contrast:**
-  - Text on a fill: `on-primary` on `primary`, `on-danger` on `danger`, `on-accent` on `accent`, `on-reward` on `reward`, `on-warning` on `warning`. Never put `text` on `accent`, `warning` or `reward`: it turns light in dark mode.
+  - Text on a fill: `on-primary` on `primary`, `on-danger` on `danger`, `on-accent` on `accent`, `on-reward` on `reward`, `on-warning` on `warning`, `on-scrim` on `scrim` (only over photos and media). Never put `text` on `accent`, `warning` or `reward`: it turns light in dark mode.
   - Tinted fills: `*-text` on `*-subtle`.
   - `text-subtle` is for placeholders and disabled states only.
 - **Missing token?** Don't invent a one-off. Name the role you need in your summary so it can be added to Bedrock (`design/tokens/semantic.json`, then `npm run build`). Never edit Bedrock's generated files inside a project.

@@ -28,7 +28,7 @@ Kyo (今日, "today") opens on Today with your events, available tasks, habits, 
 
 Kyo is in beta on TestFlight. The beta isn't open to the public yet, so there's no install link to share. Until there is one:
 
-- [Build it from source](#build-from-source) with Xcode. It takes a few minutes and needs no third-party dependencies.
+- [Build it from source](#build-from-source) with Xcode. It takes a few minutes, and Xcode fetches its one package for you.
 - [Watch the repository](https://github.com/xchrisbailey/kyo/subscription) to hear when a public build is out.
 
 Kyo needs iOS 27, iPadOS 27, or watchOS 27.
@@ -97,7 +97,7 @@ Planned work is in [Issues](https://github.com/xchrisbailey/kyo/issues). Next up
 
 ## Build from source
 
-You need Xcode 27 or later with the iOS and watchOS SDKs. Kyo is written in Swift 6 and has no third-party dependencies.
+You need Xcode 27 or later with the iOS and watchOS SDKs. Kyo is written in Swift 6. Its one package, [Bedrock](https://github.com/xchrisbailey/bedrock) (the design tokens behind the default theme), is fetched by Xcode.
 
 ```sh
 git clone https://github.com/xchrisbailey/kyo.git

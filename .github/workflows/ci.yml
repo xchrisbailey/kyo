@@ -57,10 +57,8 @@ jobs:
       matrix:
         include:
           - scheme: Kyo
-            sdk: iphonesimulator
             destination: generic/platform=iOS Simulator
           - scheme: KyoWatch
-            sdk: watchsimulator
             destination: generic/platform=watchOS Simulator
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -70,7 +68,7 @@ jobs:
       - name: Build
         run: |
           xcodebuild -project Kyo.xcodeproj -scheme "${{ matrix.scheme }}" \
-            -sdk "${{ matrix.sdk }}" -destination "${{ matrix.destination }}" \
+            -destination "${{ matrix.destination }}" \
             CODE_SIGNING_ALLOWED=NO build
 
   test:

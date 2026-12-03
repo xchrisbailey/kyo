@@ -117,12 +117,12 @@ final class ThemeSyncTests: XCTestCase {
         XCTAssertEqual(transport.published, ["neko"])
     }
 
-    func testAPhoneOnTheKyoThemePublishesItWhenItStarts() {
+    func testAPhoneThatNeverPickedAThemePublishesBedrockWhenItStarts() {
         let transport = ControllableThemeTransport()
 
         _ = ThemeStore(defaults: makeDefaults(), transport: transport)
 
-        XCTAssertEqual(transport.published, ["kyo"])
+        XCTAssertEqual(transport.published, ["bedrock"])
     }
 
     func testAChangeOfThemePublishesTheNewId() {
@@ -132,7 +132,7 @@ final class ThemeSyncTests: XCTestCase {
         store.select(.techo)
         store.select(.neko)
 
-        XCTAssertEqual(transport.published, ["kyo", "techo", "neko"])
+        XCTAssertEqual(transport.published, ["bedrock", "techo", "neko"])
     }
 
     func testAStoreWithNoTransportPublishesNothingAndStillWorks() {
@@ -194,12 +194,12 @@ final class ThemeSyncTests: XCTestCase {
         XCTAssertEqual(UserDefaults(suiteName: suite)!.string(forKey: WatchThemeStore.storageKey), "neko")
     }
 
-    func testAnInMemoryWatchLaunchStartsInKyoWithNoFeedFromThePhone() {
+    func testAnInMemoryWatchLaunchStartsInBedrockWithNoFeedFromThePhone() {
         let model = WatchThemeSelection.make(
             environment: [KyoModelContainer.inMemoryEnvironmentKey: "1"], transport: failingTransportRequest
         )
 
-        XCTAssertEqual(model.palette.themeID, "kyo")
+        XCTAssertEqual(model.palette.themeID, "bedrock")
     }
 
     func testARealWatchLaunchFollowsThePhone() {

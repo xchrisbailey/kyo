@@ -5,7 +5,7 @@ import Foundation
 enum ThemeSelection {
     /// UI tests set this to a suite name. A launch with the same name sees the theme and palette
     /// preference an earlier launch left, so a test can relaunch; a name nothing has used starts on
-    /// the Kyo theme and System. Isolated launches without it get a throwaway suite, so they always
+    /// the Bedrock theme and System. Isolated launches without it get a throwaway suite, so they always
     /// start there and never read a developer's real choice.
     static let suiteEnvironmentKey = "KYO_THEME_SUITE"
 

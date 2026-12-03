@@ -60,6 +60,7 @@ struct MonthView: View {
         // standard size. The header, legend and Day summary keep scaling.
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .background(theme.listRow, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .cardHairline(RoundedRectangle(cornerRadius: 18, style: .continuous))
         .contentShape(Rectangle())
         .simultaneousGesture(swipe)
         .accessibilityElement(children: .contain)
@@ -339,6 +340,7 @@ private struct MonthDaySummaryView: View {
                         }
                     }
                     .background(theme.listRow, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                    .cardHairline(RoundedRectangle(cornerRadius: 18, style: .continuous))
                 }
                 .accessibilityElement(children: .contain)
                 .accessibilityIdentifier("month-summary-section-\(section.kind.rawValue)")

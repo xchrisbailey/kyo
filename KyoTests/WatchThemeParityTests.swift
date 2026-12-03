@@ -1,8 +1,9 @@
 import UIKit
 import XCTest
 
-/// The Apple Watch's palettes against the phone's themes. Neko and Techo on the Watch are fixed
-/// values equal to the phone's dark palette for the matching role; a theme on one side only fails.
+/// The Apple Watch's palettes against the phone's themes. Bedrock, Neko and Techo on the Watch are
+/// fixed values equal to the phone's dark palette for the matching role; a theme on one side only
+/// fails.
 final class WatchThemeParityTests: XCTestCase {
     private let dark = UITraitCollection(userInterfaceStyle: .dark)
 
@@ -30,8 +31,8 @@ final class WatchThemeParityTests: XCTestCase {
         XCTAssertEqual(WatchPalette.themeIDs.count, Theme.all.count)
     }
 
-    func testEachNekoAndTechoWatchColorEqualsThePhonesDarkValueForItsRole() throws {
-        for id in ["neko", "techo"] {
+    func testEachBedrockNekoAndTechoWatchColorEqualsThePhonesDarkValueForItsRole() throws {
+        for id in ["bedrock", "neko", "techo"] {
             let phone = try XCTUnwrap(Theme.withID(id)).dark
             let watch = try XCTUnwrap(WatchPalette.palette(forThemeID: id))
             assertEqual(watch.accent, phone.accent, "accent", theme: id)
@@ -42,10 +43,12 @@ final class WatchThemeParityTests: XCTestCase {
             assertEqual(watch.secondaryText, phone.secondaryText, "secondary text", theme: id)
             assertEqual(watch.warning, phone.warning, "warning", theme: id)
             assertEqual(watch.destructive, phone.destructive, "destructive", theme: id)
+            assertEqual(watch.warningText, phone.warningText, "warning text", theme: id)
+            assertEqual(watch.destructiveText, phone.destructiveText, "destructive text", theme: id)
             assertEqual(watch.onAccent, phone.onAccentText, "label on accent", theme: id)
             assertEqual(watch.onWarning, phone.onWarning, "label on warning", theme: id)
             assertEqual(watch.onDestructive, phone.onDestructive, "label on destructive", theme: id)
-            // The Edit swipe action's glyph is drawn white by watchOS, so Neko and Techo keep the system
+            // The Edit swipe action's glyph is drawn white by watchOS, so these themes keep the system
             // tint there instead of the phone's control tint, which is light.
             XCTAssertNil(watch.editTint.components, "\(id) Edit tint is watchOS's own")
         }
@@ -60,7 +63,7 @@ final class WatchThemeParityTests: XCTestCase {
     }
 }
 
-/// Neko's and Techo's Watch palettes against the phone's contrast floors (`docs/specs/themes.md`),
+/// Bedrock's, Neko's and Techo's Watch palettes against the phone's contrast floors (`docs/specs/themes.md`),
 /// on true black, on the card and on a row: primary text 4.5:1; secondary text and the accent 3:1; a button's
 /// label against its fill 3:1. The Kyo theme's colors are watchOS system colors and aren't measured.
 final class WatchThemeContrastTests: XCTestCase {
@@ -79,7 +82,7 @@ final class WatchThemeContrastTests: XCTestCase {
         _ role: String, _ foreground: KeyPath<WatchPalette, WatchPaletteColor>, on backgrounds: [(String, KeyPath<WatchPalette, WatchPaletteColor>?)],
         floor: Double, file: StaticString = #filePath, line: UInt = #line
     ) throws {
-        XCTAssertEqual(measured.map(\.themeID), ["neko", "techo"], file: file, line: line)
+        XCTAssertEqual(measured.map(\.themeID), ["bedrock", "neko", "techo"], file: file, line: line)
         for palette in measured {
             for (name, background) in backgrounds {
                 let back = try background.map { try rgba(palette[keyPath: $0], name, palette.themeID) } ?? black
@@ -114,6 +117,8 @@ final class WatchThemeContrastTests: XCTestCase {
     func testWarningAndDestructiveMeetThreeToOneOnEverySurface() throws {
         try assertContrast("warning", \.warning, on: surfaces, floor: 3)
         try assertContrast("destructive", \.destructive, on: surfaces, floor: 3)
+        try assertContrast("warning text", \.warningText, on: surfaces, floor: 3)
+        try assertContrast("destructive text", \.destructiveText, on: surfaces, floor: 3)
     }
 
     func testTheLabelOfAFilledButtonMeetsThreeToOneAgainstItsFill() throws {

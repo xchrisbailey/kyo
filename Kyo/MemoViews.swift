@@ -492,7 +492,7 @@ struct MemoCardSheet: View {
     private func capNote(_ note: String) -> some View {
         Label(note, systemImage: "clock.badge.exclamationmark")
             .font(.footnote.weight(.medium))
-            .foregroundStyle(theme.warning)
+            .foregroundStyle(theme.warningText)
     }
 
     private var actionRow: some View {
@@ -537,7 +537,7 @@ struct MemoCardSheet: View {
                 } label: {
                     Label("Delete", systemImage: "trash")
                         .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(theme.destructive)
+                        .foregroundStyle(theme.destructiveText)
                         .padding(.horizontal, 14)
                         .frame(minHeight: 44)
                         .background(theme.destructive.opacity(0.12), in: Capsule())

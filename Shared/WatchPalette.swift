@@ -1,3 +1,4 @@
+import Bedrock
 import SwiftUI
 
 /// One color a Watch palette names. It is either a watchOS system color, which a test can't read,
@@ -91,12 +92,18 @@ struct WatchPalette: Sendable {
     let accent: WatchPaletteColor
     let primaryText: WatchPaletteColor
     let secondaryText: WatchPaletteColor
+    /// A warning fill.
     let warning: WatchPaletteColor
-    /// Also colors recording.
+    /// Text or a glyph in the warning color, drawn on a background and not on a warning fill.
+    let warningText: WatchPaletteColor
+    /// A destructive fill. Also colors recording.
     let destructive: WatchPaletteColor
+    /// Text or a glyph in the destructive color, drawn on a background and not on a destructive fill.
+    let destructiveText: WatchPaletteColor
     /// The tint of a task row's Edit swipe action. watchOS draws a swipe action's glyph in white
-    /// whatever a view sets, so a tint that is light on black, as Neko's and Techo's accents are,
-    /// leaves the glyph unreadable. Those themes keep the system blue, as the Kyo theme does.
+    /// whatever a view sets, so a tint that is light on black, as Bedrock's, Neko's and Techo's
+    /// accents are, leaves the glyph unreadable. Those themes keep the system blue, as the Kyo theme
+    /// does.
     let editTint: WatchPaletteColor
 
     /// The label drawn on a button filled with the accent, the warning color, or the destructive
@@ -106,7 +113,7 @@ struct WatchPalette: Sendable {
     let onDestructive: WatchPaletteColor?
 
     /// Every theme the Watch has a palette for.
-    static let all: [WatchPalette] = [.kyo, .neko, .techo]
+    static let all: [WatchPalette] = [.bedrock, .kyo, .neko, .techo]
 
     /// The ids of the themes the Watch has a palette for.
     static var themeIDs: [String] { all.map(\.themeID) }
@@ -132,7 +139,9 @@ struct WatchPalette: Sendable {
         primaryText: .system(.primary),
         secondaryText: .system(.secondary, style: HierarchicalShapeStyle.secondary),
         warning: .system(.orange),
+        warningText: .system(.orange),
         destructive: .system(.red),
+        destructiveText: .system(.red),
         editTint: .system(.blue),
         onAccent: nil,
         onWarning: nil,
@@ -141,6 +150,27 @@ struct WatchPalette: Sendable {
 }
 
 extension WatchPalette {
+    /// Bedrock: the dark values of the phone's Bedrock theme (`ThemeBedrock.swift`), on true black.
+    /// They are taken from the ramps and not from Bedrock's semantic colors, which this file, also
+    /// compiled into the phone app, would see resolve to their light values.
+    static let bedrock = WatchPalette(
+        themeID: "bedrock",
+        card: .bedrock(Bedrock.Palette.paper900),
+        listRow: .bedrock(Bedrock.Palette.paper900),
+        divider: .bedrock(Bedrock.Palette.paper800),
+        accent: .bedrock(Bedrock.Palette.indigo400),
+        primaryText: .bedrock(Bedrock.Palette.graphite50),
+        secondaryText: .bedrock(Bedrock.Palette.paper300),
+        warning: .bedrock(Bedrock.Palette.amber400),
+        warningText: .bedrock(Bedrock.Palette.amber300),
+        destructive: .bedrock(Bedrock.Palette.crimson400),
+        destructiveText: .bedrock(Bedrock.Palette.crimson300),
+        editTint: .system(.blue),
+        onAccent: .bedrock(Bedrock.Palette.indigo900),
+        onWarning: .bedrock(Bedrock.Palette.graphite900),
+        onDestructive: .bedrock(Bedrock.Palette.crimson900)
+    )
+
     /// Neko: Catppuccin Mocha, the same values as Neko's dark palette on the phone (`ThemeNeko.swift`),
     /// on true black. The label on a filled button is Mocha's Base, as on the phone.
     static let neko = WatchPalette(
@@ -152,7 +182,9 @@ extension WatchPalette {
         primaryText: .fixed(hex: 0xcdd6f4),
         secondaryText: .fixed(hex: 0xbac2de),
         warning: .fixed(hex: 0xfab387),
+        warningText: .fixed(hex: 0xfab387),
         destructive: .fixed(hex: 0xf38ba8),
+        destructiveText: .fixed(hex: 0xf38ba8),
         editTint: .system(.blue),
         onAccent: .fixed(hex: 0x1e1e2e),
         onWarning: .fixed(hex: 0x1e1e2e),
@@ -170,7 +202,9 @@ extension WatchPalette {
         primaryText: .fixed(hex: 0xeef0e4),
         secondaryText: .fixed(hex: 0xb8c2b6),
         warning: .fixed(hex: 0xf0a265),
+        warningText: .fixed(hex: 0xf0a265),
         destructive: .fixed(hex: 0xf0877d),
+        destructiveText: .fixed(hex: 0xf0877d),
         editTint: .system(.blue),
         onAccent: .fixed(hex: 0x1d2a26),
         onWarning: .fixed(hex: 0x1d2a26),
@@ -179,11 +213,11 @@ extension WatchPalette {
 }
 
 private struct WatchPaletteKey: EnvironmentKey {
-    static let defaultValue = WatchPalette.kyo
+    static let defaultValue = WatchPalette.bedrock
 }
 
 extension EnvironmentValues {
-    /// The current Watch palette. The Kyo theme until something sets another.
+    /// The current Watch palette. The Bedrock theme until something sets another.
     var watchPalette: WatchPalette {
         get { self[WatchPaletteKey.self] }
         set { self[WatchPaletteKey.self] = newValue }

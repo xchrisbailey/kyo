@@ -14,35 +14,36 @@ final class ThemeUITests: XCTestCase {
     func testThePickedThemeIsStillSelectedAfterARelaunch() {
         let app = launchApp()
         openSettings(in: app)
-        XCTAssertTrue(waitForSelected(app.buttons["theme-card-kyo"]), "a fresh launch starts on the Kyo theme")
+        XCTAssertTrue(waitForSelected(app.buttons["theme-card-bedrock"]), "a fresh launch starts on the Bedrock theme")
         XCTAssertFalse(app.buttons["theme-card-neko"].isSelected)
 
         app.buttons["theme-card-neko"].tap()
 
         XCTAssertTrue(waitForSelected(app.buttons["theme-card-neko"]), "a tap applies the theme at once")
-        XCTAssertFalse(app.buttons["theme-card-kyo"].isSelected)
+        XCTAssertFalse(app.buttons["theme-card-bedrock"].isSelected)
         relaunch(app)
         openSettings(in: app)
 
         XCTAssertTrue(waitForSelected(app.buttons["theme-card-neko"]))
-        XCTAssertFalse(app.buttons["theme-card-kyo"].isSelected)
+        XCTAssertFalse(app.buttons["theme-card-bedrock"].isSelected)
     }
 
     func testEachCardReadsAsOneButtonWithTheThemeName() {
         let app = launchApp()
         openSettings(in: app)
 
+        XCTAssertEqual(app.buttons["theme-card-bedrock"].label, "Bedrock")
         XCTAssertEqual(app.buttons["theme-card-kyo"].label, "Kyo")
         XCTAssertEqual(app.buttons["theme-card-neko"].label, "Neko")
         XCTAssertEqual(app.buttons["theme-card-techo"].label, "Techo")
     }
 
-    /// Geist Mono (Neko) and Caveat (Techo) are bundled faces set through `Font.custom(relativeTo:)`,
+    /// Katagami Sans (Bedrock), Geist Mono (Neko) and Caveat (Techo) are bundled faces set through `Font.custom(relativeTo:)`,
     /// so a header in either grows with the device text size as the system font does. It measures the
     /// month with the widest name, the one most likely to be squeezed, so the result doesn't depend on
     /// today's date.
     func testHeadersInEveryBundledFaceGrowWithTheDeviceTextSize() {
-        for themeID in ["neko", "techo"] {
+        for themeID in ["bedrock", "neko", "techo"] {
             let app = launchApp()
             openSettings(in: app)
             app.buttons["theme-card-\(themeID)"].tap()

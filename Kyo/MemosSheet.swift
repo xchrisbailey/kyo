@@ -129,6 +129,7 @@ struct MemosSheet: View {
             }
             .background(theme.card)
             .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .cardHairline(RoundedRectangle(cornerRadius: 18, style: .continuous))
             .accessibilityElement(children: .contain)
         }
     }

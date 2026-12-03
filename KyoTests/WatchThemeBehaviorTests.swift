@@ -1,7 +1,7 @@
 import XCTest
 
-/// Which theme the Apple Watch wears: Kyo until the phone sends one, the last id it sent kept in
-/// the injected `UserDefaults`, Kyo again for an id the Watch has no palette for (the id stays
+/// Which theme the Apple Watch wears: Bedrock until the phone sends one, the last id it sent kept in
+/// the injected `UserDefaults`, Bedrock again for an id the Watch has no palette for (the id stays
 /// stored), and unchanged by a context that carries no id.
 @MainActor
 final class WatchThemeBehaviorTests: XCTestCase {
@@ -19,10 +19,10 @@ final class WatchThemeBehaviorTests: XCTestCase {
         return UserDefaults(suiteName: name)!
     }
 
-    func testTheWatchStartsInTheKyoThemeWhenNothingWasReceived() {
+    func testTheWatchStartsInTheBedrockThemeWhenNothingWasReceived() {
         let model = WatchThemeStore(defaults: makeDefaults())
 
-        XCTAssertEqual(model.palette.themeID, "kyo")
+        XCTAssertEqual(model.palette.themeID, "bedrock")
     }
 
     func testTheWatchAdoptsAReceivedThemeAtOnce() {
@@ -40,15 +40,23 @@ final class WatchThemeBehaviorTests: XCTestCase {
         XCTAssertEqual(WatchThemeStore(defaults: defaults).palette.themeID, "techo")
     }
 
-    func testAnIdTheWatchHasNoPaletteForShowsKyoAndStaysStored() {
+    func testAnIdTheWatchHasNoPaletteForShowsBedrockAndStaysStored() {
         let defaults = makeDefaults()
         let model = WatchThemeStore(defaults: defaults)
         model.receive(themeID: "neko")
 
         model.receive(themeID: "a-theme-from-a-newer-phone")
 
-        XCTAssertEqual(model.palette.themeID, "kyo")
+        XCTAssertEqual(model.palette.themeID, "bedrock")
         XCTAssertEqual(defaults.string(forKey: WatchThemeStore.storageKey), "a-theme-from-a-newer-phone")
+        XCTAssertEqual(WatchThemeStore(defaults: defaults).palette.themeID, "bedrock")
+    }
+
+    /// A phone from before Bedrock sends `kyo`, which the Watch keeps.
+    func testAReceivedKyoIdShowsTheKyoTheme() {
+        let defaults = makeDefaults()
+        WatchThemeStore(defaults: defaults).receive(themeID: "kyo")
+
         XCTAssertEqual(WatchThemeStore(defaults: defaults).palette.themeID, "kyo")
     }
 
@@ -63,21 +71,21 @@ final class WatchThemeBehaviorTests: XCTestCase {
         XCTAssertEqual(WatchThemeStore(defaults: defaults).palette.themeID, "techo")
     }
 
-    func testAStoredIdTheWatchHasNoPaletteForShowsKyoWithoutRewritingIt() {
+    func testAStoredIdTheWatchHasNoPaletteForShowsBedrockWithoutRewritingIt() {
         let defaults = makeDefaults()
         defaults.set("a-theme-from-a-newer-phone", forKey: WatchThemeStore.storageKey)
 
         let model = WatchThemeStore(defaults: defaults)
 
-        XCTAssertEqual(model.palette.themeID, "kyo")
+        XCTAssertEqual(model.palette.themeID, "bedrock")
         XCTAssertEqual(defaults.string(forKey: WatchThemeStore.storageKey), "a-theme-from-a-newer-phone")
     }
 
-    func testAStoredValueOfTheWrongTypeShowsKyo() {
+    func testAStoredValueOfTheWrongTypeShowsBedrock() {
         let defaults = makeDefaults()
         defaults.set(7, forKey: WatchThemeStore.storageKey)
 
-        XCTAssertEqual(WatchThemeStore(defaults: defaults).palette.themeID, "kyo")
+        XCTAssertEqual(WatchThemeStore(defaults: defaults).palette.themeID, "bedrock")
     }
 
     // MARK: Arrival

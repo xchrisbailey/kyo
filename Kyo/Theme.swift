@@ -13,7 +13,7 @@ struct Theme {
     let dark: Palette
 
     /// Every theme the app ships.
-    static let all: [Theme] = [.kyo, .neko, .techo]
+    static let all: [Theme] = [.bedrock, .kyo, .neko, .techo]
 
     /// The shipped theme stored as `id`, or `nil` when none is.
     static func withID(_ id: String) -> Theme? {
@@ -40,6 +40,9 @@ struct Palette {
     var sheetBackground: UIColor
     /// The surface of a Today section and of a memo row.
     var card: UIColor
+    /// A hairline around each card drawn on the screen: Today's sections, the card Memos groups its
+    /// rows in, and the Month's grid and Day summary. `nil` draws none.
+    var cardBorder: UIColor?
     /// A row or card in a grouped list, and the Month's grid and Day summary.
     var listRow: UIColor
 
@@ -58,7 +61,7 @@ struct Palette {
     /// `nil` leaves iOS's own tint, which is what the Kyo theme uses.
     var controlTint: UIColor?
     /// What a bar pinned over scrolling content, such as the audio player, is drawn on, with a
-    /// separator above it. `nil` leaves the system material, which is what the Kyo theme uses.
+    /// separator above it. `nil` leaves the system Liquid Glass, which the Kyo and Bedrock themes use.
     var barBackground: UIColor?
     /// A checkmark drawn on a circle filled with the accent.
     var onAccent: UIColor
@@ -70,11 +73,17 @@ struct Palette {
     /// The day number drawn on the accent circle that marks today in the Month.
     var todayNumeral: UIColor
 
+    /// A warning fill.
     var warning: UIColor
     var onWarning: UIColor
-    /// Also colors recording.
+    /// Text or a glyph in the warning color, drawn on a background and not on a warning fill.
+    var warningText: UIColor
+    /// A destructive fill. Also colors recording.
     var destructive: UIColor
     var onDestructive: UIColor
+    /// Text or a glyph in the destructive color, drawn on a background or a faint destructive tint
+    /// and not on a solid destructive fill.
+    var destructiveText: UIColor
 
     /// A translucent plate over a photo, behind a control drawn on it.
     var scrim: UIColor
@@ -102,6 +111,11 @@ extension Theme {
     var screenBackground: Color { color(\.screenBackground) }
     var sheetBackground: Color { color(\.sheetBackground) }
     var card: Color { color(\.card) }
+    /// `nil` when the theme draws no hairline around its cards. A theme sets one in both modes or in neither.
+    var cardBorder: Color? {
+        guard let light = light.cardBorder, let dark = dark.cardBorder else { return nil }
+        return dynamicColor(light: light, dark: dark)
+    }
     var listRow: Color { color(\.listRow) }
     var primaryText: Color { color(\.primaryText) }
     var secondaryText: Color { color(\.secondaryText) }
@@ -115,7 +129,7 @@ extension Theme {
         guard let light = light.controlTint, let dark = dark.controlTint else { return nil }
         return dynamicColor(light: light, dark: dark)
     }
-    /// `nil` when the theme keeps the system material. A theme sets one in both modes or in neither.
+    /// `nil` when the theme keeps the system Liquid Glass. A theme sets one in both modes or in neither.
     var barBackground: Color? {
         guard let light = light.barBackground, let dark = dark.barBackground else { return nil }
         return dynamicColor(light: light, dark: dark)
@@ -126,8 +140,10 @@ extension Theme {
     var todayNumeral: Color { color(\.todayNumeral) }
     var warning: Color { color(\.warning) }
     var onWarning: Color { color(\.onWarning) }
+    var warningText: Color { color(\.warningText) }
     var destructive: Color { color(\.destructive) }
     var onDestructive: Color { color(\.onDestructive) }
+    var destructiveText: Color { color(\.destructiveText) }
     var scrim: Color { color(\.scrim) }
     var onScrim: Color { color(\.onScrim) }
     var kindEvents: Color { color(\.kindEvents) }
@@ -212,7 +228,7 @@ struct HeaderFont {
 }
 
 extension Theme {
-    /// The look Kyo has always had, and the default. Its colors are system colors, not copies, so
+    /// The look Kyo has always had. Its colors are system colors, not copies, so
     /// they still shift for a sheet's raised background and for Increase Contrast.
     static let kyo = Theme(
         id: "kyo",
@@ -222,6 +238,7 @@ extension Theme {
             screenBackground: .systemGroupedBackground,
             sheetBackground: .systemGroupedBackground,
             card: .white,
+            cardBorder: nil,
             listRow: .secondarySystemGroupedBackground,
             primaryText: .label,
             secondaryText: .secondaryLabel,
@@ -239,8 +256,10 @@ extension Theme {
             todayNumeral: .systemBackground,
             warning: .systemOrange,
             onWarning: .white,
+            warningText: .systemOrange,
             destructive: .systemRed,
             onDestructive: .white,
+            destructiveText: .systemRed,
             scrim: UIColor.black.withAlphaComponent(0.6),
             onScrim: .white,
             kindEvents: .systemGray,
@@ -252,6 +271,7 @@ extension Theme {
             screenBackground: .systemGroupedBackground,
             sheetBackground: .systemGroupedBackground,
             card: UIColor(red: 0.14, green: 0.14, blue: 0.15, alpha: 1),
+            cardBorder: nil,
             listRow: .secondarySystemGroupedBackground,
             primaryText: .label,
             secondaryText: .secondaryLabel,
@@ -270,8 +290,10 @@ extension Theme {
             todayNumeral: .systemBackground,
             warning: .systemOrange,
             onWarning: .white,
+            warningText: .systemOrange,
             destructive: .systemRed,
             onDestructive: .white,
+            destructiveText: .systemRed,
             scrim: UIColor.black.withAlphaComponent(0.6),
             onScrim: .white,
             kindEvents: .systemGray,

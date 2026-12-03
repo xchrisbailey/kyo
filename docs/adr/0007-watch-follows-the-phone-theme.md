@@ -22,8 +22,8 @@ habit, and memo snapshots, under its own key, and writes it **in the single
 the theme changes.
 
 The Watch stores the last id it received and shows that theme whether or not the phone is
-reachable. Before it has received one it shows the Kyo theme. An id it has no palette for also
-shows the Kyo theme, and stays stored so the Watch switches once its app knows that theme.
+reachable. Before it has received one it shows the default theme. An id it has no palette for also
+shows the default theme, and stays stored so the Watch switches once its app knows that theme.
 
 ## Considered options
 
@@ -45,5 +45,10 @@ shows the Kyo theme, and stays stored so the Watch switches once its app knows t
   iPad's theme never reaches the Watch.
 - The phone and Watch can be on different app versions, so the Watch must tolerate an id it
   doesn't know.
+- The Watch's fallback, both before it has received an id and for an id it doesn't know, is the
+  Bedrock theme (`docs/specs/bedrock-theme.md`; it was the Kyo theme as first accepted). The
+  unknown id stays stored.
+- An older phone sends `kyo` with its next snapshot write, so a new Watch beside it shows Bedrock
+  only until the phone app next publishes.
 - The Watch holds its own copy of each theme's dark colors, because the phone's theme code is
   built on iOS-only color APIs. A test keeps the two in step.

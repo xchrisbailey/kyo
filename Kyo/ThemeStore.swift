@@ -7,8 +7,8 @@ import SwiftUI
 /// isn't synced between phones and isn't in the SwiftData store. The one exception is the Apple
 /// Watch, which shows the iPhone's theme: the store publishes its id to the transport when it
 /// starts and whenever the theme changes (see `docs/adr/0007-watch-follows-the-phone-theme.md`).
-/// The theme is Kyo until the user picks another, and again when the stored value names no theme
-/// the app ships.
+/// The theme is Bedrock until the user picks another, and again when the stored value names no
+/// theme the app ships.
 @MainActor
 final class ThemeStore: ObservableObject {
     static let storageKey = "kyo.theme.v1"
@@ -25,7 +25,7 @@ final class ThemeStore: ObservableObject {
     init(defaults: UserDefaults = .standard, transport: (any ThemeIDTransport)? = nil) {
         self.defaults = defaults
         self.transport = transport
-        current = defaults.string(forKey: Self.storageKey).flatMap(Theme.withID) ?? .kyo
+        current = defaults.string(forKey: Self.storageKey).flatMap(Theme.withID) ?? .bedrock
         transport?.publish(themeID: current.id)
     }
 

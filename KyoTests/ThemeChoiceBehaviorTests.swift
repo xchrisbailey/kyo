@@ -1,7 +1,7 @@
 import XCTest
 
-/// Which theme the app wears: Kyo until a pick, a pick kept in the injected `UserDefaults`, and Kyo
-/// again for a stored value that names no current theme.
+/// Which theme the app wears: Bedrock until a pick, a pick kept in the injected `UserDefaults`, and
+/// Bedrock again for a stored value that names no current theme.
 @MainActor
 final class ThemeChoiceBehaviorTests: XCTestCase {
     private var suiteNames: [String] = []
@@ -18,10 +18,18 @@ final class ThemeChoiceBehaviorTests: XCTestCase {
         return UserDefaults(suiteName: name)!
     }
 
-    func testTheThemeIsKyoWhenNothingIsStored() {
+    func testTheThemeIsBedrockWhenNothingIsStored() {
         let store = ThemeStore(defaults: makeDefaults())
 
-        XCTAssertEqual(store.current.id, Theme.kyo.id)
+        XCTAssertEqual(store.current.id, Theme.bedrock.id)
+    }
+
+    /// A user who picked Kyo before the default moved has `kyo` stored, and keeps it.
+    func testAStoredKyoStillGivesKyo() {
+        let defaults = makeDefaults()
+        defaults.set("kyo", forKey: ThemeStore.storageKey)
+
+        XCTAssertEqual(ThemeStore(defaults: defaults).current.id, Theme.kyo.id)
     }
 
     func testAPickAppliesAtOnce() {
@@ -48,18 +56,22 @@ final class ThemeChoiceBehaviorTests: XCTestCase {
         XCTAssertEqual(ThemeStore(defaults: defaults).current.id, Theme.kyo.id)
     }
 
-    func testAStoredValueNamingNoCurrentThemeGivesKyo() {
+    func testAStoredValueNamingNoCurrentThemeGivesBedrock() {
         let defaults = makeDefaults()
         defaults.set("a-theme-that-was-removed", forKey: ThemeStore.storageKey)
 
-        XCTAssertEqual(ThemeStore(defaults: defaults).current.id, Theme.kyo.id)
+        XCTAssertEqual(ThemeStore(defaults: defaults).current.id, Theme.bedrock.id)
     }
 
-    func testAStoredValueOfTheWrongTypeGivesKyo() {
+    func testAStoredValueOfTheWrongTypeGivesBedrock() {
         let defaults = makeDefaults()
         defaults.set(7, forKey: ThemeStore.storageKey)
 
-        XCTAssertEqual(ThemeStore(defaults: defaults).current.id, Theme.kyo.id)
+        XCTAssertEqual(ThemeStore(defaults: defaults).current.id, Theme.bedrock.id)
+    }
+
+    func testBedrockComesFirst() {
+        XCTAssertEqual(Theme.all.map(\.id), ["bedrock", "kyo", "neko", "techo"])
     }
 
     func testEveryThemeHasItsOwnID() {

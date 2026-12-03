@@ -1,0 +1,184 @@
+#!/usr/bin/env bash
+#
+# Capture named Kyo screens as PNGs in a chosen theme, palette, text size and seed fixture.
+#
+#   scripts/screenshot --screen <names|all> --out <dir> [--theme <ids|all>] [--palette <light|dark|all>]
+#                      [--text-size <sizes>] [--fixture <name>] [--device phone|watch] [--dry-run]
+#
+#   scripts/screenshot --screen today --theme bedrock --palette dark --text-size accessibility-xxxl --out shots
+#   scripts/screenshot --screen all --theme all --palette all --out shots
+#   scripts/screenshot --device watch --screen all --theme techo --out shots
+#
+# Lists are comma-separated, and every combination is captured in one run. Each PNG is named
+# `<screen>-<theme>-<palette>-<textsize>.png`. The Watch always shows a theme's dark palette, so its
+# shots are named `dark` and `--palette` is ignored there.
+#
+# Runs ScreenshotUITests (or WatchScreenshotUITests) through scripts/test, so it gets its own
+# simulator and queues behind the UI suite lock, then copies the screenshots out of the result
+# bundle. `--dry-run` prints the plan and the command without running anything.
+set -euo pipefail
+
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+
+phone_screens="today,month,settings,memos,memo-detail,memo-task,recorder,recorder-paused,habit-form"
+watch_screens="watch-today,watch-recorder,watch-recorder-paused"
+themes="bedrock,kyo,neko,techo"
+palettes="light,dark"
+text_sizes="xs,s,m,l,xl,xxl,xxxl,accessibility-m,accessibility-l,accessibility-xl,accessibility-xxl,accessibility-xxxl"
+fixtures="today"
+
+usage() {
+  sed -n '3,18p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//' >&2
+  exit 2
+}
+
+fail() {
+  echo "scripts/screenshot: $1" >&2
+  exit 2
+}
+
+device="phone"
+screen=""
+theme="bedrock"
+palette="light"
+text_size="l"
+fixture="today"
+out=""
+dry_run=0
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --device | --screen | --theme | --palette | --text-size | --fixture | --out)
+      [[ $# -ge 2 && -n "$2" ]] || fail "$1 needs a value"
+      case "$1" in
+        --device) device="$2" ;;
+        --screen) screen="$2" ;;
+        --theme) theme="$2" ;;
+        --palette) palette="$2" ;;
+        --text-size) text_size="$2" ;;
+        --fixture) fixture="$2" ;;
+        --out) out="$2" ;;
+      esac
+      shift 2
+      ;;
+    --dry-run) dry_run=1; shift ;;
+    -h | --help) usage ;;
+    *) fail "unknown argument $1" ;;
+  esac
+done
+
+case "$device" in
+  phone) known_screens="$phone_screens" ;;
+  watch) known_screens="$watch_screens" ;;
+  *) fail "--device is phone or watch, not $device" ;;
+esac
+[[ -n "$screen" ]] || fail "--screen is required (one of: all,$known_screens)"
+[[ -n "$out" ]] || fail "--out is required"
+
+# Expands `all`, drops repeats, and rejects a name outside `known`, naming what is allowed.
+resolve() {
+  local option="$1" value="$2" known="$3" item resolved=""
+  [[ "$value" == "all" ]] && value="$known"
+  IFS=',' read -r -a items <<<"$value"
+  for item in "${items[@]}"; do
+    [[ -n "$item" ]] || continue
+    [[ ",$known," == *",$item,"* ]] || fail "unknown $option $item (one of: all,$known)"
+    [[ ",$resolved," == *",$item,"* ]] || resolved="${resolved:+$resolved,}$item"
+  done
+  [[ -n "$resolved" ]] || fail "$option is empty"
+  echo "$resolved"
+}
+
+screen="$(resolve --screen "$screen" "$known_screens")"
+theme="$(resolve --theme "$theme" "$themes")"
+palette="$(resolve --palette "$palette" "$palettes")"
+text_size="$(resolve --text-size "$text_size" "$text_sizes")"
+fixture="$(resolve --fixture "$fixture" "$fixtures")"
+[[ "$fixture" != *,* ]] || fail "--fixture takes one fixture"
+[[ "$device" == "phone" ]] || palette="dark"
+
+if [[ "$device" == "phone" ]]; then
+  scheme="KyoUITests"
+  selector="-only-testing:KyoUITests/ScreenshotUITests/testCaptureScreens"
+else
+  scheme="KyoWatchUITests"
+  selector="-only-testing:KyoWatchUITests/WatchScreenshotUITests/testCaptureScreens"
+fi
+
+# xcodebuild hands TEST_RUNNER_-prefixed variables to the test runner without the prefix.
+export TEST_RUNNER_KYO_SCREENSHOT_SCREENS="$screen"
+export TEST_RUNNER_KYO_SCREENSHOT_THEMES="$theme"
+export TEST_RUNNER_KYO_SCREENSHOT_PALETTES="$palette"
+export TEST_RUNNER_KYO_SCREENSHOT_TEXT_SIZES="$text_size"
+export TEST_RUNNER_KYO_SCREENSHOT_FIXTURE="$fixture"
+
+# The names the run should produce, in capture order.
+expected=()
+IFS=',' read -r -a theme_list <<<"$theme"
+IFS=',' read -r -a palette_list <<<"$palette"
+IFS=',' read -r -a size_list <<<"$text_size"
+IFS=',' read -r -a screen_list <<<"$screen"
+for t in "${theme_list[@]}"; do
+  for p in "${palette_list[@]}"; do
+    for s in "${size_list[@]}"; do
+      for sc in "${screen_list[@]}"; do
+        expected+=("$sc-$t-$p-$s")
+      done
+    done
+  done
+done
+
+if [[ $dry_run -eq 1 ]]; then
+  env | grep '^TEST_RUNNER_KYO_SCREENSHOT_' | sort
+  echo "scripts/test $scheme $selector -resultBundlePath <bundle>"
+  printf 'expect %s.png\n' "${expected[@]}"
+  exit 0
+fi
+
+mkdir -p "$out"
+out="$(cd "$out" && pwd)"
+tmp="${TMPDIR:-/tmp}"
+tmp="${tmp%/}"
+log_dir="$tmp/kyo-test-logs"
+mkdir -p "$log_dir"
+# Kept after the run, like scripts/test's own bundles, so a failed shot can be looked into.
+bundle="$log_dir/kyo-screenshot-$(basename "$root")-$$-$(date +%s).xcresult"
+work="$(mktemp -d "$tmp/kyo-screenshot.XXXXXX")"
+trap 'rm -rf "$work"' EXIT
+
+echo "scripts/screenshot: ${#expected[@]} shot(s) on $device into $out"
+set +e
+"$root/scripts/test" "$scheme" "$selector" -resultBundlePath "$bundle"
+status=$?
+set -e
+
+[[ -d "$bundle" ]] || { echo "scripts/screenshot: no result bundle at $bundle" >&2; exit "$(( status == 0 ? 1 : status ))"; }
+xcrun xcresulttool export attachments --path "$bundle" --output-path "$work" >/dev/null
+
+# The manifest maps each exported file to the attachment name the test gave it, with a suffix
+# xcresulttool adds (`<name>_<index>_<uuid>.png`). Copy each expected shot to its stable name.
+missing="$(python3 - "$work" "$out" "${expected[@]}" <<'PY'
+import json, pathlib, shutil, sys
+work, out, expected = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2]), sys.argv[3:]
+found = {}
+for test in json.loads((work / 'manifest.json').read_text()):
+    for attachment in test.get('attachments', []):
+        human = attachment.get('suggestedHumanReadableName', '')
+        for name in expected:
+            if human == name + '.png' or human.startswith(name + '_'):
+                found[name] = work / attachment['exportedFileName']
+for name in expected:
+    if name in found:
+        shutil.copyfile(found[name], out / (name + '.png'))
+        print('wrote ' + str(out / (name + '.png')), file=sys.stderr)
+    else:
+        print(name)
+PY
+)"
+
+if [[ -n "$missing" ]]; then
+  echo "scripts/screenshot: not captured (see $bundle):" >&2
+  sed 's/^/  /' <<<"$missing" >&2
+  exit "$(( status == 0 ? 1 : status ))"
+fi
+echo "scripts/screenshot: wrote ${#expected[@]} screenshot(s) to $out"
+exit "$status"

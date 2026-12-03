@@ -36,7 +36,9 @@ struct KyoApp: App {
         let inMemory = KyoModelContainer.isInMemoryRequested
         return Result {
             let container = try KyoModelContainer.make(inMemory: inMemory)
-            if !inMemory {
+            if inMemory {
+                SeedFixtureSelection.seedIfRequested(into: container)
+            } else {
                 UserDefaultsImport(modelContainer: container).run()
             }
             return container

@@ -170,6 +170,7 @@ struct MemoAudioPlayerBar: View {
         }
         .disabled(!player.canPlay)
         .accessibilityLabel(player.isPlaying ? "Pause" : "Play")
+        .accessibilityIdentifier("memo-audio-play")
     }
 
     /// A line in the theme's separator color over its bar color. Liquid Glass draws its own edge.

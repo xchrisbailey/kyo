@@ -88,7 +88,9 @@ struct WatchTodayView: View {
             // Once per launch: a recording a quit or crash cut short goes into the outbox.
             guard recordingSession == nil, let outbox = memoList.outbox else { return }
             let model = WatchAppModel.shared
-            let recorder = WatchAudioRecorder(directory: model.isolatedRecordingDirectory ?? WatchAudioRecorder.defaultDirectory)
+            let recorder = AudioRecorderSelection.make {
+                WatchAudioRecorder(directory: model.isolatedRecordingDirectory ?? WatchAudioRecorder.defaultDirectory)
+            }
             let session = VoiceRecordingSession(recorder: recorder, memos: outbox, userDefaults: model.recordingDefaults)
             session.recoverInterruptedRecordings()
             recordingSession = session
@@ -315,6 +317,7 @@ struct WatchTodayView: View {
                 .solidFill(.destructive)
                 .disabled(recordingSession == nil)
                 .accessibilityHint("Records a voice memo")
+                .accessibilityIdentifier("memo-record")
                 .listRow(top: 0, bottom: 5)
 
             if memoList.listedMemos.isEmpty {

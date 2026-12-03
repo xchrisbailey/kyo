@@ -113,6 +113,7 @@ struct WatchRecorderView: View {
             .solidFill(.destructive)
             .accessibilityLabel("Discard")
             .accessibilityHint("Stops and saves nothing")
+            .accessibilityIdentifier("recorder-discard")
 
             if session.phase == .paused {
                 Button {
@@ -123,6 +124,7 @@ struct WatchRecorderView: View {
                 }
                 .solidFill(.warning)
                 .accessibilityLabel("Resume")
+                .accessibilityIdentifier("recorder-resume")
             }
 
             Button {
@@ -134,6 +136,7 @@ struct WatchRecorderView: View {
             .solidFill(.accent)
             .accessibilityLabel("Stop")
             .accessibilityHint("Stops and saves the recording")
+            .accessibilityIdentifier("recorder-stop")
         }
         .buttonStyle(.borderedProminent)
         .padding(.top, 2)

@@ -204,8 +204,11 @@ struct TodayView: View {
             // Once per launch: a recording a quit or crash cut short becomes a Voice memo.
             guard voiceRecording == nil else { return }
             let live: any LiveTranscribing = KyoModelContainer.isInMemoryRequested ? NoLiveTranscriber() : LiveSpeechTranscriber(support: .shared)
-            let recorder = DeviceAudioRecorder()
-            recorder.beforeDeactivation = { await live.waitUntilStopped() }
+            let recorder = AudioRecorderSelection.make {
+                let device = DeviceAudioRecorder()
+                device.beforeDeactivation = { await live.waitUntilStopped() }
+                return device
+            }
             let session = VoiceRecordingSession(recorder: recorder, memos: memoStore, live: live,
                 userDefaults: RecordingMemoContextSelection.defaults())
             session.recoverInterruptedRecordings()

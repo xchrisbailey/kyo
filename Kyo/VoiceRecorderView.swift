@@ -159,51 +159,59 @@ struct VoiceRecorderView: View {
         session.liveTranscript.isEmpty ? liveTranscriptText : "Live transcript: \(session.liveTranscript)"
     }
 
+    /// One row while every label fits on one line, and a stack of full-width buttons when they don't:
+    /// three buttons while paused, or a larger text size, would otherwise break words apart.
     private var controls: some View {
-        HStack(spacing: 14) {
-            Button {
-                session.discard()
-            } label: {
-                Label("Discard", systemImage: "trash")
-                    .font(.body.weight(.medium))
-                    .foregroundStyle(theme.destructiveText)
-                    .frame(minWidth: 110, minHeight: 52)
-                    .padding(.horizontal, 6)
-                    .background(theme.destructive.opacity(0.12), in: Capsule())
-                    .contentShape(Capsule())
-            }
-            .disabled(!session.isActive)
-            .accessibilityHint("Throws this recording away")
-
-            if session.phase == .paused {
-                Button {
-                    Task { await session.resume() }
-                } label: {
-                    Label("Resume", systemImage: "mic.fill")
-                        .font(.body.weight(.semibold))
-                        .foregroundStyle(theme.accent)
-                        .frame(minWidth: 110, minHeight: 52)
-                        .padding(.horizontal, 6)
-                        .background(theme.accent.opacity(0.12), in: Capsule())
-                        .contentShape(Capsule())
-                }
-            }
-
-            Button {
-                session.stop()
-            } label: {
-                Label("Stop", systemImage: "stop.fill")
-                    .font(.body.weight(.semibold))
-                    .foregroundStyle(theme.onDestructive)
-                    .frame(minWidth: 110, minHeight: 52)
-                    .padding(.horizontal, 6)
-                    .background(theme.destructive, in: Capsule())
-                    .contentShape(Capsule())
-            }
-            .disabled(!session.isActive)
-            .accessibilityHint("Saves this recording as a voice memo")
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 10) { controlButtons }
+            VStack(spacing: 10) { controlButtons }
+                .buttonSizing(.flexible)
         }
-        .buttonStyle(.plain)
+        .controlSize(.large)
+    }
+
+    // Each button names its tint, since a theme with no control tint would leave iOS's blue, and its
+    // label color, which the screen's text color would otherwise replace. That label color has to
+    // give way when disabled, or the button would still look live.
+    @ViewBuilder
+    private var controlButtons: some View {
+        Button(role: .destructive) {
+            session.discard()
+        } label: {
+            controlLabel("Discard", systemImage: "trash")
+        }
+        .buttonStyle(.bordered)
+        .tint(theme.destructive)
+        .foregroundStyle(session.isActive ? theme.destructiveText : theme.tertiaryText)
+        .disabled(!session.isActive)
+        .accessibilityHint("Throws this recording away")
+
+        if session.phase == .paused {
+            Button {
+                Task { await session.resume() }
+            } label: {
+                controlLabel("Resume", systemImage: "mic.fill")
+            }
+            .buttonStyle(.bordered)
+            .tint(theme.accent)
+            .foregroundStyle(theme.accent)
+        }
+
+        Button {
+            session.stop()
+        } label: {
+            controlLabel("Stop", systemImage: "stop.fill")
+        }
+        .buttonStyle(.borderedProminent)
+        .tint(theme.destructive)
+        .foregroundStyle(session.isActive ? theme.onDestructive : theme.tertiaryText)
+        .disabled(!session.isActive)
+        .accessibilityHint("Saves this recording as a voice memo")
+    }
+
+    private func controlLabel(_ title: LocalizedStringKey, systemImage: String) -> some View {
+        Label(title, systemImage: systemImage)
+            .font(.body.weight(.semibold))
     }
 
     // MARK: Unavailable

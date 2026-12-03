@@ -105,12 +105,14 @@ struct MemoTaskSheet: View {
         } label: {
             Text("Add to Today (\(count))")
                 .font(.body.weight(.semibold))
-                .foregroundStyle(theme.onAccentText)
-                .frame(maxWidth: .infinity, minHeight: 50)
-                .background(theme.accent.opacity(count == 0 ? 0.35 : 1), in: Capsule())
-                .contentShape(Capsule())
+                .frame(maxWidth: .infinity)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.borderedProminent)
+        .controlSize(.large)
+        // Named, since a theme with no control tint would leave iOS's blue. The label color gives way
+        // when disabled, or it would sit on the greyed fill as if the button were live.
+        .tint(theme.accent)
+        .foregroundStyle(count == 0 ? theme.tertiaryText : theme.onAccentText)
         .disabled(count == 0)
         .padding(.horizontal, 20)
         .padding(.vertical, 12)

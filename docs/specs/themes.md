@@ -131,4 +131,3 @@ Terms follow `GLOSSARY.md`: **Theme**, **Header font**, **Today**, **Month**, **
   1. The palette and shared headers, with the Kyo theme only and no visible change.
   2. The Appearance group, the picker, the stored choice, and the Neko theme with Geist Mono.
   3. The Techo theme with Caveat.
-- Execution policy: **Opus 5.5** (`claude-opus-5-5`) runs orchestration and owns review; the coder assignment is **Sonnet 5.5, high reasoning** (`claude-sonnet-5-5`, `high`).

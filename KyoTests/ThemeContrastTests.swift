@@ -111,8 +111,9 @@ final class ThemeContrastTests: XCTestCase {
         assertEveryTheme(foreground: ("warningText", \.warningText), on: [screenBackground, sheetBackground], floor: 3)
     }
 
-    /// "Delete habit" is destructive text on a row; the memo's Delete and the recorder's Discard are
-    /// destructive text on a capsule tinted with the destructive color at 12%.
+    /// "Delete habit" is destructive text on a row, and the memo's Delete is destructive text on a
+    /// capsule tinted with the destructive color at 12%. The recorder's Discard is a system bordered
+    /// button whose fill iOS draws, so it isn't modelled here; it was measured from screenshots in #288.
     func testDestructiveTextMeetsThreeToOneWhereItIsDrawn() {
         assertEveryTheme(
             foreground: ("destructiveText", \.destructiveText),

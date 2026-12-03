@@ -1,6 +1,6 @@
 # Coding standards
 
-Rules a reviewer applies to a diff. Automated syntax checks are named where available; the remaining decisions require source review. The coder instructions in `.claude/agents/coder.md` cover how to work; this file covers what the result should look like.
+Rules a reviewer applies to a diff. Automated syntax checks are named where available; the remaining decisions require source review.
 
 ## Domain language
 

@@ -104,7 +104,7 @@ final class ScreenshotUITests: XCTestCase {
         case "memo-detail":
             reached = openVoiceMemo(in: app)
         case "memo-task":
-            reached = openVoiceMemo(in: app) && reveal(app.buttons["memo-to-task"], in: app) && tap(app.buttons["memo-to-task"])
+            reached = openVoiceMemo(in: app) && reveal(app.buttons["memo-to-task"], in: app, onToday: false) && tap(app.buttons["memo-to-task"])
                 && app.navigationBars["Memo → Task"].waitForExistence(timeout: 10) // label-query: the system navigation bar is named by its title
         case "recorder", "recorder-paused":
             reached = openAddItem("add-item-voice-memo", in: app)
@@ -119,6 +119,7 @@ final class ScreenshotUITests: XCTestCase {
             _ = fail("\(name): couldn't reach the screen", in: app)
             return
         }
+        if screen == "memo-task" || screen == "habit-form" { dismissKeyboardTip(in: app) }
         // Let sheets, the keyboard and the recorder's waveform settle before the shot.
         Thread.sleep(forTimeInterval: screen.hasPrefix("recorder") ? 2.5 : 1.2)
         ScreenshotPlan.attachScreen(named: name, to: self)
@@ -137,15 +138,24 @@ final class ScreenshotUITests: XCTestCase {
         return entry.waitForExistence(timeout: 10) && tap(entry)
     }
 
-    /// Scrolls up a screen at a time until `element` can be tapped. Today is long at large text sizes.
-    private func reveal(_ element: XCUIElement, in app: XCUIApplication, attempts: Int = 8) -> Bool {
+    /// Swipes up until `element` can be tapped. Today is long at large text sizes, and on Today a row
+    /// counts only once it's clear of the floating + button, which would take the tap.
+    private func reveal(_ element: XCUIElement, in app: XCUIApplication, onToday: Bool = true, attempts: Int = 12) -> Bool {
         _ = element.waitForExistence(timeout: 5)
-        for _ in 0..<attempts where !(element.exists && element.isHittable) {
-            let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.7))
-            let end = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.35))
-            start.press(forDuration: 0.05, thenDragTo: end)
+        func ready() -> Bool {
+            guard element.exists, element.isHittable else { return false }
+            return !onToday || element.frame.maxY < app.buttons["add-item"].frame.minY
         }
-        return element.exists && element.isHittable
+        for _ in 0..<attempts where !ready() {
+            app.swipeUp()
+        }
+        return ready()
+    }
+
+    /// The first keyboard on a fresh simulator brings a slide-to-type tip that covers the screen.
+    private func dismissKeyboardTip(in app: XCUIApplication) {
+        let tip = app.buttons["Continue"] // label-query: the system keyboard tip has no identifier
+        if tip.waitForExistence(timeout: 2) { tip.tap() }
     }
 
     private func tap(_ element: XCUIElement) -> Bool {

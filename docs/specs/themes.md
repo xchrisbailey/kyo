@@ -10,7 +10,7 @@ Kyo has one look. Its colors are written into each view, mostly as system colors
 
 Give Kyo **themes**. A theme is a light palette, a dark palette, and a **header font**; the device's light or dark setting decides which palette shows. Kyo ships three:
 
-- **Kyo**: the look Kyo has today, unchanged, and the default.
+- **Kyo**: the look Kyo has today, unchanged, and the default. (`docs/specs/bedrock-theme.md` adds a fourth theme, Bedrock, and makes it the default.)
 - **Neko**: Catppuccin Latte in light and Catppuccin Mocha in dark, with Geist Mono as the header font.
 - **Techo**: a paper planner in light and a chalkboard in dark, with the handwritten Caveat as the header font.
 
@@ -26,7 +26,7 @@ Terms follow `GLOSSARY.md`: **Theme**, **Header font**, **Today**, **Month**, **
 4. As a Kyo user, I want a theme to apply the moment I tap it, so that I can see it on the screen I'm on.
 5. As a Kyo user, I want my theme kept across launches, so that I choose once.
 6. As a Kyo user, I want each theme to have a light and a dark palette that follow my device setting, so that a theme never forces a bright screen at night.
-7. As a Kyo user who updates the app, I want Kyo to look exactly as it did until I pick another theme, so that the update doesn't surprise me.
+7. As a Kyo user who updates the app, I want Kyo to look exactly as it did until I pick another theme, so that the update doesn't surprise me. (Superseded by `docs/specs/bedrock-theme.md`: a user who never picked a theme moves to Bedrock; one who picked the Kyo theme keeps it.)
 8. As a Kyo user, I want a theme to color the whole app, including sheets, navigation bars, and Settings, so that no screen is left in the old look.
 9. As a Kyo user, I want section headers and screen titles set in the theme's header font, so that the theme has a character beyond color.
 10. As a Kyo user, I want task, habit, and memo text to stay in the system font, so that what I read most stays easy to read.
@@ -91,12 +91,12 @@ Terms follow `GLOSSARY.md`: **Theme**, **Header font**, **Today**, **Month**, **
 - The app always follows the device's light or dark setting. There is no override. (Superseded by `docs/specs/palette-preference.md`.)
 - There is one current theme for the app. On iPad, every window shows it, and picking a theme in one window changes them all.
 - The choice persists in the device's own `UserDefaults`, injected so tests can supply their own, under a key that follows `CODING_STANDARDS.md`. It isn't in the SwiftData store and isn't synced.
-- With nothing stored, the theme is Kyo. A stored value that names no current theme also gives Kyo.
+- With nothing stored, the theme is Kyo. A stored value that names no current theme also gives Kyo. (Superseded by `docs/specs/bedrock-theme.md`: both give Bedrock.)
 
 ## Testing Decisions
 
 - Test external behavior through the model the views consume, not view structure. There are no snapshot tests; the look is reviewed from PR screenshots in light and dark.
-- Test the theme choice with an injected `UserDefaults` suite: it starts as Kyo; a pick is read back by a new model on the same defaults; an unknown stored value gives Kyo.
+- Test the theme choice with an injected `UserDefaults` suite: it starts as Bedrock; a pick is read back by a new model on the same defaults; an unknown stored value gives Bedrock (`docs/specs/bedrock-theme.md`).
 - Test contrast by computation, to the floors above: for every theme and both modes, primary text, secondary text and the accent against each background they sit on, and the on-accent color against the accent. Colors are resolved for the mode and blended before measuring, so a translucent color isn't read as opaque. A theme added later is covered without a new test.
 - Prior art: the `CollapsedSections` tests (state persisted through injected defaults).
 - UI tests on iPhone cover what the model can't: open Settings, pick a theme, relaunch, and find it still selected; and a bundled header font grows with the device text size. A launch variable names the `UserDefaults` suite the choice is kept in, so the test starts clean and the relaunch reads the same suite.

@@ -1,6 +1,6 @@
 # Development
 
-Kyo is a SwiftUI app for iPhone, iPad, and Apple Watch. It requires Xcode 27 or later with the iOS and watchOS SDKs; deployment targets are iOS 27 and watchOS 27. It uses Swift 6 without third-party dependencies.
+Kyo is a SwiftUI app for iPhone, iPad, and Apple Watch. It requires Xcode 27 or later with the iOS and watchOS SDKs; deployment targets are iOS 27 and watchOS 27. It uses Swift 6. Its one package dependency is [Bedrock](https://github.com/xchrisbailey/bedrock), the design tokens the Bedrock theme is built from, pinned to a revision in `project.yml` (the resolved pin is in `Kyo.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved`).
 
 ## Run
 
@@ -26,9 +26,11 @@ Run `xcodegen generate` after changing `project.yml`. Make lasting build-setting
 `scripts/check` runs these as part of the pre-merge checks (see Tests below). To run one alone:
 
 ```sh
-xcodebuild -project Kyo.xcodeproj -scheme Kyo -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
-xcodebuild -project Kyo.xcodeproj -scheme KyoWatch -sdk watchsimulator -destination 'generic/platform=watchOS Simulator' CODE_SIGNING_ALLOWED=NO build
+xcodebuild -project Kyo.xcodeproj -scheme Kyo -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
+xcodebuild -project Kyo.xcodeproj -scheme KyoWatch -destination 'generic/platform=watchOS Simulator' CODE_SIGNING_ALLOWED=NO build
 ```
+
+Don't add `-sdk`: it overrides the SDK of every target, so a package linked by both the iOS app and its embedded Watch app is built for only one of them.
 
 ## Tests
 

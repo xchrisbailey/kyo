@@ -2,16 +2,34 @@
   "note": "Design violations that predate scripts/lint-design. Only these occurrences are allowed; fix one and shrink this file with --update-baseline. The font-size entries are tracked in #293.",
   "violations": [
     {
-      "path": "Kyo/MemoPhotos.swift",
+      "path": "Kyo/CarouselPhoto.swift",
       "rule": "font-size",
-      "code": ".font(.system(size: 20))",
+      "code": ".font(.system(size: 24))",
       "count": 1
     },
     {
-      "path": "Kyo/MemoPhotos.swift",
+      "path": "Kyo/MemoCardCloseButton.swift",
+      "rule": "font-size",
+      "code": ".font(.system(size: 26))",
+      "count": 1
+    },
+    {
+      "path": "Kyo/MemoCardHeader.swift",
+      "rule": "font-size",
+      "code": ".font(.system(size: 30, weight: .bold))",
+      "count": 2
+    },
+    {
+      "path": "Kyo/MemoPhotoCarousel.swift",
       "rule": "font-size",
       "code": ".font(.system(size: 24))",
-      "count": 2
+      "count": 1
+    },
+    {
+      "path": "Kyo/MemoRowContents.swift",
+      "rule": "font-size",
+      "code": ".font(.system(size: 19, weight: .medium))",
+      "count": 1
     },
     {
       "path": "Kyo/MemoTaskSheet.swift",
@@ -20,22 +38,10 @@
       "count": 1
     },
     {
-      "path": "Kyo/MemoViews.swift",
+      "path": "Kyo/RemovableMemoPhoto.swift",
       "rule": "font-size",
-      "code": ".font(.system(size: 19, weight: .medium))",
+      "code": ".font(.system(size: 20))",
       "count": 1
-    },
-    {
-      "path": "Kyo/MemoViews.swift",
-      "rule": "font-size",
-      "code": ".font(.system(size: 26))",
-      "count": 1
-    },
-    {
-      "path": "Kyo/MemoViews.swift",
-      "rule": "font-size",
-      "code": ".font(.system(size: 30, weight: .bold))",
-      "count": 2
     },
     {
       "path": "Kyo/Today/AddItemButton.swift",
@@ -80,15 +86,15 @@
       "count": 1
     },
     {
-      "path": "Kyo/VoiceRecorderView.swift",
+      "path": "Kyo/VoiceRecorderPanel.swift",
       "rule": "font-size",
-      "code": ".font(.system(size: 44))",
+      "code": ".font(.system(size: 64, weight: .semibold, design: .rounded))",
       "count": 1
     },
     {
-      "path": "Kyo/VoiceRecorderView.swift",
+      "path": "Kyo/VoiceRecorderUnavailable.swift",
       "rule": "font-size",
-      "code": ".font(.system(size: 64, weight: .semibold, design: .rounded))",
+      "code": ".font(.system(size: 44))",
       "count": 1
     },
     {

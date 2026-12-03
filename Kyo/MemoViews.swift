@@ -277,6 +277,7 @@ struct MemoCardSheet: View {
     let makeTaskSuggestions: (String) -> MemoTaskSuggestions
 
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var text: String
     /// A Voice memo's title as shown in its field.
     @State private var title: String
@@ -436,27 +437,23 @@ struct MemoCardSheet: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: 6) {
-                Image(systemName: MemoPresentation.icon(for: memo))
-                    .accessibilityHidden(true)
-                Text(headerLine)
-                Spacer()
-                Button {
-                    dismiss()
-                } label: {
-                    Image(systemName: "xmark.circle.fill")
-                        .font(.system(size: 26))
-                        .symbolRenderingMode(.hierarchical)
-                        // The secondary level of the accent this row sets, not a color of its own.
-                        .foregroundStyle(.secondary)
-                        .frame(width: 44, height: 44)
-                        .contentShape(Rectangle())
+            // The header line shares the close button's row while it fits there on one line. At a
+            // larger text size it moves underneath, where it has the full width.
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 6) {
+                    headerIcon
+                    Text(headerLine)
+                    Spacer()
+                    closeButton
                 }
-                .buttonStyle(.plain)
-                .padding(.vertical, -9)
-                .padding(.trailing, -9)
-                .accessibilityLabel("Close memo")
-                .accessibilityIdentifier("memo-close")
+                VStack(alignment: .leading, spacing: 6) {
+                    HStack(spacing: 6) {
+                        headerIcon
+                        Spacer()
+                        closeButton
+                    }
+                    Text(headerLine)
+                }
             }
             .font(.footnote.weight(.medium))
             .foregroundStyle(theme.accent)
@@ -482,6 +479,29 @@ struct MemoCardSheet: View {
         }
     }
 
+    private var headerIcon: some View {
+        Image(systemName: MemoPresentation.icon(for: memo))
+            .accessibilityHidden(true)
+    }
+
+    private var closeButton: some View {
+        Button {
+            dismiss()
+        } label: {
+            Image(systemName: "xmark.circle.fill")
+                .font(.system(size: 26))
+                .symbolRenderingMode(.hierarchical)
+                // The secondary level of the accent the header sets, not a color of its own.
+                .foregroundStyle(.secondary)
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .padding(.vertical, -9)
+        .padding(.trailing, -9)
+        .accessibilityLabel("Close memo")
+        .accessibilityIdentifier("memo-close")
+    }
     /// "Written memo · 9:41 AM", "Voice memo · 9:41 AM · 0:42", or "Photo memo · 9:41 AM".
     private var headerLine: String {
         var parts = [MemoPresentation.kindName(for: memo), MemoPresentation.time(memo.createdAt)]
@@ -495,59 +515,73 @@ struct MemoCardSheet: View {
             .foregroundStyle(theme.warningText)
     }
 
+    /// Always one row up to the default text size, where a long label wraps between words. Above it
+    /// the row would break words apart, so it's kept only while every label fits on one line, and
+    /// the buttons stack when they don't.
+    @ViewBuilder
     private var actionRow: some View {
-        HStack(spacing: 10) {
-            if MemoSharePayload.canShare(memo, currentText: isReadOnly ? memo.text : text) {
-                Button(action: share) {
-                    Label("Share", systemImage: "square.and.arrow.up")
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(theme.accent)
-                        .padding(.horizontal, 14)
-                        .frame(minHeight: 44)
-                        .background(theme.accent.opacity(0.12), in: Capsule())
-                        .contentShape(Capsule())
-                }
-                .buttonStyle(.plain)
-                .accessibilityHint("Shares this memo's text and photos")
+        if dynamicTypeSize <= .large {
+            HStack(spacing: 10) { actionButtons }
+        } else {
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 10) { actionButtons }
+                VStack(alignment: .leading, spacing: 10) { actionButtons }
             }
+        }
+    }
 
-            if !isReadOnly {
-                Button {
-                    taskSuggestions = makeTaskSuggestions(memo.taskSourceText(currentText: text))
-                } label: {
-                    Label("Memo → Task", systemImage: "checklist")
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(theme.accent)
-                        .padding(.horizontal, 14)
-                        .frame(minHeight: 44)
-                        .background(theme.accent.opacity(0.12), in: Capsule())
-                        .contentShape(Capsule())
-                }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier("memo-to-task")
-                .accessibilityHint("Turns this memo into tasks on Today")
-
-                Button(role: .destructive) {
-                    if memo.kind == .voice {
-                        isConfirmingDelete = true
-                    } else {
-                        onDelete()
-                        dismiss()
-                    }
-                } label: {
-                    Label("Delete", systemImage: "trash")
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(theme.destructiveText)
-                        .padding(.horizontal, 14)
-                        .frame(minHeight: 44)
-                        .background(theme.destructive.opacity(0.12), in: Capsule())
-                        .contentShape(Capsule())
-                }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier("memo-delete")
-                .accessibilityLabel("Delete memo")
-                .accessibilityHint("Deletes this memo permanently")
+    @ViewBuilder
+    private var actionButtons: some View {
+        if MemoSharePayload.canShare(memo, currentText: isReadOnly ? memo.text : text) {
+            Button(action: share) {
+                Label("Share", systemImage: "square.and.arrow.up")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(theme.accent)
+                    .padding(.horizontal, 14)
+                    .frame(minHeight: 44)
+                    .background(theme.accent.opacity(0.12), in: Capsule())
+                    .contentShape(Capsule())
             }
+            .buttonStyle(.plain)
+            .accessibilityHint("Shares this memo's text and photos")
+        }
+
+        if !isReadOnly {
+            Button {
+                taskSuggestions = makeTaskSuggestions(memo.taskSourceText(currentText: text))
+            } label: {
+                Label("Memo → Task", systemImage: "checklist")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(theme.accent)
+                    .padding(.horizontal, 14)
+                    .frame(minHeight: 44)
+                    .background(theme.accent.opacity(0.12), in: Capsule())
+                    .contentShape(Capsule())
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("memo-to-task")
+            .accessibilityHint("Turns this memo into tasks on Today")
+
+            Button(role: .destructive) {
+                if memo.kind == .voice {
+                    isConfirmingDelete = true
+                } else {
+                    onDelete()
+                    dismiss()
+                }
+            } label: {
+                Label("Delete", systemImage: "trash")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(theme.destructiveText)
+                    .padding(.horizontal, 14)
+                    .frame(minHeight: 44)
+                    .background(theme.destructive.opacity(0.12), in: Capsule())
+                    .contentShape(Capsule())
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("memo-delete")
+            .accessibilityLabel("Delete memo")
+            .accessibilityHint("Deletes this memo permanently")
         }
     }
 

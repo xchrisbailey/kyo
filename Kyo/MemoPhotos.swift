@@ -1,4 +1,5 @@
 import AVFoundation
+import Bedrock
 import ImageIO
 import PhotosUI
 import SwiftUI
@@ -340,7 +341,9 @@ struct MemoPhotoCarousel: View {
                                 .font(.footnote.weight(.semibold))
                         }
                         .foregroundStyle(theme.accent)
-                        .frame(width: tile, height: tile)
+                        .padding(.horizontal, Space.s2)
+                        // A square like the photos, until a larger text size needs more room for the label.
+                        .frame(minWidth: tile, minHeight: tile)
                         .background(theme.accent.opacity(0.10), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                         .overlay {
                             RoundedRectangle(cornerRadius: 14, style: .continuous)

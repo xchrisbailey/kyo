@@ -122,7 +122,7 @@ struct MemoAudioPlayerBar: View {
                     Spacer()
                     Text("-" + Memo.formattedDuration(max(0, player.duration - shownPosition)))
                 }
-                .font(.caption2)
+                .font(.caption)
                 .monospacedDigit()
                 .foregroundStyle(theme.secondaryText)
                 .accessibilityHidden(true)

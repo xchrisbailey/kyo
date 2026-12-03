@@ -62,17 +62,16 @@ struct VoiceRecorderView: View {
                 Task { await session.begin() }
             }
         }
-        .onChange(of: session.phase) { oldPhase, phase in
-            // A tap at the first moment of recording; resuming from Paused has none.
-            if oldPhase == .starting, phase == .recording {
-                UIImpactFeedbackGenerator(style: .medium).impactOccurred()
-            }
+        // A tap at the first moment of recording; resuming from Paused has none.
+        .sensoryFeedback(.impact(weight: .medium), trigger: session.phase) { oldPhase, phase in
+            oldPhase == .starting && phase == .recording
+        }
+        // A warning when the 10-minute cap ended the recording.
+        .sensoryFeedback(.warning, trigger: session.outcome) { _, outcome in
+            if case .saved(_, reachedCap: true) = outcome { true } else { false }
         }
         .onChange(of: session.outcome) { _, outcome in
-            guard let outcome else { return }
-            if case .saved(_, reachedCap: true) = outcome {
-                UINotificationFeedbackGenerator().notificationOccurred(.warning)
-            }
+            guard outcome != nil else { return }
             onFinish()
         }
         .onDisappear {

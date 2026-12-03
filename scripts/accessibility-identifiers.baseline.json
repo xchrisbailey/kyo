@@ -1,12 +1,12 @@
 [
   {
-    "path": "Kyo/MonthView.swift",
+    "path": "Kyo/MonthControl.swift",
     "argument": "identifier",
     "reason": "dynamic identifier expression requires review",
     "count": 1
   },
   {
-    "path": "Kyo/MonthView.swift",
+    "path": "Kyo/MonthSummaryRowView.swift",
     "argument": "row.accessibilityIdentifier",
     "reason": "dynamic identifier expression requires review",
     "count": 1

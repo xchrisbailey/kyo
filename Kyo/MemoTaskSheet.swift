@@ -13,25 +13,25 @@ struct MemoTaskSheet: View {
 
     var body: some View {
         NavigationStack {
-            VStack(spacing: 0) {
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 14) {
-                        switch suggestions.phase {
-                        case .finding:
-                            finding
-                        case .suggestions:
-                            rows
-                        case .noSuggestions:
-                            Text("No suggestions")
-                                .font(.subheadline)
-                                .foregroundStyle(theme.secondaryText)
-                            rows
-                            addAnotherButton
-                        }
+            ScrollView {
+                VStack(alignment: .leading, spacing: 14) {
+                    switch suggestions.phase {
+                    case .finding:
+                        finding
+                    case .suggestions:
+                        rows
+                    case .noSuggestions:
+                        Text("No suggestions")
+                            .font(.subheadline)
+                            .foregroundStyle(theme.secondaryText)
+                        rows
+                        addAnotherButton
                     }
-                    .padding(20)
-                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
+                .padding(20)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .safeAreaBar(edge: .bottom) {
                 if suggestions.phase != .finding {
                     addToTodayButton
                 }
@@ -114,7 +114,6 @@ struct MemoTaskSheet: View {
         .disabled(count == 0)
         .padding(.horizontal, 20)
         .padding(.vertical, 12)
-        .background(.bar)
     }
 }
 

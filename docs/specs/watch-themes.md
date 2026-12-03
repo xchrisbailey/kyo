@@ -60,7 +60,7 @@ Terms follow `GLOSSARY.md`: **Theme**, **Header font**, **Today**, **Section**, 
 - Neko and Techo on the Watch use the same values as their dark palettes on the phone.
 - The Kyo theme on the Watch is the Watch's look today, unchanged: watchOS's own green, blue, red, orange and secondary text, its card grey at today's opacities, its buttons' own label colors, and the light-mode values its code already carries. Its palette holds those system colors themselves, not copies of them. Introducing the Watch palette changes nothing on screen.
 - Neko and Techo have dark values only, as fixed color values. A surface's opacity is part of its palette value, not something a view applies on top.
-- The one place the Watch draws on a translucent system material stays as it is.
+- The Watch draws on no translucent system material. The Today capsule is Liquid Glass alone, with nothing drawn under it.
 - Both Watch screens are covered: Today and the recorder.
 - The complication and the Watch's control are not themed. A Watch face tints its complications, and watchOS draws controls.
 
@@ -69,7 +69,7 @@ Terms follow `GLOSSARY.md`: **Theme**, **Header font**, **Today**, **Section**, 
 - The phone's theme code is built on iOS-only color APIs and is compiled only into the phone app, so the Watch has its own palette for the roles above, keyed by the same theme ids, in code both apps compile. Neko's and Techo's entries are plain color values a test can read; the Kyo theme's are watchOS system colors.
 - Watch views read the current palette from the environment, with the Kyo theme as the default.
 - The default text color is set from the palette once, where the palette enters the Watch's views, so text that names no color takes the theme's.
-- Views in the Watch app take every color from the current Watch palette. No Watch view names a system color or a color literal directly, other than clear, black for the background, the material above, and the tint, which a bordered button's label is drawn in.
+- Views in the Watch app take every color from the current Watch palette. No Watch view names a system color or a color literal directly, other than clear, black for the background, and the tint, which a bordered button's label is drawn in.
 - The phone's theme files are not refactored for this.
 
 ## Testing Decisions

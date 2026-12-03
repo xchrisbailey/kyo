@@ -471,7 +471,6 @@ private struct WatchActionBar: View {
             .accessibilityHint("Opens the add preview")
         }
         .padding(2)
-        .background(.regularMaterial, in: Capsule())
         .glassEffect(.regular, in: Capsule())
         .frame(maxWidth: 106)
         .frame(maxWidth: .infinity)

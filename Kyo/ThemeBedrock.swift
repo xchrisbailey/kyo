@@ -17,10 +17,12 @@ extension Theme {
         name: "Bedrock",
         headerFont: HeaderFont(face: .katagamiSans, sectionTracking: 0, largeTitleTracking: 0),
         light: .bedrock(
+            .light,
             kindEvents: Bedrock.Palette.teal600, kindTasks: Bedrock.Palette.indigo600,
             kindHabits: Bedrock.Palette.clay600, kindMemos: Bedrock.Palette.plum600
         ),
         dark: .bedrock(
+            .dark,
             kindEvents: Bedrock.Palette.teal400, kindTasks: Bedrock.Palette.indigo400,
             kindHabits: Bedrock.Palette.clay400, kindMemos: Bedrock.Palette.plum400
         )
@@ -28,41 +30,49 @@ extension Theme {
 }
 
 private extension Palette {
-    /// Bedrock's semantic colors resolve to their own light or dark value, so both palettes name the
-    /// same ones. The Month's kind colors are tags, taken from the ramps, and so differ by mode.
-    static func bedrock(kindEvents: Color, kindTasks: Color, kindHabits: Color, kindMemos: Color) -> Palette {
-        Palette(
-            screenBackground: UIColor(bedrock: Colors.bg),
-            sheetBackground: UIColor(bedrock: Colors.bgSurface),
-            card: UIColor(bedrock: Colors.bgSurface),
-            cardBorder: UIColor(bedrock: Colors.border),
-            listRow: UIColor(bedrock: Colors.bgSurface),
-            primaryText: UIColor(bedrock: Colors.text),
-            secondaryText: UIColor(bedrock: Colors.textMuted),
-            rowDetailText: UIColor(bedrock: Colors.textMuted),
-            tertiaryText: UIColor(bedrock: Colors.textSubtle),
-            separator: UIColor(bedrock: Colors.border),
-            fill: UIColor(bedrock: Colors.bgSubtle),
-            accent: UIColor(bedrock: Colors.primary),
-            controlTint: UIColor(bedrock: Colors.primary),
+    /// One of Bedrock's palettes. Its semantic colors follow whatever mode they're resolved in, so
+    /// each is resolved in `style` here: a palette holds its own mode's values. The Month's kind colors
+    /// are tags, taken from the ramps, so the caller picks them per mode.
+    static func bedrock(
+        _ style: UIUserInterfaceStyle,
+        kindEvents: Color, kindTasks: Color, kindHabits: Color, kindMemos: Color
+    ) -> Palette {
+        let traits = UITraitCollection(userInterfaceStyle: style)
+        func token(_ color: Color) -> UIColor {
+            UIColor(bedrock: color).resolvedColor(with: traits)
+        }
+        return Palette(
+            screenBackground: token(Colors.bg),
+            sheetBackground: token(Colors.bgSurface),
+            card: token(Colors.bgSurface),
+            cardBorder: token(Colors.border),
+            listRow: token(Colors.bgSurface),
+            primaryText: token(Colors.text),
+            secondaryText: token(Colors.textMuted),
+            rowDetailText: token(Colors.textMuted),
+            tertiaryText: token(Colors.textSubtle),
+            separator: token(Colors.border),
+            fill: token(Colors.bgSubtle),
+            accent: token(Colors.primary),
+            controlTint: token(Colors.primary),
             barBackground: nil,
-            onAccent: UIColor(bedrock: Colors.onPrimary),
-            onAccentText: UIColor(bedrock: Colors.onPrimary),
-            onControlTint: UIColor(bedrock: Colors.onPrimary),
-            todayNumeral: UIColor(bedrock: Colors.onPrimary),
-            warning: UIColor(bedrock: Colors.warning),
-            onWarning: UIColor(bedrock: Colors.onWarning),
-            warningText: UIColor(bedrock: Colors.warningText),
-            destructive: UIColor(bedrock: Colors.danger),
-            onDestructive: UIColor(bedrock: Colors.onDanger),
-            destructiveText: UIColor(bedrock: Colors.dangerText),
+            onAccent: token(Colors.onPrimary),
+            onAccentText: token(Colors.onPrimary),
+            onControlTint: token(Colors.onPrimary),
+            todayNumeral: token(Colors.onPrimary),
+            warning: token(Colors.warning),
+            onWarning: token(Colors.onWarning),
+            warningText: token(Colors.warningText),
+            destructive: token(Colors.danger),
+            onDestructive: token(Colors.onDanger),
+            destructiveText: token(Colors.dangerText),
             // Bedrock has no scrim token.
-            scrim: UIColor(bedrock: Bedrock.Palette.graphite900).withAlphaComponent(0.6),
-            onScrim: UIColor(bedrock: Bedrock.Palette.graphite50),
-            kindEvents: UIColor(bedrock: kindEvents),
-            kindTasks: UIColor(bedrock: kindTasks),
-            kindHabits: UIColor(bedrock: kindHabits),
-            kindMemos: UIColor(bedrock: kindMemos)
+            scrim: token(Bedrock.Palette.graphite900).withAlphaComponent(0.6),
+            onScrim: token(Bedrock.Palette.graphite50),
+            kindEvents: token(kindEvents),
+            kindTasks: token(kindTasks),
+            kindHabits: token(kindHabits),
+            kindMemos: token(kindMemos)
         )
     }
 }

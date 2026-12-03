@@ -1,3 +1,4 @@
+import Bedrock
 import UIKit
 import XCTest
 
@@ -32,11 +33,32 @@ final class ThemeBedrockTests: XCTestCase {
         XCTAssertNotNil(Theme.bedrock.cardBorder)
     }
 
-    /// Bedrock's semantic colors follow the mode they're resolved in, so each palette reads its own.
-    func testBedrocksPalettesResolveToDifferentValuesInLightAndDark() {
-        let light = resolved(Theme.bedrock.light.screenBackground, .light)
-        let dark = resolved(Theme.bedrock.dark.screenBackground, .dark)
+    /// Bedrock's semantic colors follow the mode they're resolved in, but a palette's colors are its
+    /// own mode's, so one read in the other mode, as a preview card does, still gives that value.
+    func testEachBedrockPaletteHoldsItsOwnModesValues() {
+        assertSameColor(
+            resolved(Theme.bedrock.light.screenBackground, .dark), UIColor(bedrock: Bedrock.Palette.paper50),
+            "light screenBackground read in dark"
+        )
+        assertSameColor(
+            resolved(Theme.bedrock.dark.screenBackground, .light), UIColor(bedrock: Bedrock.Palette.graphite900),
+            "dark screenBackground read in light"
+        )
+        for (mode, palette) in [("light", Theme.bedrock.light), ("dark", Theme.bedrock.dark)] {
+            // Every color role, so one added later is covered too.
+            for role in Mirror(reflecting: palette).children {
+                guard let color = role.value as? UIColor else { continue }
+                assertSameColor(resolved(color, .light), resolved(color, .dark), "\(mode) \(role.label ?? "?")")
+            }
+        }
+    }
 
-        XCTAssertNotEqual(light, dark)
+    private func assertSameColor(
+        _ first: UIColor, _ second: UIColor, _ message: String, file: StaticString = #filePath, line: UInt = #line
+    ) {
+        let (a, b) = (RGBA(first), RGBA(second))
+        XCTAssertEqual(
+            [a.red, a.green, a.blue, a.alpha], [b.red, b.green, b.blue, b.alpha], message, file: file, line: line
+        )
     }
 }

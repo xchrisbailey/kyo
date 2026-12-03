@@ -15,7 +15,9 @@ extension WatchPaletteColor {
     /// light value on a phone, where this code also runs.
     static func bedrock(_ color: Color) -> WatchPaletteColor {
         var red: CGFloat = 0, green: CGFloat = 0, blue: CGFloat = 0, opacity: CGFloat = 0
-        UIColor(bedrock: color).getRed(&red, green: &green, blue: &blue, alpha: &opacity)
+        guard UIColor(bedrock: color).getRed(&red, green: &green, blue: &blue, alpha: &opacity) else {
+            preconditionFailure("A Bedrock color has no RGB components for the Watch palette")
+        }
         return .fixed(red: red, green: green, blue: blue, opacity: opacity)
     }
 }

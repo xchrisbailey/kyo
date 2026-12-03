@@ -13,6 +13,8 @@
 #   - `scripts/test KyoUITests` when Kyo/, KyoUITests/ or Shared/ changed;
 #   - `scripts/test KyoWatchUITests` when KyoWatch/, KyoWatchWidgets/, KyoWatchUITests/ or Shared/ changed;
 #   - `xcodegen generate` leaving no diff when project.yml changed;
+#   - `scripts/lint-accessibility-identifiers`, `scripts/lint-design` and `scripts/test-tooling`, always;
+#     they need no simulator, so they run first;
 #   - `scripts/lint-ui-tests` when KyoUITests/ or KyoWatchUITests/ changed; it needs no simulator, so
 #     it runs first.
 #
@@ -222,6 +224,7 @@ if [[ "$mode" == "quick" ]]; then
 fi
 
 run_check "scripts/lint-accessibility-identifiers" "$always" lint-accessibility-identifiers scripts/lint-accessibility-identifiers
+run_check "scripts/lint-design" "$always" lint-design scripts/lint-design
 run_check "scripts/test-tooling" "$always" test-tooling scripts/test-tooling
 plan "scripts/lint-ui-tests" "$ui_test_paths" "no changes under KyoUITests/ or KyoWatchUITests/" lint-ui-tests \
   scripts/lint-ui-tests

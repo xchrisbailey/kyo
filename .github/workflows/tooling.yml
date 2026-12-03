@@ -20,4 +20,5 @@ jobs:
           python-version: '3.12'
       - run: scripts/lint-ui-tests
       - run: scripts/lint-accessibility-identifiers
+      - run: scripts/lint-design
       - run: scripts/test-tooling

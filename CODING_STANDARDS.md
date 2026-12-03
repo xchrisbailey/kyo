@@ -6,6 +6,10 @@ Rules a reviewer applies to a diff. Automated syntax checks are named where avai
 
 Names, comments, test names, and on-screen text use the terms in `GLOSSARY.md`. A word on a term's _Avoid_ list is a finding when it stands for that term, and fine when it means something else (`calendar` the EventKit type, `history` of a git log).
 
+## Design bans
+
+`scripts/lint-design` enforces Bedrock's mechanical design bans (literal font sizes, materials or blur standing in for glass, raw and system colors outside the theme files, `.toolbarBackground` and `.presentationBackground`), so don't re-check them by hand; review a new `// design-lint:` suppression's reason and any baseline growth instead. See `docs/development.md`.
+
 ## Accessibility identifiers
 
 - Write an identifier in kebab-case, leading with what the element is: `schedule-all-day`, `section-header-tasks`.

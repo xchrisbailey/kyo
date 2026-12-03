@@ -76,6 +76,12 @@ final class ScreenshotUITests: XCTestCase {
     private func capture(_ screen: String, named name: String, suite: String, contentSize: String, fixture: String) {
         let app = XCUIApplication()
         app.launchArguments += ["-UIPreferredContentSizeCategoryName", contentSize]
+        if screen.hasPrefix("memo") {
+            // The memo screens are sheets over Today. At the largest text sizes Today's task rows fill
+            // the screen and stop swipes from reaching Memos, so these launches start with the sections
+            // above it collapsed. The argument domain sits above the throwaway collapse suite.
+            app.launchArguments += ["-kyo.collapsedSections", "(schedule, tasks, habits)"]
+        }
         app.launchEnvironment["KYO_IN_MEMORY_STORE"] = "1"
         app.launchEnvironment["KYO_THEME_SUITE"] = suite
         app.launchEnvironment["KYO_FAKE_CALENDAR"] = "full"
@@ -99,8 +105,7 @@ final class ScreenshotUITests: XCTestCase {
             app.buttons["settings-button"].tap()
             reached = app.segmentedControls["palette-picker"].waitForExistence(timeout: 10)
         case "memos":
-            collapseSectionsAboveMemos(in: app)
-            reached = reveal(app.buttons["section-link-memos"], in: app) && tap(app.buttons["section-link-memos"])
+                reached = reveal(app.buttons["section-link-memos"], in: app) && tap(app.buttons["section-link-memos"])
                 && app.searchFields.firstMatch.waitForExistence(timeout: 10)
         case "memo-detail":
             reached = openVoiceMemo(in: app)
@@ -126,20 +131,9 @@ final class ScreenshotUITests: XCTestCase {
         ScreenshotPlan.attachScreen(named: name, to: self)
     }
 
-    /// At the largest text sizes Today's Tasks rows fill the screen and stop swipes from scrolling
-    /// past them. The memo screens are sheets over Today, so collapsing the sections above Memos
-    /// changes little in the shot and brings the memos within reach.
-    private func collapseSectionsAboveMemos(in app: XCUIApplication) {
-        for section in ["schedule", "tasks", "habits"] {
-            let header = app.buttons["section-header-\(section)"]
-            if reveal(header, in: app), header.value as? String == "expanded" { header.tap() }
-        }
-    }
-
     private func openVoiceMemo(in app: XCUIApplication) -> Bool {
-        collapseSectionsAboveMemos(in: app)
         let row = app.buttons["memo-open-\(voiceMemoID)"]
-        return reveal(row, in: app) && tap(row) && app.buttons["memo-audio-play"].waitForExistence(timeout: 10)
+        return reveal(row, in: app) && tapNearTop(row) && app.buttons["memo-audio-play"].waitForExistence(timeout: 10)
     }
 
     private func openAddItem(_ item: String, in app: XCUIApplication) -> Bool {
@@ -151,12 +145,16 @@ final class ScreenshotUITests: XCTestCase {
     }
 
     /// Swipes up until `element` can be tapped. Today is long at large text sizes, and on Today a row
-    /// counts only once it's clear of the floating + button, which would take the tap.
+    /// counts once its top is clear of the floating + button, which would take a tap below that. A tall
+    /// row at the end of Today never rises fully above the button, so `tap` aims at the row's top.
     private func reveal(_ element: XCUIElement, in app: XCUIApplication, onToday: Bool = true, attempts: Int = 30) -> Bool {
         _ = element.waitForExistence(timeout: 5)
         func ready() -> Bool {
             guard element.exists, element.isHittable else { return false }
-            return !onToday || element.frame.maxY < app.buttons["add-item"].frame.minY
+            guard onToday else { return true }
+            // Below the status bar, where a tap would scroll Today back to the top instead.
+            let top = app.frame.minY + app.frame.height * 0.08
+            return element.frame.minY > top && element.frame.minY + 44 < app.buttons["add-item"].frame.minY
         }
         for _ in 0..<attempts where !ready() {
             app.swipeUp()
@@ -172,6 +170,13 @@ final class ScreenshotUITests: XCTestCase {
 
     private func tap(_ element: XCUIElement) -> Bool {
         element.tap()
+        return true
+    }
+
+    /// Taps a tall row just inside its top edge, the part `reveal` made sure is clear of the + button.
+    private func tapNearTop(_ element: XCUIElement) -> Bool {
+        let nearTop = min(22 / max(element.frame.height, 1), 0.5)
+        element.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: nearTop)).tap()
         return true
     }
 

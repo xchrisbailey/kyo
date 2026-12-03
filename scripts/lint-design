@@ -1,0 +1,257 @@
+#!/usr/bin/env python3
+"""Flag Bedrock design bans in production Swift: literal font sizes, fake glass, raw colors and
+system bar backgrounds. Comments and string contents are ignored. A deliberate exception carries
+`// design-lint: <rule> <reason>` at the end of its line or alone on the line above; the reason is
+required. Violations recorded in scripts/design-lint.baseline.json are allowed until fixed."""
+import argparse
+import bisect
+from collections import Counter
+import fnmatch
+import json
+from pathlib import Path
+import re
+import sys
+
+PRODUCTION = ("Kyo", "KyoWatch", "KyoWidgets", "KyoWatchWidgets", "Shared")
+BASELINE = 'scripts/design-lint.baseline.json'
+NOTE = ("Design violations that predate scripts/lint-design. Only these occurrences are allowed; "
+        "fix one and shrink this file with --update-baseline. The font-size entries are tracked in #293.")
+
+RULES = {
+    'font-size': "literal font size; use a text style so Dynamic Type works (Bedrock B6)",
+    'material': "material or blur standing in for Liquid Glass (Bedrock B6 \"Never fake it\")",
+    'raw-color': "raw or system color in a view; take it from the current theme (Bedrock B1, Project themes exception)",
+    'system-background': "covers the system's glass bar or sheet background (Bedrock B6 \"System first\")",
+}
+# The theme and palette definitions are where colors are allowed to be named (AGENTS.md `## Project`).
+COLOR_FILES = ("Kyo/Theme*.swift", "Shared/WatchPalette.swift", "Shared/BedrockColor.swift")
+
+NAMED = r'(?:red|orange|yellow|green|mint|teal|cyan|blue|indigo|purple|pink|brown|gray|grey|black|white|accentColor)'
+PATTERNS = [
+    ('font-size', re.compile(r'(?:\.font\s*\(\s*(?:Font)?\.system|\bFont\.system)\s*\(\s*size\s*:\s*[-+]?\d'
+                             r'|\bUIFont\.systemFont\s*\(\s*ofSize\s*:\s*\d')),
+    ('material', re.compile(r'\.(?:ultraThin|thin|regular|thick|ultraThick)Material\b|\bMaterial\.bar\b|\.blur\s*\(')),
+    ('material', re.compile(r'\.(?:background|backgroundStyle|fill|listRowBackground|containerBackground)\s*\(\s*\.bar\b')),
+    ('raw-color', re.compile(r'\b(?:UI|NS)?Color\s*\(\s*(?:red|hue|white|hex|cyan)\s*:'
+                             r'|\b(?:UI|NS)?Color\s*\(\s*hex\b'
+                             r'|\bColor\s*\(\s*(?:uiColor\s*:\s*|nsColor\s*:\s*)?\.\w'
+                             r'|#colorLiteral'
+                             rf'|\bColor\.{NAMED}\b'
+                             r'|\b(?:UI|NS)Color\.(?!init\b)\w')),
+    ('system-background', re.compile(r'\.(?:toolbarBackground|presentationBackground)\s*\(')),
+]
+# Modifiers whose arguments are styles: a leading-dot named color there is a system color. Elsewhere a
+# bare `.gray` can be another type's member (`ScheduleColor.gray`), so it isn't inferred.
+STYLE_CALL = re.compile(r'\.(?:foregroundStyle|foregroundColor|tint|fill|stroke|strokeBorder|background|'
+                        r'backgroundStyle|border|shadow|listRowBackground|listRowSeparatorTint|accentColor|'
+                        r'overlay|colorMultiply|containerBackground)\s*\(')
+LEADING_NAMED = re.compile(rf'(?<![\w)\].])\.{NAMED}\b')
+SUPPRESSION = re.compile(r'//\s*design-lint:\s*(\S+)?\s*(.*)$')
+
+
+def skip_comment(source, pos):
+    if source.startswith('//', pos):
+        end = source.find('\n', pos)
+        return len(source) if end < 0 else end
+    depth, pos = 1, pos + 2
+    while pos < len(source) and depth:
+        if source.startswith('/*', pos):
+            depth, pos = depth + 1, pos + 2
+        elif source.startswith('*/', pos):
+            depth, pos = depth - 1, pos + 2
+        else:
+            pos += 1
+    return pos
+
+
+def skip_string(source, pos):
+    """End of the (raw, multiline) string literal whose `#`s or opening quote start at pos."""
+    hashes = 0
+    while source.startswith('#', pos + hashes):
+        hashes += 1
+    pos += hashes
+    quote = '"""' if source.startswith('"""', pos) else '"'
+    close = quote + '#' * hashes
+    escape = '\\' + '#' * hashes
+    pos += len(quote)
+    while pos < len(source):
+        if source.startswith(close, pos):
+            return pos + len(close)
+        if source.startswith(escape, pos):
+            pos += len(escape)
+            if source.startswith('(', pos):
+                pos = code_close(source, pos + 1)
+            else:
+                pos += 1
+            continue
+        if quote == '"' and source[pos] == '\n':
+            raise ValueError("unterminated string")
+        pos += 1
+    raise ValueError("unterminated string")
+
+
+def is_string_start(source, pos):
+    end = pos
+    while source.startswith('#', end):
+        end += 1
+    return source.startswith('"', end)
+
+
+def code_close(source, pos):
+    """Index after the `)` that closes a paren opened just before pos."""
+    depth = 1
+    while pos < len(source):
+        if source.startswith(('//', '/*'), pos):
+            pos = skip_comment(source, pos)
+        elif is_string_start(source, pos):
+            pos = skip_string(source, pos)
+        else:
+            if source[pos] == '(':
+                depth += 1
+            elif source[pos] == ')':
+                depth -= 1
+                if not depth:
+                    return pos + 1
+            pos += 1
+    raise ValueError("unbalanced parentheses")
+
+
+def mask(source):
+    """Blank out comments and string literals (keeping newlines) and collect line comments."""
+    out = list(source)
+    comments = []
+    pos = 0
+
+    def blank(start, end):
+        for index in range(start, end):
+            if out[index] != '\n':
+                out[index] = ' '
+
+    while pos < len(source):
+        if source.startswith(('//', '/*'), pos):
+            end = skip_comment(source, pos)
+            if source.startswith('//', pos):
+                comments.append((pos, source[pos:end]))
+            blank(pos, end)
+            pos = end
+        elif is_string_start(source, pos):
+            end = skip_string(source, pos)
+            blank(pos, end)
+            pos = end
+        else:
+            pos += 1
+    return ''.join(out), comments
+
+
+def scan(relative, source):
+    """Violations as (line, rule, code) and suppression errors as (line, message)."""
+    masked, comments = mask(source)
+    starts = [0] + [index + 1 for index, char in enumerate(source) if char == '\n']
+    lines = source.split('\n')
+
+    def line_of(pos):
+        return bisect.bisect_right(starts, pos)
+
+    hits = []
+    for rule, pattern in PATTERNS:
+        for match in pattern.finditer(masked):
+            hits.append((line_of(match.start()), rule))
+    for match in STYLE_CALL.finditer(masked):
+        try:
+            end = code_close(masked, match.end())
+        except ValueError:
+            continue
+        for named in LEADING_NAMED.finditer(masked, match.end(), end - 1):
+            hits.append((line_of(named.start()), 'raw-color'))
+    if any(fnmatch.fnmatch(relative, glob) for glob in COLOR_FILES):
+        hits = [hit for hit in hits if hit[1] != 'raw-color']
+
+    suppressions = {}
+    errors = []
+    for pos, text in comments:
+        match = SUPPRESSION.match(text)
+        if not match:
+            continue
+        line = line_of(pos)
+        rule, reason = match.group(1), match.group(2).strip()
+        if rule not in RULES:
+            errors.append((line, f"design-lint suppression names unknown rule {rule!r}; rules: {', '.join(RULES)}"))
+            continue
+        if not reason:
+            errors.append((line, f"design-lint suppression for {rule} needs a reason"))
+            continue
+        alone = not source[starts[line - 1]:pos].strip()
+        suppressions[(line + 1 if alone else line, rule)] = line
+    used = set()
+    found = []
+    for line, rule in sorted(hits):
+        if (line, rule) in suppressions:
+            used.add((line, rule))
+        else:
+            found.append((line, rule, lines[line - 1].strip()))
+    for key, line in suppressions.items():
+        if key not in used:
+            errors.append((line, f"design-lint suppression for {key[1]} matches no violation"))
+    return found, errors
+
+
+def lint(root):
+    found, errors = [], []
+    for folder in PRODUCTION:
+        for path in sorted((root / folder).rglob('*.swift')):
+            relative = str(path.relative_to(root))
+            try:
+                violations, problems = scan(relative, path.read_text())
+            except ValueError as error:
+                errors.append((relative, 1, f"could not parse: {error}"))
+                continue
+            found += [(relative, line, rule, code) for line, rule, code in violations]
+            errors += [(relative, line, message) for line, message in problems]
+    return found, errors
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument('--root', type=Path, default=Path(__file__).resolve().parent.parent)
+    parser.add_argument('--update-baseline', action='store_true',
+                        help='record every current violation as allowed (growing it needs review)')
+    args = parser.parse_args()
+    baseline = args.root / BASELINE
+    found, errors = lint(args.root)
+    counts = Counter((path, rule, code) for path, _, rule, code in found)
+    failed = False
+    for path, line, message in errors:
+        print(f"{path}:{line}: {message}", file=sys.stderr)
+        failed = True
+    if args.update_baseline:
+        baseline.parent.mkdir(parents=True, exist_ok=True)
+        entries = [dict(path=path, rule=rule, code=code, count=count)
+                   for (path, rule, code), count in sorted(counts.items())]
+        baseline.write_text(json.dumps(dict(note=NOTE, violations=entries), indent=2) + '\n')
+        per_rule = Counter()
+        for (_, rule, _), count in counts.items():
+            per_rule[rule] += count
+        summary = ', '.join(f"{rule} {per_rule[rule]}" for rule in RULES)
+        print(f"Baseline written: {baseline} ({sum(counts.values())} occurrences: {summary})")
+        print('** LINT FAILED **' if failed else '** LINT SUCCEEDED **')
+        return int(failed)
+    allowed = {}
+    if baseline.exists():
+        allowed = {(entry['path'], entry['rule'], entry['code']): entry['count']
+                   for entry in json.loads(baseline.read_text())['violations']}
+    for path, line, rule, code in found:
+        if counts[path, rule, code] > allowed.get((path, rule, code), 0):
+            print(f"{path}:{line}: {rule}: {RULES[rule]}: {code}", file=sys.stderr)
+            failed = True
+    for (path, rule, code), count in sorted(allowed.items()):
+        if counts[path, rule, code] < count:
+            print(f"Baseline can shrink: {path}: {rule}: {code}")
+    if failed:
+        print("Fix the violation, or mark a deliberate exception with `// design-lint: <rule> <reason>`.",
+              file=sys.stderr)
+    print('** LINT FAILED **' if failed else '** LINT SUCCEEDED **')
+    return int(failed)
+
+
+if __name__ == '__main__':
+    sys.exit(main())

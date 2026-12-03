@@ -175,7 +175,7 @@ sys.exit(int(os.environ.get('FIXTURE_STATUS', '0')))
     def test_live_status_concurrent_run_and_completed_gate(self):
         repo = self.root / 'repo'
         shutil.copytree(ROOT / 'scripts', repo / 'scripts', ignore=shutil.ignore_patterns('__pycache__'))
-        for name in ['test', 'test-tooling', 'lint-accessibility-identifiers']:
+        for name in ['test', 'test-tooling', 'lint-accessibility-identifiers', 'lint-design']:
             path = repo / 'scripts' / name
             path.write_text('#!/bin/sh\necho "** TEST SUCCEEDED **"\n')
             path.chmod(0o755)

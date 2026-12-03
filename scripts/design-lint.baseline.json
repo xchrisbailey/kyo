@@ -1,0 +1,131 @@
+{
+  "note": "Design violations that predate scripts/lint-design. Only these occurrences are allowed; fix one and shrink this file with --update-baseline. The font-size entries are tracked in #293.",
+  "violations": [
+    {
+      "path": "Kyo/MemoPhotos.swift",
+      "rule": "font-size",
+      "code": ".font(.system(size: 20))",
+      "count": 1
+    },
+    {
+      "path": "Kyo/MemoPhotos.swift",
+      "rule": "font-size",
+      "code": ".font(.system(size: 24))",
+      "count": 2
+    },
+    {
+      "path": "Kyo/MemoTaskSheet.swift",
+      "rule": "font-size",
+      "code": ".font(.system(size: 24))",
+      "count": 1
+    },
+    {
+      "path": "Kyo/MemoViews.swift",
+      "rule": "font-size",
+      "code": ".font(.system(size: 19, weight: .medium))",
+      "count": 1
+    },
+    {
+      "path": "Kyo/MemoViews.swift",
+      "rule": "font-size",
+      "code": ".font(.system(size: 26))",
+      "count": 1
+    },
+    {
+      "path": "Kyo/MemoViews.swift",
+      "rule": "font-size",
+      "code": ".font(.system(size: 30, weight: .bold))",
+      "count": 2
+    },
+    {
+      "path": "Kyo/TodayView.swift",
+      "rule": "font-size",
+      "code": ".font(.system(size: 11, weight: .bold))",
+      "count": 3
+    },
+    {
+      "path": "Kyo/TodayView.swift",
+      "rule": "font-size",
+      "code": ".font(.system(size: 11, weight: .semibold))",
+      "count": 1
+    },
+    {
+      "path": "Kyo/TodayView.swift",
+      "rule": "font-size",
+      "code": ".font(.system(size: 17, weight: .regular))",
+      "count": 1
+    },
+    {
+      "path": "Kyo/TodayView.swift",
+      "rule": "font-size",
+      "code": ".font(.system(size: 17, weight: .semibold, design: .rounded))",
+      "count": 1
+    },
+    {
+      "path": "Kyo/TodayView.swift",
+      "rule": "font-size",
+      "code": ".font(.system(size: 24, weight: .semibold))",
+      "count": 1
+    },
+    {
+      "path": "Kyo/VoiceRecorderView.swift",
+      "rule": "font-size",
+      "code": ".font(.system(size: 44))",
+      "count": 1
+    },
+    {
+      "path": "Kyo/VoiceRecorderView.swift",
+      "rule": "font-size",
+      "code": ".font(.system(size: 64, weight: .semibold, design: .rounded))",
+      "count": 1
+    },
+    {
+      "path": "KyoWatch/WatchRecorderView.swift",
+      "rule": "font-size",
+      "code": ".font(.system(size: 38, weight: .semibold, design: .rounded))",
+      "count": 1
+    },
+    {
+      "path": "KyoWatch/WatchTodayView.swift",
+      "rule": "font-size",
+      "code": ".font(.system(size: 14, weight: .medium))",
+      "count": 1
+    },
+    {
+      "path": "KyoWatch/WatchTodayView.swift",
+      "rule": "font-size",
+      "code": ".font(.system(size: 17, weight: .regular))",
+      "count": 2
+    },
+    {
+      "path": "KyoWatch/WatchTodayView.swift",
+      "rule": "font-size",
+      "code": ".font(.system(size: 17, weight: .semibold))",
+      "count": 1
+    },
+    {
+      "path": "KyoWatch/WatchTodayView.swift",
+      "rule": "font-size",
+      "code": ".font(.system(size: 8, weight: .semibold))",
+      "count": 2
+    },
+    {
+      "path": "KyoWatch/WatchTodayView.swift",
+      "rule": "font-size",
+      "code": ".font(.system(size: 9))",
+      "count": 1
+    },
+    {
+      "path": "KyoWatchWidgets/WatchQuickCapture.swift",
+      "rule": "raw-color",
+      "code": ".foregroundStyle(.red)",
+      "count": 1
+    },
+    {
+      "path": "Shared/ContentView.swift",
+      "rule": "raw-color",
+      "code": ".foregroundStyle(.orange)",
+      "count": 1
+    }
+  ]
+}

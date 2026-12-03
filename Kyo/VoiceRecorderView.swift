@@ -185,6 +185,7 @@ struct VoiceRecorderView: View {
         .foregroundStyle(session.isActive ? theme.destructiveText : theme.tertiaryText)
         .disabled(!session.isActive)
         .accessibilityHint("Throws this recording away")
+        .accessibilityIdentifier("recorder-discard")
 
         if session.phase == .paused {
             Button {
@@ -195,6 +196,7 @@ struct VoiceRecorderView: View {
             .buttonStyle(.bordered)
             .tint(theme.accent)
             .foregroundStyle(theme.accent)
+            .accessibilityIdentifier("recorder-resume")
         }
 
         Button {
@@ -207,6 +209,7 @@ struct VoiceRecorderView: View {
         .foregroundStyle(session.isActive ? theme.onDestructive : theme.tertiaryText)
         .disabled(!session.isActive)
         .accessibilityHint("Saves this recording as a voice memo")
+        .accessibilityIdentifier("recorder-stop")
     }
 
     private func controlLabel(_ title: LocalizedStringKey, systemImage: String) -> some View {

@@ -49,6 +49,25 @@ After a UI run, xcodebuild can wait up to ten minutes on a `simctl diagnose` hel
 
 Never pass `CODE_SIGNING_ALLOWED=NO` to a test run. An unsigned build gives the `KyoWatchWidgets` extension a linker signature whose identifier is `KyoWatchWidgets` instead of its bundle identifier. The Shortcuts daemon then rejects the extension, WidgetKit asserts in `WatchRecordMemoControl`, and the extension is killed when the Watch app first launches on a fresh simulator (#150). `scripts/test` builds signed for the simulator, which needs no account. The build checks above can stay unsigned because they never launch the app.
 
+## Screenshots
+
+`scripts/screenshot` captures named screens as PNGs in one command, for a PR or a design review:
+
+```sh
+scripts/screenshot --screen today --theme bedrock --palette dark --text-size accessibility-xxxl --out shots
+scripts/screenshot --screen all --theme all --palette all --out shots          # the full matrix
+scripts/screenshot --screen memo-detail,recorder-paused --text-size l,accessibility-xxxl --out shots
+scripts/screenshot --device watch --screen all --theme techo --out shots
+```
+
+- Screens (phone): `today`, `month`, `settings` (theme picker), `memos`, `memo-detail` (the seeded voice memo, player visible), `memo-task`, `recorder`, `recorder-paused`, `habit-form`. Watch: `watch-today`, `watch-recorder`, `watch-recorder-paused`.
+- Themes are `bedrock`, `kyo`, `neko`, `techo`; palettes `light`, `dark`; text sizes `xs` … `xxxl` and `accessibility-m` … `accessibility-xxxl` (default `l`). Lists are comma-separated, `all` means every value, and each combination is captured. Files are named `<screen>-<theme>-<palette>-<textsize>.png`.
+- It runs `ScreenshotUITests` (or `WatchScreenshotUITests`) through `scripts/test`, so it gets its own simulator and waits for the UI suite lock, then copies the attachments out of the result bundle, which is kept in `${TMPDIR:-/tmp}/kyo-test-logs/`. A screen it couldn't reach fails the run and is listed; the bundle holds a screenshot of where it stopped. `--dry-run` prints the plan without running anything.
+- Each shot is a fresh in-memory launch seeded with the `today` fixture (`KYO_SEED_FIXTURE`, Debug builds only): tasks with one done, two habits, the fake calendar's events, a written memo, a voice memo with playable audio, a photo memo, and a few past days for the Month and memo history. The theme and palette preference are picked in Settings once per pair, the way a person picks them, so the palette follows the preference rather than the simulator's appearance. Text size is the standard content-size launch argument.
+- The recorder runs on a stand-in (`KYO_FAKE_RECORDER`, Debug builds only): a test simulator can't be granted the microphone without a system prompt, and a recording pauses only when a call or Siri takes the audio, which a UI test can't cause.
+- The Watch has no theme picker, so its theme id is passed as a launch argument over a throwaway theme suite, and it always shows the dark palette.
+- Without a plan in the runner environment both classes skip, so the normal UI suites launch nothing for them. To add a screen, add its name to the test class's `screens` and to `scripts/screenshot`, and drive it from the UI.
+- Not covered: iPad layouts, the status bar's clock (it shows the simulator's real time), and fixtures other than `today`.
 ## CI
 
 **The test workflows are paused.** `CI`, `UI Tests` and `Watch UI Tests` are disabled in GitHub Actions (`gh workflow disable`), so they do not run expensive Xcode checks on pull requests or pushes. The active **Tooling guards** workflow runs the UI test query, accessibility identifier and design lints and executable tooling fixtures on Linux and macOS on every push and pull request, including drafts. TestFlight starts only from a version tag (see TestFlight below). Their files stay in `.github/workflows/` as described below; turn them back on with `gh workflow enable "CI"`, `gh workflow enable "UI Tests"` and `gh workflow enable "Watch UI Tests"`. While they're paused, every PR is checked locally before it merges, with `scripts/check`:

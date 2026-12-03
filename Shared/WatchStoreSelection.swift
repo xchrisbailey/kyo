@@ -27,6 +27,7 @@ enum WatchStoreSelection {
             selectedDefaults = UserDefaults(suiteName: "kyo.watchContent.ui-tests.\(UUID().uuidString)")!
             selectedTransport = WatchConnectivityTaskTransport(session: nil)
             selectedDirectory = FileManager.default.temporaryDirectory.appendingPathComponent("kyo-watch-outbox-\(UUID().uuidString)")
+            SeedFixtureSelection.seedWatchIfRequested(into: selectedDefaults, environment: environment)
         } else {
             selectedDefaults = defaults
             selectedTransport = transport()

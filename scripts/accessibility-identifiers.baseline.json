@@ -12,19 +12,19 @@
     "count": 1
   },
   {
-    "path": "Kyo/ProjectsSheet.swift",
+    "path": "Kyo/ProjectTextForm.swift",
     "argument": "\"\\(identifier)-cancel\"",
     "reason": "identifier needs a stable kebab-case literal prefix",
     "count": 1
   },
   {
-    "path": "Kyo/ProjectsSheet.swift",
+    "path": "Kyo/ProjectTextForm.swift",
     "argument": "\"\\(identifier)-editor\"",
     "reason": "identifier needs a stable kebab-case literal prefix",
     "count": 1
   },
   {
-    "path": "Kyo/ProjectsSheet.swift",
+    "path": "Kyo/ProjectTextForm.swift",
     "argument": "\"\\(identifier)-save\"",
     "reason": "identifier needs a stable kebab-case literal prefix",
     "count": 1

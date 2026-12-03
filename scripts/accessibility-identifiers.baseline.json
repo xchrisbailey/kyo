@@ -42,15 +42,15 @@
     "count": 1
   },
   {
-    "path": "Kyo/TodayView.swift",
-    "argument": "\"\\(task.isUnscheduled && !task.isComplete ? \"task-do-today\" : \"task-checkbox\")-\\(task.id.uuidString)\"",
-    "reason": "identifier needs a stable kebab-case literal prefix",
+    "path": "Kyo/Today/SummaryStat.swift",
+    "argument": "label == \"Tasks done\" ? \"task-count-summary\" : \"summary-\\(label)\"",
+    "reason": "dynamic identifier uses display text; requires review",
     "count": 1
   },
   {
-    "path": "Kyo/TodayView.swift",
-    "argument": "label == \"Tasks done\" ? \"task-count-summary\" : \"summary-\\(label)\"",
-    "reason": "dynamic identifier uses display text; requires review",
+    "path": "Kyo/Today/TaskRow.swift",
+    "argument": "\"\\(task.isUnscheduled && !task.isComplete ? \"task-do-today\" : \"task-checkbox\")-\\(task.id.uuidString)\"",
+    "reason": "identifier needs a stable kebab-case literal prefix",
     "count": 1
   }
 ]

@@ -31,7 +31,7 @@ packages:
   # Bedrock has no tags, so it is pinned to a revision. Bump it on purpose, in its own change.
   Bedrock:
     url: https://github.com/xchrisbailey/bedrock
-    revision: 599fa3d06adbe1df33e6f69aef794d7db2d0debb
+    revision: 41e6bb68e2e9a9e3a5f9f49e18860b46686dd493
 targets:
   Kyo:
     type: application

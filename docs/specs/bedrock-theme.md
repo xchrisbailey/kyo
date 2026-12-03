@@ -57,8 +57,8 @@ Terms follow `GLOSSARY.md`: **Theme**, **Header font**, **Today**, **Month**, **
 | destructive / onDestructive | `danger` / `on-danger` |
 | destructiveText (new) | `danger-text` |
 | barBackground | `nil` (system Liquid Glass) |
-| scrim | `graphite-900` at 60% (no Bedrock token; report it) |
-| onScrim | `graphite-50` |
+| scrim | `scrim` |
+| onScrim | `on-scrim` |
 | kindEvents, kindTasks, kindHabits, kindMemos | raw ramps, since they are tags (B1). Choose distinct hues that meet the theme contrast floors, and review them from screenshots |
 
 - Kyo draws text in `warning` and `destructive` as well as filling with them, and B1 forbids amber as a text colour (amber-400 on paper is 1.98:1). Add `warningText` and `destructiveText` roles to `Palette`. In the Kyo, Neko and Techo themes they equal `warning` and `destructive`, so nothing changes there. Every place text or a glyph is drawn in those colours on a background (not on their own fill) uses the new roles, e.g. "Paused" in `VoiceRecorderView` and the cap note in `MemoViews`.

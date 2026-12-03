@@ -66,9 +66,8 @@ private extension Palette {
             destructive: token(Colors.danger),
             onDestructive: token(Colors.onDanger),
             destructiveText: token(Colors.dangerText),
-            // Bedrock has no scrim token.
-            scrim: token(Bedrock.Palette.graphite900).withAlphaComponent(0.6),
-            onScrim: token(Bedrock.Palette.graphite50),
+            scrim: token(Colors.scrim),
+            onScrim: token(Colors.onScrim),
             kindEvents: token(kindEvents),
             kindTasks: token(kindTasks),
             kindHabits: token(kindHabits),

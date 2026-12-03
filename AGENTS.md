@@ -197,6 +197,8 @@ Commit and push completed changes to the GitHub remote. Before pushing, check th
 
 A PR merges once `scripts/check --show <head>` prints `RESULT: PASS` (`docs/development.md`, CI). A release bumps `MARKETING_VERSION` in `project.yml`, runs `xcodegen generate`, merges, then pushes the tag `v<version>`, which starts the TestFlight upload (`docs/development.md`, TestFlight).
 
+Screenshots: `scripts/screenshot` (see docs/development.md)
+
 #### Coding standards
 
 Review a diff against `CODING_STANDARDS.md`.

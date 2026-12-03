@@ -1,4 +1,5 @@
 import AVFoundation
+import Bedrock
 import SwiftUI
 
 /// Plays a **Voice memo**'s stored audio for the open memo's pinned player.
@@ -89,23 +90,13 @@ struct MemoAudioPlayerBar: View {
     @StateObject private var player = MemoAudioPlayer()
     @State private var isScrubbing = false
     @State private var scrubPosition: TimeInterval = 0
+    @ScaledMetric(relativeTo: .title3) private var solidSide: CGFloat = 44
+    /// The glass button style pads its label, so the label is smaller than the circle drawn.
+    @ScaledMetric(relativeTo: .title3) private var glassLabelSide: CGFloat = 30
 
     var body: some View {
-        HStack(spacing: 12) {
-            Button {
-                player.togglePlayback()
-            } label: {
-                Image(systemName: player.isPlaying ? "pause.fill" : "play.fill")
-                    .font(.system(size: 20, weight: .semibold))
-                    .foregroundStyle(theme.onAccentText)
-                    .frame(width: 44, height: 44)
-                    .background(theme.accent, in: Circle())
-                    .contentShape(Circle())
-            }
-            .buttonStyle(.plain)
-            .disabled(!player.canPlay)
-            .opacity(player.canPlay ? 1 : 0.4)
-            .accessibilityLabel(player.isPlaying ? "Pause" : "Play")
+        HStack(spacing: Space.s3) {
+            playButton
 
             VStack(spacing: 2) {
                 Slider(
@@ -137,15 +128,48 @@ struct MemoAudioPlayerBar: View {
                 .accessibilityHidden(true)
             }
         }
-        .padding(.horizontal, 20)
-        .padding(.vertical, 12)
+        .padding(.horizontal, Space.s5)
+        .padding(.vertical, Space.s3)
         .frame(maxWidth: .infinity)
         .background { theme.barBackground }
         .overlay(alignment: .top) { separator }
-        // A theme with its own bar color keeps it; the system look is Liquid Glass.
-        .glassEffect(theme.barBackground == nil ? .regular : .identity, in: Rectangle())
+        // A theme with its own bar color keeps it, edge to edge; the others float on Liquid Glass.
+        .glassEffect(isGlass ? .regular : .identity, in: .rect(cornerRadius: isGlass ? Radius.lg : 0))
+        .padding([.horizontal, .bottom], isGlass ? Space.s3 : 0)
         .onAppear { player.load(loadAudio(), fallbackDuration: duration) }
         .onDisappear { player.stop() }
+    }
+
+    private var isGlass: Bool {
+        theme.barBackground == nil
+    }
+
+    /// Glass goes only on a glass bar: on a theme's opaque bar the button stays a solid circle.
+    @ViewBuilder
+    private var playButton: some View {
+        let side = isGlass ? glassLabelSide : solidSide
+        let button = Button(action: player.togglePlayback) {
+            Image(systemName: player.isPlaying ? "pause.fill" : "play.fill")
+                .font(.title3.weight(.semibold))
+                .foregroundStyle(theme.onAccentText)
+                .frame(width: side, height: side)
+        }
+        Group {
+            if isGlass {
+                button
+                    .buttonStyle(.glassProminent)
+                    .buttonBorderShape(.circle)
+                    .tint(theme.accent)
+            } else {
+                button
+                    .background(theme.accent, in: .circle)
+                    .contentShape(.circle)
+                    .buttonStyle(.plain)
+                    .opacity(player.canPlay ? 1 : 0.4)
+            }
+        }
+        .disabled(!player.canPlay)
+        .accessibilityLabel(player.isPlaying ? "Pause" : "Play")
     }
 
     /// A line in the theme's separator color over its bar color. Liquid Glass draws its own edge.

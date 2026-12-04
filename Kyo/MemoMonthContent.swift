@@ -1,19 +1,35 @@
 import Combine
 import Foundation
+import Observation
 
 /// What Month shows for memos: a mark on each day that has one, and the day's memos as rows that open the memo.
 @MainActor
 final class MemoMonthContent: MonthContentSource {
     let kind = MonthKind.memos
+    /// Fires after every change to the saved memos.
+    let changes: AnyPublisher<Void, Never>
+
     private let store: MemoStore
+    private let changeSubject = PassthroughSubject<Void, Never>()
 
     init(store: MemoStore) {
         self.store = store
+        changes = changeSubject.eraseToAnyPublisher()
+        observeRevision()
     }
 
-    /// Fires after every change to the saved memos.
-    var changes: AnyPublisher<Void, Never> {
-        store.$revision.dropFirst().map { _ in }.eraseToAnyPublisher()
+    /// Every re-read of the saved memos bumps the store's revision, and each bump is one change for
+    /// Month, told once it's stored. Tracking is one-shot, so each change tracks the next.
+    private func observeRevision() {
+        withObservationTracking(options: .didSet) {
+            _ = store.revision
+        } onChange: { [weak self] _ in
+            MainActor.assumeIsolated {
+                guard let self else { return }
+                self.changeSubject.send()
+                self.observeRevision()
+            }
+        }
     }
 
     func content(on days: [Date]) -> [Date: MonthKindDay] {

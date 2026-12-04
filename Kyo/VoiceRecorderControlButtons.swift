@@ -5,7 +5,7 @@ import SwiftUI
 /// otherwise replace. That label color has to give way when disabled, or the button would still look live.
 struct VoiceRecorderControlButtons: View {
     @Environment(\.theme) private var theme
-    @ObservedObject var session: VoiceRecordingSession
+    let session: VoiceRecordingSession
 
     var body: some View {
         Button(role: .destructive) {

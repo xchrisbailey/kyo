@@ -13,7 +13,9 @@ struct TodayView: View {
     /// Built when first read, so a new TodayView value made while the view is on screen builds nothing.
     @State private var habitListHolder: BuiltOnce<HabitListStore>
     private var habitList: HabitListStore { habitListHolder.value }
-    @StateObject private var memoStore: MemoStore
+    /// Built when first read, so a new TodayView value made while the view is on screen builds nothing.
+    @State private var memoStoreHolder: BuiltOnce<MemoStore>
+    private var memoStore: MemoStore { memoStoreHolder.value }
     /// Built when first read, so a new TodayView value made while the view is on screen builds nothing.
     @State private var scheduleHolder: BuiltOnce<ScheduleStore>
     private var schedule: ScheduleStore { scheduleHolder.value }
@@ -21,7 +23,7 @@ struct TodayView: View {
     @State private var sections = CollapsedSectionsSelection.make()
     private let languageModel: any OnDeviceLanguageModel
     /// Where **Record memo** and **Write memo** (controls, Siri, Shortcuts) land.
-    @ObservedObject private var quickCapture: QuickCaptureRouter
+    private let quickCapture: QuickCaptureRouter
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @State private var activeSheet: TodayPreviewSheet?
@@ -73,13 +75,14 @@ struct TodayView: View {
         // UI tests have no Apple Intelligence, so Memo → Task takes its manual path and a Voice
         // memo keeps its "Voice memo" title.
         let languageModel: any OnDeviceLanguageModel = isInMemory ? NoLanguageModel() : FoundationOnDeviceLanguageModel()
-        // Built on first use, once, so a new TodayView value made while the view is on screen builds nothing.
+        // Built on first use, once, so a new TodayView value made while the view is on screen builds
+        // nothing. Its init registers for memo sync and Watch recordings (ADR 0005).
         lazy var memoStore = MemoStore(
             modelContainer: modelContainer, transcriber: transcriber, languageModel: languageModel,
             memoSync: isInMemory ? nil : WatchConnectivityTaskTransport.shared,
             watchRecordings: isInMemory ? nil : WatchConnectivityTaskTransport.shared
         )
-        _memoStore = StateObject(wrappedValue: memoStore)
+        memoStoreHolder = BuiltOnce { memoStore }
         // Built on first use, once, with the task list and memo store this view keeps.
         projectsHolder = BuiltOnce { ProjectListStore(modelContainer: modelContainer, taskList: taskList, memoStore: memoStore) }
         // UI tests pick a fake calendar service; the live one never prompts until Connect is tapped.

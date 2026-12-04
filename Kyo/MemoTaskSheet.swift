@@ -7,7 +7,7 @@ import SwiftUI
 /// the sheet is open.
 struct MemoTaskSheet: View {
     @Environment(\.theme) private var theme
-    @ObservedObject var suggestions: MemoTaskSuggestions
+    let suggestions: MemoTaskSuggestions
 
     @Environment(\.dismiss) private var dismiss
     @FocusState private var focusedRow: UUID?

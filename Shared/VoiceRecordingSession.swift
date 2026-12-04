@@ -1,5 +1,5 @@
-import Combine
 import Foundation
+import Observation
 
 /// Capture context persists with a recording until its memo is safely saved.
 struct RecordingMemoContext: Codable, Equatable, Sendable {
@@ -49,7 +49,8 @@ extension VoiceMemoSaving where Self: MemoStoreBehavior {
 /// recorder to show. Live transcription never gates recording: if it isn't available, recording
 /// goes on and the recorder says the transcript will appear after recording.
 @MainActor
-final class VoiceRecordingSession: ObservableObject {
+@Observable
+final class VoiceRecordingSession {
     enum Phase: Equatable {
         /// Not recording: before `begin()` and after a recording ended.
         case idle
@@ -92,41 +93,41 @@ final class VoiceRecordingSession: ObservableObject {
         case other
     }
 
-    @Published private(set) var phase: Phase = .idle
+    private(set) var phase: Phase = .idle
     /// Set with `couldNotRecord`; `nil` otherwise.
-    @Published private(set) var failure: Failure?
-    @Published private(set) var elapsed: TimeInterval = 0
+    private(set) var failure: Failure?
+    private(set) var elapsed: TimeInterval = 0
     /// Recent input levels, 0 to 1, oldest first, for the waveform.
-    @Published private(set) var levels: [Float] = []
+    private(set) var levels: [Float] = []
     /// Set when a recording ends; cleared by `begin()`.
-    @Published private(set) var outcome: Outcome?
-    @Published private(set) var liveStatus: LiveStatus = .starting
+    private(set) var outcome: Outcome?
+    private(set) var liveStatus: LiveStatus = .starting
     /// What live transcription has heard so far, kept across a pause. Only for the recorder: the
     /// saved memo's Transcript comes from transcribing its audio.
-    @Published private(set) var liveTranscript = ""
+    private(set) var liveTranscript = ""
     /// Photos attached to the recording so far, oldest first. Cleared when a recording begins.
-    @Published private(set) var photos: [StoredPhoto] = []
+    private(set) var photos: [StoredPhoto] = []
 
     private let recorder: any AudioRecording
     private let memos: any VoiceMemoSaving
     private let live: any LiveTranscribing
-    @Published private(set) var projectID: UUID?
+    private(set) var projectID: UUID?
     private let now: () -> Date
     private let calendar: Calendar
     private let userDefaults: UserDefaults
     static let storageKey = "kyo.recordingMemoContexts.v1"
-    private var contexts: [String: RecordingMemoContext]
+    @ObservationIgnored private var contexts: [String: RecordingMemoContext]
 
-    private var recordingID = UUID()
-    private var startedAt = Date(timeIntervalSince1970: 0)
+    @ObservationIgnored private var recordingID = UUID()
+    @ObservationIgnored private var startedAt = Date(timeIntervalSince1970: 0)
     /// Seconds recorded before the current stretch of recording.
-    private var accumulated: TimeInterval = 0
-    private var stretchStartedAt = Date(timeIntervalSince1970: 0)
-    private var isResuming = false
+    @ObservationIgnored private var accumulated: TimeInterval = 0
+    @ObservationIgnored private var stretchStartedAt = Date(timeIntervalSince1970: 0)
+    @ObservationIgnored private var isResuming = false
     /// Text heard before the current stretch of live transcription (before a pause).
-    private var liveBase = ""
+    @ObservationIgnored private var liveBase = ""
     /// Tells a live transcription that has been stopped apart from the one now running.
-    private var liveGeneration = 0
+    @ObservationIgnored private var liveGeneration = 0
 
     init(
         recorder: any AudioRecording,

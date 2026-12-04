@@ -1,5 +1,5 @@
-import Combine
 import Foundation
+import Observation
 import SwiftData
 
 /// What the views consume to capture and show **Memos**. Today's memos are listed newest
@@ -92,13 +92,25 @@ extension MemoStoreBehavior {
 }
 
 @MainActor
-final class MemoStore: ObservableObject, MemoStoreBehavior {
-    @Published private(set) var memos: [Memo] = []
-    @Published private(set) var hasMemos = false
+@Observable
+final class MemoStore: MemoStoreBehavior {
+    /// Today's memos. Every refresh reports a change, even one that leaves the list equal, as it
+    /// did when it was published. Observation would skip an equal value.
+    private(set) var memos: [Memo] {
+        get {
+            access(keyPath: \.memos)
+            return storedMemos
+        }
+        set {
+            withMutation(keyPath: \.memos) { storedMemos = newValue }
+        }
+    }
+    @ObservationIgnored private var storedMemos: [Memo] = []
+    private(set) var hasMemos = false
     /// Counts every re-read of the saved memos, so a view that lists more than Today (the Memos
     /// sheet) knows to load again after any change.
-    @Published private(set) var revision = 0
-    @Published private(set) var currentDate: Date
+    private(set) var revision = 0
+    private(set) var currentDate: Date
 
     /// Held so the container, and with it the context, outlives every use of the store.
     private let modelContainer: ModelContainer
@@ -111,10 +123,10 @@ final class MemoStore: ObservableObject, MemoStoreBehavior {
     /// Where today's memos are published for the Watch, or `nil` when nothing is (ADR 0005).
     private let memoSync: (any MemoSnapshotTransport)?
     private let userDefaults: UserDefaults
-    private var memoSyncRevision: Int64?
+    @ObservationIgnored private var memoSyncRevision: Int64?
     /// What was last published, so a refresh that changed nothing the Watch shows publishes nothing.
-    private var lastPublishedWatchMemos: [WatchMemo]?
-    private var lastPublishedAcknowledgedMemoIDs: [UUID]?
+    @ObservationIgnored private var lastPublishedWatchMemos: [WatchMemo]?
+    @ObservationIgnored private var lastPublishedAcknowledgedMemoIDs: [UUID]?
     static let memoSyncRevisionKey = "kyo.memos.syncRevision"
 
     /// Where Watch recordings arrive (ADR 0005), or `nil` when none do. The inbox keeps a
@@ -125,7 +137,7 @@ final class MemoStore: ObservableObject, MemoStoreBehavior {
     /// `acknowledgedMemoIDs`, so the Watch can retire them. A repeat delivery of one is ignored
     /// but still acknowledged, which keeps a memo the user deleted from coming back. This is a
     /// Watch-link record, so it lives in `userDefaults`, not SwiftData (ADR 0004).
-    private var receivedWatchRecordingIDs: [UUID]
+    @ObservationIgnored private var receivedWatchRecordingIDs: [UUID]
     static let receivedWatchRecordingIDsKey = "kyo.memos.receivedWatchRecordings"
     /// The ids kept; older ones are forgotten, like the processed command ids.
     static let maxReceivedWatchRecordingIDs = 500
@@ -141,11 +153,11 @@ final class MemoStore: ObservableObject, MemoStoreBehavior {
     }
 
     private let deviceLocale: () -> String
-    private var pendingTranscriptions: [Attempt] = []
-    private var runningTranscriptionID: UUID?
-    private var transcriptionTask: Task<Void, Never>?
-    private var readinessTask: Task<Void, Never>?
-    private var localeTask: Task<Void, Never>?
+    @ObservationIgnored private var pendingTranscriptions: [Attempt] = []
+    @ObservationIgnored private var runningTranscriptionID: UUID?
+    @ObservationIgnored private var transcriptionTask: Task<Void, Never>?
+    @ObservationIgnored private var readinessTask: Task<Void, Never>?
+    @ObservationIgnored private var localeTask: Task<Void, Never>?
 
     /// A title waiting to be generated, from the Transcript as it was when first finalized.
     private struct TitleRequest {
@@ -153,8 +165,8 @@ final class MemoStore: ObservableObject, MemoStoreBehavior {
         let transcript: String
     }
 
-    private var pendingTitles: [TitleRequest] = []
-    private var titleTask: Task<Void, Never>?
+    @ObservationIgnored private var pendingTitles: [TitleRequest] = []
+    @ObservationIgnored private var titleTask: Task<Void, Never>?
 
     /// With `watchRecordings` the store takes in the Watch's recordings, moving each file into
     /// `watchInbox` as it arrives, and acknowledges them in the published memo snapshot.

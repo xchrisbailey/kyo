@@ -7,7 +7,7 @@ import UIKit
 /// photos can be attached while recording; they're saved with the memo on **Stop**.
 struct VoiceRecorderView: View {
     @Environment(\.theme) private var theme
-    @ObservedObject var session: VoiceRecordingSession
+    let session: VoiceRecordingSession
     var projects: [Project] = []
     var initialProjectID: UUID? = nil
     let onFinish: () -> Void

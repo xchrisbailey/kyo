@@ -3,7 +3,7 @@ import SwiftUI
 /// The large live transcript, or the note that it will come after recording.
 struct VoiceRecorderLiveTranscript: View {
     @Environment(\.theme) private var theme
-    @ObservedObject var session: VoiceRecordingSession
+    let session: VoiceRecordingSession
 
     var body: some View {
         ScrollView {

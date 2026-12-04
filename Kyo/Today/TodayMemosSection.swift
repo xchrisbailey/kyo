@@ -3,7 +3,7 @@ import SwiftUI
 /// Today's memos, newest first.
 struct TodayMemosSection: View {
     @Environment(\.theme) private var theme
-    @ObservedObject var memoStore: MemoStore
+    let memoStore: MemoStore
     let sections: CollapsedSections
     let openAllMemos: () -> Void
     let openMemo: (UUID) -> Void

@@ -4,7 +4,7 @@ import SwiftUI
 /// the waveform, the live transcript, the photos being attached, and the controls.
 struct VoiceRecorderPanel: View {
     @Environment(\.theme) private var theme
-    @ObservedObject var session: VoiceRecordingSession
+    let session: VoiceRecordingSession
 
     var body: some View {
         VStack(spacing: 24) {

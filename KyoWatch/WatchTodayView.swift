@@ -14,7 +14,7 @@ struct WatchTodayView: View {
     @State private var recordingSession: VoiceRecordingSession?
     @State private var isRecording = false
     // Quick capture (the Record memo control and complications) asks this router to open the recorder.
-    @ObservedObject private var quickCapture = QuickCaptureRouter.shared
+    private let quickCapture = QuickCaptureRouter.shared
     /// Set while a sheet that has to close first is dismissing, so the recorder opens once it's gone.
     @State private var recordAfterSheetDismissal = false
     @State private var dayBoundaryRefreshToken = 0

@@ -1,3 +1,4 @@
+import Bedrock
 import SwiftUI
 import UIKit
 
@@ -26,7 +27,7 @@ struct CarouselPhoto: View {
             }
         }
         .frame(width: size, height: size)
-        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .clipShape(.rect(cornerRadius: Radius.lg))
         .overlay(alignment: .topTrailing) {
             if !isReadOnly {
                 Button(action: onRemove) {

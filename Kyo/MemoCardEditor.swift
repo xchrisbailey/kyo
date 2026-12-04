@@ -1,3 +1,4 @@
+import Bedrock
 import SwiftUI
 
 /// A Written memo's text, editable. Its first line is the title.
@@ -13,7 +14,7 @@ struct MemoCardEditor: View {
             .focused(isFocused)
             .padding(14)
             .frame(maxWidth: .infinity, minHeight: 160, alignment: .topLeading)
-            .background(theme.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .background(theme.card, in: .rect(cornerRadius: Radius.lg))
             .accessibilityLabel("Memo text")
             .accessibilityIdentifier("memo-text")
     }

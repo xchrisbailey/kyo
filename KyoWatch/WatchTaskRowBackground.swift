@@ -1,3 +1,4 @@
+import Bedrock
 import SwiftUI
 
 /// One task row's slice of the rounded section background, so consecutive rows join into the
@@ -20,15 +21,14 @@ struct WatchTaskRowBackground: View {
     @Environment(\.watchPalette) private var palette
 
     var body: some View {
-        let radius: CGFloat = 13
+        let radius = Radius.lg
         let top = (position == .only || position == .first) ? radius : 0
         let bottom = (position == .only || position == .last) ? radius : 0
         UnevenRoundedRectangle(
             topLeadingRadius: top,
             bottomLeadingRadius: bottom,
             bottomTrailingRadius: bottom,
-            topTrailingRadius: top,
-            style: .continuous
+            topTrailingRadius: top
         )
         .fill(palette.listRow.style)
         .padding(.horizontal, 10)

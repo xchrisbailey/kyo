@@ -1,3 +1,4 @@
+import Bedrock
 import SwiftUI
 import UIKit
 
@@ -34,9 +35,9 @@ private struct ThemePreviewCard: View {
                     ThemePreviewSwatch(palette: theme.dark, style: .dark)
                 }
                 .frame(height: 72)
-                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                .clipShape(.rect(cornerRadius: Radius.md))
                 .overlay {
-                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    RoundedRectangle(cornerRadius: Radius.md)
                         .strokeBorder(current.separator, lineWidth: 1)
                 }
                 HStack(spacing: 6) {
@@ -52,10 +53,10 @@ private struct ThemePreviewCard: View {
             }
             .padding(8)
             .overlay {
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                RoundedRectangle(cornerRadius: Radius.lg)
                     .strokeBorder(isSelected ? current.accent : .clear, lineWidth: 2)
             }
-            .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .contentShape(.rect(cornerRadius: Radius.lg))
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .ignore)
@@ -73,7 +74,7 @@ private struct ThemePreviewSwatch: View {
     var body: some View {
         ZStack {
             color(palette.screenBackground)
-            RoundedRectangle(cornerRadius: 6, style: .continuous)
+            RoundedRectangle(cornerRadius: Radius.sm)
                 .fill(color(palette.card))
                 .strokeBorder(palette.cardBorder.map(color) ?? .clear, lineWidth: 1)
                 .overlay(alignment: .leading) {

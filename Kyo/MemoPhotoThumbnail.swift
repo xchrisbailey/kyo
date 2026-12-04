@@ -1,3 +1,4 @@
+import Bedrock
 import SwiftUI
 import UIKit
 
@@ -19,6 +20,6 @@ struct MemoPhotoThumbnail: View {
             }
         }
         .frame(width: size, height: size)
-        .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+        .clipShape(.rect(cornerRadius: Radius.sm))
     }
 }

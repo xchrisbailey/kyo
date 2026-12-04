@@ -1,3 +1,4 @@
+import Bedrock
 import SwiftUI
 
 /// The compose sheet behind **+ > Written memo**, with a photo menu and up to 4 photos. Save keeps
@@ -41,7 +42,7 @@ struct WrittenMemoComposeSheet: View {
                         .focused($isFocused)
                         .padding(14)
                         .frame(maxWidth: .infinity, minHeight: 160, alignment: .topLeading)
-                        .background(theme.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                        .background(theme.card, in: .rect(cornerRadius: Radius.lg))
                         .accessibilityLabel("Memo text")
                         .accessibilityIdentifier("memo-compose-text")
                     MemoProjectPicker(projects: projects, projectID: $projectID)

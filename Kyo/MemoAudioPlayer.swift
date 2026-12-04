@@ -133,8 +133,9 @@ struct MemoAudioPlayerBar: View {
         .frame(maxWidth: .infinity)
         .background { theme.barBackground }
         .overlay(alignment: .top) { separator }
-        // A theme with its own bar color keeps it, edge to edge; the others float on Liquid Glass.
-        .glassEffect(isGlass ? .regular : .identity, in: .rect(cornerRadius: isGlass ? Radius.lg : 0))
+        // A theme with its own bar color keeps it, edge to edge; the others float on Liquid Glass,
+        // whose bottom corners follow the sheet's and whose top corners keep the large radius.
+        .glassEffect(isGlass ? .regular : .identity, in: .rect(corners: .concentric(minimum: .fixed(Radius.lg))))
         .padding([.horizontal, .bottom], isGlass ? Space.s3 : 0)
         .onAppear { player.load(loadAudio(), fallbackDuration: duration) }
         .onDisappear { player.stop() }

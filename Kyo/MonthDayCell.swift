@@ -1,3 +1,4 @@
+import Bedrock
 import SwiftUI
 
 struct MonthDayCell: View {
@@ -28,10 +29,10 @@ struct MonthDayCell: View {
             .frame(maxWidth: .infinity, minHeight: cellHeight)
             .background {
                 if day.isSelected {
-                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    RoundedRectangle(cornerRadius: Radius.md)
                         .fill(theme.accent.opacity(0.14))
                         .overlay {
-                            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                            RoundedRectangle(cornerRadius: Radius.md)
                                 .strokeBorder(theme.accent, lineWidth: 1.5)
                         }
                 }

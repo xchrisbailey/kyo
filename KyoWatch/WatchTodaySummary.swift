@@ -1,3 +1,4 @@
+import Bedrock
 import SwiftUI
 
 /// Today's task and habit progress, side by side in one card.
@@ -15,7 +16,7 @@ struct WatchTodaySummary: View {
         }
         .padding(.vertical, 4)
         .padding(.horizontal, 6)
-        .background(palette.card.style, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .background(palette.card.style, in: .rect(cornerRadius: Radius.lg))
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Today's summary")
     }

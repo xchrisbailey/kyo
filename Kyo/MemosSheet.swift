@@ -1,3 +1,4 @@
+import Bedrock
 import SwiftUI
 
 /// The Memos sheet behind **See all**: a Today group, then **Memo history** grouped by day, newest
@@ -128,8 +129,8 @@ struct MemosSheet: View {
                 }
             }
             .background(theme.card)
-            .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-            .cardHairline(RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .clipShape(.rect(cornerRadius: Radius.xl))
+            .cardHairline(.rect(cornerRadius: Radius.xl))
             .accessibilityElement(children: .contain)
         }
     }

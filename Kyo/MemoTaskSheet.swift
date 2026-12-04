@@ -1,3 +1,4 @@
+import Bedrock
 import SwiftUI
 
 /// The **Memo → Task** sheet: "Finding suggested tasks…", then up to 5 **Suggested tasks**, all
@@ -79,7 +80,7 @@ struct MemoTaskSheet: View {
                 )
             }
         }
-        .background(theme.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .background(theme.card, in: .rect(cornerRadius: Radius.lg))
     }
 
     private var addAnotherButton: some View {

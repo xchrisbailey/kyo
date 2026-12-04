@@ -162,6 +162,13 @@ final class VoiceRecordingSession {
         isActive && remaining <= Self.warningWindow
     }
 
+    /// The recorder's project picker: reads `projectID`, and every write goes through
+    /// `selectProject(_:)`, which ignores a project the memo store won't accept.
+    var projectSelection: UUID? {
+        get { projectID }
+        set { selectProject(newValue) }
+    }
+
     /// Changing assignment never changes the recording's original calendar day.
     @discardableResult
     func selectProject(_ id: UUID?) -> Bool {

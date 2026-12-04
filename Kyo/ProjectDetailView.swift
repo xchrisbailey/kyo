@@ -12,7 +12,7 @@ struct ProjectDetailView: View {
     let onDone: () -> Void
     @State private var isWritingMemo = false
     @State private var isRecordingMemo = false
-    @State private var openMemoID: UUID?
+    @State private var openMemo: OpenMemo?
     @State private var isRenaming = false
     @State private var isAddingTask = false
     @State private var schedulingTask: DailyTask?
@@ -27,7 +27,7 @@ struct ProjectDetailView: View {
                 isArchived: isArchived, onAddTask: { isAddingTask = true }, onDoLater: { schedulingTask = $0 })
             if let memoStore = projects.memoStore {
                 ProjectMemosSection(projectID: projectID, projects: projects, store: memoStore,
-                    onOpen: { openMemoID = $0 }, onWrite: { isWritingMemo = true },
+                    onOpen: { openMemo = OpenMemo(id: $0) }, onWrite: { isWritingMemo = true },
                     onRecord: { isRecordingMemo = true })
             }
         }
@@ -69,9 +69,9 @@ struct ProjectDetailView: View {
                     onFinish: { isRecordingMemo = false })
             }
         }
-        .sheet(isPresented: Binding(get: { openMemoID != nil }, set: { if !$0 { openMemoID = nil } })) {
-            if let id = openMemoID, let memoStore = projects.memoStore {
-                ProjectMemoDetail(id: id, projectID: projectID, store: memoStore, projects: projects, languageModel: languageModel)
+        .sheet(item: $openMemo) { open in
+            if let memoStore = projects.memoStore {
+                ProjectMemoDetail(id: open.id, projectID: projectID, store: memoStore, projects: projects, languageModel: languageModel)
             }
         }
         .sheet(isPresented: $isRenaming) {

@@ -2,10 +2,10 @@ import SwiftUI
 
 /// App appearance, optional Projects organization, and Schedule preferences.
 struct SettingsSheet: View {
-    let schedule: ScheduleStore
+    @Bindable var schedule: ScheduleStore
     let themes: ThemeStore
     let palette: PalettePreferenceStore
-    let projectsPreference: ProjectsPreferenceStore
+    @Bindable var projectsPreference: ProjectsPreferenceStore
     var onOpenProjects: () -> Void
     @Environment(\.dismiss) private var dismiss
 
@@ -18,10 +18,7 @@ struct SettingsSheet: View {
                 }
 
                 ThemedListGroup("Projects") {
-                    Toggle("Use Projects", isOn: Binding(
-                        get: { projectsPreference.isEnabled },
-                        set: { projectsPreference.setEnabled($0) }
-                    ))
+                    Toggle("Use Projects", isOn: $projectsPreference.useProjectsSwitch)
                     .accessibilityIdentifier("settings-projects-enabled")
                     if projectsPreference.isEnabled {
                         Button("All projects", action: onOpenProjects)
@@ -30,10 +27,7 @@ struct SettingsSheet: View {
                 }
 
                 ThemedListGroup("Schedule") {
-                    Toggle("Show schedule", isOn: Binding(
-                        get: { schedule.showsSchedule },
-                        set: { schedule.setShowsSchedule($0) }
-                    ))
+                    Toggle("Show schedule", isOn: $schedule.showScheduleSwitch)
                     .accessibilityHint("Shows today's calendar events on Today")
                     NavigationLink {
                         ScheduleCalendarsView(schedule: schedule)

@@ -57,17 +57,14 @@ struct MemosSheet: View {
         }
         .confirmationDialog(
             "Delete this voice memo?",
-            isPresented: Binding(
-                get: { voiceMemoPendingDelete != nil },
-                set: { if !$0 { voiceMemoPendingDelete = nil } }
-            ),
+            item: $voiceMemoPendingDelete,
             titleVisibility: .visible
-        ) {
+        ) { id in
             Button("Delete", role: .destructive) {
-                if let id = voiceMemoPendingDelete { _ = memoStore.deleteMemo(id: id) }
+                _ = memoStore.deleteMemo(id: id)
                 voiceMemoPendingDelete = nil
             }
-        } message: {
+        } message: { _ in
             Text("Its audio and transcript are removed. This can't be undone.")
         }
     }
@@ -147,8 +144,4 @@ struct MemosSheet: View {
             _ = memoStore.deleteMemo(id: memo.id)
         }
     }
-}
-
-private struct OpenMemo: Identifiable {
-    let id: UUID
 }

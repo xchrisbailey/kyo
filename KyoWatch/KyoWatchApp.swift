@@ -3,7 +3,7 @@ import SwiftUI
 @main
 struct KyoWatchApp: App {
     // Owned by `WatchAppModel`, so a background launch has the phone's theme to adopt.
-    @ObservedObject private var theme = WatchAppModel.shared.theme
+    private let theme = WatchAppModel.shared.theme
 
     var body: some Scene {
         WindowGroup {

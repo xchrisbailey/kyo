@@ -1,4 +1,5 @@
 import Foundation
+import Observation
 
 /// The Watch's recordings that the phone hasn't confirmed yet, and the files behind them (ADR
 /// 0005). Each recording is written here before it's transferred: the audio as `<id>.caf` in
@@ -9,22 +10,23 @@ import Foundation
 /// It's also where a finished recording is saved on the Watch, so `VoiceRecordingSession` can
 /// record there as it does into the phone's memo store.
 @MainActor
-final class WatchRecordingOutbox: ObservableObject, VoiceMemoSaving {
+@Observable
+final class WatchRecordingOutbox: VoiceMemoSaving {
     static let storageKey = "kyo.watchMemos.outbox.v1"
 
     /// Recordings not yet confirmed by the phone, oldest first.
-    @Published private(set) var entries: [WatchRecordingEntry]
+    private(set) var entries: [WatchRecordingEntry]
 
     /// A failed transfer is sent again at once, this many times in a row, then waits for the next
     /// launch or activation, so a transfer that always fails doesn't spin.
     static let maxImmediateRetries = 3
 
-    private let userDefaults: UserDefaults
-    private let storageKey: String
-    private let directory: URL
-    private let calendar: Calendar
-    private let transport: any MemoFileTransport
-    private var failures: [UUID: Int] = [:]
+    @ObservationIgnored private let userDefaults: UserDefaults
+    @ObservationIgnored private let storageKey: String
+    @ObservationIgnored private let directory: URL
+    @ObservationIgnored private let calendar: Calendar
+    @ObservationIgnored private let transport: any MemoFileTransport
+    @ObservationIgnored private var failures: [UUID: Int] = [:]
 
     static var defaultDirectory: URL {
         URL.applicationSupportDirectory.appending(path: "WatchOutbox", directoryHint: .isDirectory)

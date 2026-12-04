@@ -1,5 +1,5 @@
-import Combine
 import Foundation
+import Observation
 
 /// One row of the Watch's Memos section: a memo the phone has confirmed, or a recording the
 /// phone hasn't yet.
@@ -63,27 +63,29 @@ enum WatchListedMemo: Equatable, Identifiable, Sendable {
 /// waiting, and the snapshot's `acknowledgedMemoIDs` retire them. See
 /// `docs/adr/0005-watch-memo-sync.md`.
 @MainActor
-final class WatchMemoList: ObservableObject {
+@Observable
+final class WatchMemoList {
     static let storageKey = "kyo.watchMemos.v1"
 
     /// Today's memos the phone has confirmed, newest first.
-    @Published private(set) var todayMemos: [WatchMemo] = []
+    private(set) var todayMemos: [WatchMemo] = []
     /// Today's recordings the phone hasn't confirmed, newest first. They can't be deleted on the
     /// Watch.
-    @Published private(set) var waitingRecordings: [WatchRecordingEntry] = []
+    private(set) var waitingRecordings: [WatchRecordingEntry] = []
     /// Everything the Memos section lists, newest first: confirmed memos and waiting recordings.
-    @Published private(set) var listedMemos: [WatchListedMemo] = []
+    private(set) var listedMemos: [WatchListedMemo] = []
 
     /// Where the Watch's own recordings wait for the phone, or `nil` when it has none.
-    let outbox: WatchRecordingOutbox?
+    @ObservationIgnored let outbox: WatchRecordingOutbox?
 
-    private let userDefaults: UserDefaults
-    private let now: () -> Date
-    private let calendar: Calendar
-    private let storageKey: String
+    @ObservationIgnored private let userDefaults: UserDefaults
+    @ObservationIgnored private let now: () -> Date
+    @ObservationIgnored private let calendar: Calendar
+    @ObservationIgnored private let storageKey: String
+    /// Observed so a reader of `hasSynced` redraws when the first snapshot arrives, even one with no
+    /// memos for today, as every snapshot applied was published before Observation.
     private var snapshot: MemoListSnapshot?
-    private var outboxEntries: [WatchRecordingEntry] = []
-    private var outboxObservation: AnyCancellable?
+    @ObservationIgnored private var outboxEntries: [WatchRecordingEntry] = []
 
     /// Whether a memo snapshot has ever arrived. Until one has, an empty list means "not synced
     /// yet" rather than "no memos today".
@@ -108,14 +110,27 @@ final class WatchMemoList: ObservableObject {
             outbox.retire(acknowledged: Set(acknowledged))
         }
         outboxEntries = outbox?.entries ?? []
-        outboxObservation = outbox?.$entries.dropFirst().sink { [weak self] entries in
-            self?.outboxEntries = entries
-            self?.refreshForCurrentDay()
-        }
+        observeOutbox()
         refreshForCurrentDay()
         // Registered last: the transport may call the handler synchronously.
         transport.setMemoSnapshotHandler { [weak self] snapshot in
             self?.apply(snapshot)
+        }
+    }
+
+    /// Mirrors each change to the outbox's entries once it's stored, skipping the value read above.
+    /// Tracking is one-shot, so each change tracks the next.
+    private func observeOutbox() {
+        guard let outbox else { return }
+        withObservationTracking(options: .didSet) {
+            _ = outbox.entries
+        } onChange: { [weak self] _ in
+            MainActor.assumeIsolated {
+                guard let self, let outbox = self.outbox else { return }
+                self.outboxEntries = outbox.entries
+                self.refreshForCurrentDay()
+                self.observeOutbox()
+            }
         }
     }
 

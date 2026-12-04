@@ -68,7 +68,7 @@ struct MemoTaskSheet: View {
 
     private var rows: some View {
         VStack(spacing: 0) {
-            ForEach(Array(suggestions.rows.enumerated()), id: \.element.id) { index, row in
+            ForEach(suggestions.rows.enumerated(), id: \.element.id) { index, row in
                 if index > 0 {
                     Divider().padding(.leading, 52)
                 }

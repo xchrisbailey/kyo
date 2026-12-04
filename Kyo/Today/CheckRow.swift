@@ -70,7 +70,7 @@ private struct CheckRow: View {
         ZStack {
             Circle()
                 .strokeBorder(isComplete ? theme.accent : theme.tertiaryText, lineWidth: 1.5)
-                .background(Circle().fill(isComplete ? theme.accent : .clear))
+                .background(isComplete ? theme.accent : .clear, in: .circle)
                 .frame(width: checkboxSide, height: checkboxSide)
             if isComplete {
                 Image(systemName: "checkmark")

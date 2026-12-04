@@ -154,7 +154,7 @@ struct TaskRow: View {
         ZStack {
             Circle()
                 .strokeBorder(task.isComplete ? theme.accent : theme.tertiaryText, lineWidth: 1.5)
-                .background(Circle().fill(task.isComplete ? theme.accent : .clear))
+                .background(task.isComplete ? theme.accent : .clear, in: .circle)
                 .frame(width: checkboxSide, height: checkboxSide)
             if task.isComplete {
                 Image(systemName: "checkmark")

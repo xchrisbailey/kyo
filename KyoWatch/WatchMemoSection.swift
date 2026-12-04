@@ -37,7 +37,7 @@ struct WatchMemoSection: View {
             if memos.isEmpty {
                 WatchEmptyRow(text: hasSynced ? "No memos today" : "Open Kyo on iPhone to sync memos")
             } else {
-                ForEach(Array(memos.enumerated()), id: \.element.id) { index, memo in
+                ForEach(memos.enumerated(), id: \.element.id) { index, memo in
                     WatchMemoRow(memo: memo)
                         .padding(.horizontal, 9)
                         .overlay(alignment: .top) {

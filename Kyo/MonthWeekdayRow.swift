@@ -7,7 +7,8 @@ struct MonthWeekdayRow: View {
 
     var body: some View {
         HStack(spacing: 0) {
-            ForEach(Array(titles.enumerated()), id: \.offset) { _, title in
+            // Fixed labels in a fixed order, and two can share a title, so position is their identity.
+            ForEach(titles.enumerated(), id: \.offset) { _, title in
                 Text(title)
                     .font(.caption.weight(.medium))
                     .foregroundStyle(theme.secondaryText)

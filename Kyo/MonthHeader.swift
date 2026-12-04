@@ -39,7 +39,8 @@ struct MonthHeader: View {
     /// that room, so the row stays a row (or stays stacked) for every month.
     private func reservingWidestTitle(_ shown: some View) -> some View {
         ZStack(alignment: .leading) {
-            ForEach(Array(model.headerTextsInShownYear.enumerated()), id: \.offset) { _, text in
+            // Fixed, hidden labels that only reserve room, so position is their identity.
+            ForEach(model.headerTextsInShownYear.enumerated(), id: \.offset) { _, text in
                 Text(text)
                     .headerStyle(.largeTitle)
                     .hidden()

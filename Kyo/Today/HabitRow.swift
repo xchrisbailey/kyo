@@ -63,7 +63,7 @@ struct HabitRow: View {
         ZStack {
             Circle()
                 .strokeBorder(entry.isCheckedOffToday ? theme.accent : theme.tertiaryText, lineWidth: 1.5)
-                .background(Circle().fill(entry.isCheckedOffToday ? theme.accent : .clear))
+                .background(entry.isCheckedOffToday ? theme.accent : .clear, in: .circle)
                 .frame(width: checkboxSide, height: checkboxSide)
             if entry.isCheckedOffToday {
                 Image(systemName: "checkmark")

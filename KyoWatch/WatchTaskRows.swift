@@ -9,7 +9,7 @@ struct WatchTaskRows: View {
     @Environment(\.watchPalette) private var palette
 
     var body: some View {
-        ForEach(Array(tasks.enumerated()), id: \.element.id) { index, task in
+        ForEach(tasks.enumerated(), id: \.element.id) { index, task in
             WatchCheckRow(
                 title: task.text,
                 completed: task.isComplete,

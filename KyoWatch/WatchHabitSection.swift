@@ -24,7 +24,7 @@ struct WatchHabitSection: View {
             if habits.isEmpty {
                 WatchEmptyRow(text: emptyMessage)
             } else {
-                ForEach(Array(habits.enumerated()), id: \.element.id) { index, entry in
+                ForEach(habits.enumerated(), id: \.element.id) { index, entry in
                     WatchHabitRow(entry: entry, onToggle: { onToggle(entry) })
                         .padding(.horizontal, 9)
                         .overlay(alignment: .top) {

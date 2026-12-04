@@ -39,7 +39,7 @@ struct TodayHabitsSection: View {
                         .frame(maxWidth: .infinity, minHeight: 55, alignment: .leading)
                         .padding(.horizontal, 14)
                 }
-                ForEach(Array(habitList.todayHabits.enumerated()), id: \.element.id) { index, entry in
+                ForEach(habitList.todayHabits.enumerated(), id: \.element.id) { index, entry in
                     if index > 0 { RowDivider() }
                     HabitRow(
                         entry: entry,

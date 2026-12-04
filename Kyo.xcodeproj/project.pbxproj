@@ -500,6 +500,7 @@
 		F6D4CF472B2CE5D5BE17A5F5 /* MemoPhotoRecord.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF864DDA32AE3CFBF168ED59 /* MemoPhotoRecord.swift */; };
 		F7AAE4501DE647A8A1B6B143 /* VoiceTranscriber.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92C13E02E17713E5BC746D47 /* VoiceTranscriber.swift */; };
 		F879DADBC0EE1BC56A201B5B /* MemoAudioRecord.swift in Sources */ = {isa = PBXBuildFile; fileRef = 75DA728502397E666EE0625B /* MemoAudioRecord.swift */; };
+		F929C663CBF7936F1AF04257 /* MainScrollWidth.swift in Sources */ = {isa = PBXBuildFile; fileRef = E62C94D9F20FE6A88798B9B2 /* MainScrollWidth.swift */; };
 		F9DD0B2CE32F036038B320CC /* WatchMemoList.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0859BEDFD9F2BB24A566CACF /* WatchMemoList.swift */; };
 		FA054A5E7F8E03B8BB5D289D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B327F4CED2AF6D4D5ADE4B01 /* Assets.xcassets */; };
 		FA474485C92C5E70C6EDFACC /* ScheduleCalendarsUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0167112DC57A51C725650C9A /* ScheduleCalendarsUITests.swift */; };
@@ -918,6 +919,7 @@
 		E52CA3E64DCC0F53E97E96CE /* ScreenshotUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenshotUITests.swift; sourceTree = "<group>"; };
 		E55008133171DC7D7D10960A /* VoiceRecorderUnavailable.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceRecorderUnavailable.swift; sourceTree = "<group>"; };
 		E5D0F3E3B7611E621296C665 /* MonthMemoUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MonthMemoUITests.swift; sourceTree = "<group>"; };
+		E62C94D9F20FE6A88798B9B2 /* MainScrollWidth.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainScrollWidth.swift; sourceTree = "<group>"; };
 		E63C88A027256BF6CE3A9B41 /* HabitForm.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HabitForm.swift; sourceTree = "<group>"; };
 		E672C152DFE62764C58BD8D8 /* WatchAudioRecorder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchAudioRecorder.swift; sourceTree = "<group>"; };
 		E6974F2DE46F616F1A9B0F0F /* ScheduleBehaviorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScheduleBehaviorTests.swift; sourceTree = "<group>"; };
@@ -1382,6 +1384,7 @@
 				972EDB4E9E37AC92B13C7725 /* HabitRow.swift */,
 				00E75D094EEC62D4874FBBA7 /* HorizontalBars.swift */,
 				16A32EEF86F19676F3CF40DD /* MainScroll.swift */,
+				E62C94D9F20FE6A88798B9B2 /* MainScrollWidth.swift */,
 				B15AD9E471D75681DE51781E /* MainView.swift */,
 				F1AAE4043AB25C37264980C3 /* MonthTab.swift */,
 				94458F1E54FEC71049D0BAB6 /* RowDivider.swift */,
@@ -1826,6 +1829,7 @@
 				32801829EC2BDE9E3540E8AC /* LiveSpeechTranscriber.swift in Sources */,
 				9B9120579879577F4C78FC3A /* LiveTranscribing.swift in Sources */,
 				50C29AD27FEC4E39509DC0DF /* MainScroll.swift in Sources */,
+				F929C663CBF7936F1AF04257 /* MainScrollWidth.swift in Sources */,
 				571BA7CE3454367714519CE0 /* MainView.swift in Sources */,
 				0E183D7CB111D3D928AD9A75 /* MarkSlot.swift in Sources */,
 				5D09E53DBE2037D92F7ABEA9 /* Memo.swift in Sources */,

@@ -1,3 +1,4 @@
+import Bedrock
 import SwiftUI
 
 /// The scroll view each tab shows its content in, with the Add button floating over its bottom
@@ -5,6 +6,9 @@ import SwiftUI
 /// each time it's shown, except that + → Task from Month lands Today on the task draft.
 struct MainScroll<Content: View>: View {
     @Environment(\.theme) private var theme
+    /// The width class the scroll view last measured. Views read this, not the raw width, so a
+    /// resize, fold or rotation re-evaluates Today only when the class changes.
+    @State private var width = MainScrollWidth.regular
     let tab: MainView
     let selection: MainView
     let addItemButton: AddItemButton
@@ -21,34 +25,35 @@ struct MainScroll<Content: View>: View {
 
     var body: some View {
         ScrollViewReader { scrollProxy in
-            GeometryReader { geometry in
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 0) {
-                        content(scrollProxy, showsTwoColumns(width: geometry.size.width))
-                    }
-                    .frame(maxWidth: tab == .today && showsTwoColumns(width: geometry.size.width) ? 1120 : 680, alignment: .leading)
-                    .frame(maxWidth: .infinity)
-                    .padding(.horizontal, horizontalPadding(for: geometry.size.width))
-                    .padding(.top, 12)
-                    .padding(.bottom, 28)
-                    .id("main-top")
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    content(scrollProxy, showsTwoColumns)
                 }
-                .themedText()
-                .background(theme.screenBackground)
-                .scrollIndicators(.hidden)
-                // The tab bar stays under the keyboard, so dragging the content down puts the keyboard away.
-                .scrollDismissesKeyboard(.interactively)
-                // Content fades softly under the tab bar. At the top it gets the firmer edge, so text
-                // scrolled under the status bar stays out from behind it. On iPhone Duo's outer display that
-                // status bar is a tall cluster of time, signal and battery.
-                .scrollEdgeEffectStyle(.soft, for: .bottom)
-                .scrollEdgeEffectStyle(.hard, for: .top)
-                .safeAreaInset(edge: .bottom, alignment: .trailing, spacing: 0) {
-                    addItemButton
-                        .padding(.trailing, horizontalPadding(for: geometry.size.width))
-                        .padding(.bottom, 12)
-                }
+                .frame(maxWidth: tab == .today && showsTwoColumns ? 1120 : 680, alignment: .leading)
+                .frame(maxWidth: .infinity)
+                .padding(.horizontal, width.horizontalPadding)
+                .padding(.top, Space.s3)
+                .padding(.bottom, Space.s6)
+                .id("main-top")
             }
+            .themedText()
+            .background(theme.screenBackground)
+            .scrollIndicators(.hidden)
+            // The tab bar stays under the keyboard, so dragging the content down puts the keyboard away.
+            .scrollDismissesKeyboard(.interactively)
+            // Content fades softly under the tab bar. At the top it gets the firmer edge, so text
+            // scrolled under the status bar stays out from behind it. On iPhone Duo's outer display that
+            // status bar is a tall cluster of time, signal and battery.
+            .scrollEdgeEffectStyle(.soft, for: .bottom)
+            .scrollEdgeEffectStyle(.hard, for: .top)
+            .safeAreaInset(edge: .bottom, alignment: .trailing, spacing: 0) {
+                addItemButton
+                    .padding(.trailing, width.horizontalPadding)
+                    .padding(.bottom, Space.s3)
+            }
+            // The scroll view's own frame already sits inside the safe areas, the sidebar's included, so
+            // its width is the one the GeometryReader this replaced measured.
+            .onGeometryChange(for: MainScrollWidth.self) { MainScrollWidth($0.size.width) } action: { width = $0 }
             .onChange(of: isShowingTaskDraft) { _, isShowing in
                 guard tab == .today, isShowing else { return }
                 withAnimation { scrollProxy.scrollTo("task-draft", anchor: .center) }
@@ -66,11 +71,7 @@ struct MainScroll<Content: View>: View {
     }
 
     /// Two columns once Today has a regular width and room for two readable columns.
-    private func showsTwoColumns(width: CGFloat) -> Bool {
-        horizontalSizeClass == .regular && width >= 900
-    }
-
-    private func horizontalPadding(for width: CGFloat) -> CGFloat {
-        width > 680 ? 28 : (width < 360 ? 15 : 20)
+    private var showsTwoColumns: Bool {
+        horizontalSizeClass == .regular && width == .twoColumn
     }
 }

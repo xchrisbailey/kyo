@@ -80,39 +80,51 @@
       "count": 1
     },
     {
+      "path": "KyoWatch/WatchActionBar.swift",
+      "rule": "font-size",
+      "code": ".font(.system(size: 17, weight: .semibold))",
+      "count": 1
+    },
+    {
+      "path": "KyoWatch/WatchCheckRow.swift",
+      "rule": "font-size",
+      "code": ".font(.system(size: 17, weight: .regular))",
+      "count": 1
+    },
+    {
+      "path": "KyoWatch/WatchHabitRow.swift",
+      "rule": "font-size",
+      "code": ".font(.system(size: 17, weight: .regular))",
+      "count": 1
+    },
+    {
+      "path": "KyoWatch/WatchHabitRow.swift",
+      "rule": "font-size",
+      "code": ".font(.system(size: 9))",
+      "count": 1
+    },
+    {
+      "path": "KyoWatch/WatchMemoRow.swift",
+      "rule": "font-size",
+      "code": ".font(.system(size: 14, weight: .medium))",
+      "count": 1
+    },
+    {
+      "path": "KyoWatch/WatchProjectHeader.swift",
+      "rule": "font-size",
+      "code": ".font(.system(size: 8, weight: .semibold))",
+      "count": 1
+    },
+    {
       "path": "KyoWatch/WatchRecorderView.swift",
       "rule": "font-size",
       "code": ".font(.system(size: 38, weight: .semibold, design: .rounded))",
       "count": 1
     },
     {
-      "path": "KyoWatch/WatchTodayView.swift",
-      "rule": "font-size",
-      "code": ".font(.system(size: 14, weight: .medium))",
-      "count": 1
-    },
-    {
-      "path": "KyoWatch/WatchTodayView.swift",
-      "rule": "font-size",
-      "code": ".font(.system(size: 17, weight: .regular))",
-      "count": 2
-    },
-    {
-      "path": "KyoWatch/WatchTodayView.swift",
-      "rule": "font-size",
-      "code": ".font(.system(size: 17, weight: .semibold))",
-      "count": 1
-    },
-    {
-      "path": "KyoWatch/WatchTodayView.swift",
+      "path": "KyoWatch/WatchSectionHeader.swift",
       "rule": "font-size",
       "code": ".font(.system(size: 8, weight: .semibold))",
-      "count": 2
-    },
-    {
-      "path": "KyoWatch/WatchTodayView.swift",
-      "rule": "font-size",
-      "code": ".font(.system(size: 9))",
       "count": 1
     },
     {

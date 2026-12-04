@@ -88,6 +88,7 @@ struct WatchRecorderView: View {
             Text(Memo.formattedDuration(session.elapsed))
                 .font(.system(size: elapsedSize, weight: .semibold, design: .rounded))
                 .monospacedDigit()
+                .lineLimit(1)
                 .accessibilityLabel("\(session.phase == .paused ? "Paused" : "Recording"), \(Memo.formattedDuration(session.elapsed))")
             if session.isNearCap {
                 Label("Ends in \(Memo.formattedDuration(session.remaining))", systemImage: "exclamationmark.triangle.fill")

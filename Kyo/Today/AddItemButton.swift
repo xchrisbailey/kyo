@@ -22,9 +22,10 @@ struct AddItemButton: View {
                 .accessibilityIdentifier("add-item-voice-memo")
         } label: {
             Image(systemName: "plus")
-                .font(.system(size: glyphSize, weight: .semibold))
+                .font(.system(size: min(glyphSize, 30), weight: .semibold))
                 .foregroundStyle(theme.accent)
-                .frame(width: max(56, side), height: max(56, side))
+                // Capped: the button floats over Today's content, so at accessibility sizes it would cover it.
+                .frame(width: min(max(56, side), 72), height: min(max(56, side), 72))
                 .contentShape(Circle())
         }
         .buttonStyle(.plain)

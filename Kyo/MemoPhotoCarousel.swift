@@ -16,9 +16,9 @@ struct MemoPhotoCarousel: View {
     @ScaledMetric(relativeTo: .title2) private var addGlyphSize: CGFloat = 24
 
     var body: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
+        ScrollView(.horizontal) {
             HStack(spacing: 10) {
-                ForEach(Array(photoIDs.enumerated()), id: \.element) { index, id in
+                ForEach(photoIDs.enumerated(), id: \.element) { index, id in
                     CarouselPhoto(
                         photoID: id,
                         position: index + 1,
@@ -55,6 +55,7 @@ struct MemoPhotoCarousel: View {
             }
             .padding(.vertical, 2)
         }
+        .scrollIndicators(.hidden)
         // The remove buttons reach past a tile's corner.
         .scrollClipDisabled()
     }

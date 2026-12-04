@@ -107,7 +107,7 @@ struct MemosSheet: View {
                 .frame(minHeight: 40, alignment: .bottom)
                 .accessibilityAddTraits(.isHeader)
             VStack(spacing: 0) {
-                ForEach(Array(group.results.enumerated()), id: \.element.id) { index, result in
+                ForEach(group.results.enumerated(), id: \.element.id) { index, result in
                     if index > 0 {
                         Rectangle()
                             .fill(theme.separator.opacity(0.55))

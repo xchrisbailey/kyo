@@ -39,7 +39,7 @@ struct TodayTasksSection: View {
                         .frame(maxWidth: .infinity, minHeight: 55, alignment: .leading)
                         .padding(.horizontal, 14)
                 }
-                ForEach(Array(tasks.enumerated()), id: \.element.id) { index, task in
+                ForEach(tasks.enumerated(), id: \.element.id) { index, task in
                     if index > 0 { RowDivider() }
                     TaskRow(
                         task: task,

@@ -25,7 +25,7 @@ struct MemoPendingPhotos: View {
 
     var body: some View {
         HStack(spacing: 10) {
-            ForEach(Array(photos.enumerated()), id: \.element.id) { index, photo in
+            ForEach(photos.enumerated(), id: \.element.id) { index, photo in
                 RemovableMemoPhoto(
                     photoID: photo.id,
                     position: index + 1,

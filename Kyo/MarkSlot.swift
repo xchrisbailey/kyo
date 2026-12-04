@@ -15,7 +15,7 @@ struct MarkSlot: View {
             case .mixed:
                 Circle().strokeBorder(kind.markColor(in: theme), lineWidth: 1.5)
                 Circle().fill(kind.markColor(in: theme))
-                    .mask(Rectangle().frame(width: 3.5).offset(x: -1.75))
+                    .mask { Rectangle().frame(width: 3.5).offset(x: -1.75) }
             }
         }
         .frame(width: 7, height: 7)

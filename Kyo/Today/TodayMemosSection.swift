@@ -26,7 +26,7 @@ struct TodayMemosSection: View {
                         .frame(maxWidth: .infinity, minHeight: 55, alignment: .leading)
                         .padding(.horizontal, 14)
                 }
-                ForEach(Array(memoStore.memos.enumerated()), id: \.element.id) { index, memo in
+                ForEach(memoStore.memos.enumerated(), id: \.element.id) { index, memo in
                     if index > 0 { RowDivider() }
                     MemoRow(
                         memo: memo,

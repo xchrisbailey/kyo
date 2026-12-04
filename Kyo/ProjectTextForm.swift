@@ -5,8 +5,16 @@ struct ProjectTextForm: View {
     let title: String
     let field: String
     let identifier: String
-    @State var text: String = ""
+    @State private var text: String
     let onSave: (String) -> Bool
+
+    init(title: String, field: String, identifier: String, text: String = "", onSave: @escaping (String) -> Bool) {
+        self.title = title
+        self.field = field
+        self.identifier = identifier
+        _text = State(initialValue: text)
+        self.onSave = onSave
+    }
 
     var body: some View {
         NavigationStack {

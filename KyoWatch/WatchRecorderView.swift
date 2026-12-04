@@ -173,7 +173,7 @@ private struct WatchLevelMeter: View {
         let padded = Array(repeating: Float(0), count: Self.barCount - recent.count) + recent
         GeometryReader { geometry in
             HStack(alignment: .center, spacing: 2) {
-                ForEach(Array(padded.enumerated()), id: \.offset) { _, level in
+                ForEach(padded.enumerated(), id: \.offset) { _, level in
                     Capsule()
                         .fill(isPaused ? palette.secondaryText.color : palette.accent.color)
                         .frame(height: max(3, CGFloat(level) * geometry.size.height))

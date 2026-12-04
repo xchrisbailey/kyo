@@ -56,7 +56,7 @@ struct ScheduleSectionContent: View {
                         .padding(.horizontal, 14)
                         .accessibilityIdentifier("schedule-nothing-else")
                 }
-                ForEach(Array(schedule.visibleRows.enumerated()), id: \.element.id) { index, row in
+                ForEach(schedule.visibleRows.enumerated(), id: \.element.id) { index, row in
                     if index > 0 { ScheduleDivider() }
                     ScheduleRow(row: row, open: { schedule.open(row.event.id) })
                 }

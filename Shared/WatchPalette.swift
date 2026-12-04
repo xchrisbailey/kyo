@@ -212,14 +212,7 @@ extension WatchPalette {
     )
 }
 
-private struct WatchPaletteKey: EnvironmentKey {
-    static let defaultValue = WatchPalette.bedrock
-}
-
 extension EnvironmentValues {
     /// The current Watch palette. The Bedrock theme until something sets another.
-    var watchPalette: WatchPalette {
-        get { self[WatchPaletteKey.self] }
-        set { self[WatchPaletteKey.self] = newValue }
-    }
+    @Entry var watchPalette: WatchPalette = .bedrock
 }

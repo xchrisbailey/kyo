@@ -166,7 +166,7 @@ struct WeekdayChips: View {
                         .font(.subheadline.weight(.semibold))
                         .frame(maxWidth: .infinity, minHeight: 36)
                         .foregroundStyle(isSelected ? theme.onAccent : theme.primaryText)
-                        .background(Circle().fill(isSelected ? theme.accent : theme.fill))
+                        .background(isSelected ? theme.accent : theme.fill, in: .circle)
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(calendar.weekdaySymbols[day - 1])

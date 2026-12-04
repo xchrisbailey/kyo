@@ -206,6 +206,13 @@ final class ScheduleStore {
 
     // MARK: Show schedule
 
+    /// The Show schedule switch: reads `showsSchedule`, and every write goes through
+    /// `setShowsSchedule(_:)`.
+    var showScheduleSwitch: Bool {
+        get { showsSchedule }
+        set { setShowsSchedule(newValue) }
+    }
+
     /// Turns the section on or off. Turning it on reads the current access state again.
     func setShowsSchedule(_ shows: Bool) {
         guard shows != showsSchedule else { return }
@@ -375,6 +382,28 @@ final class ScheduleStore {
 
     /// Closes the all-day list, and with it any details opened from it.
     func dismissAllDayChooser() { closeEventDetails() }
+
+    // The sheets bind to these. Setting nil or false dismisses; other writes are ignored, because
+    // only `open(_:)` and `openAllDayEvents()` present.
+
+    /// The details sheet over Month or the all-day list.
+    var detailSheet: PresentedEventDetail? {
+        get { presentedDetail }
+        set { if newValue == nil { dismissDetail() } }
+    }
+
+    /// The details sheet over the Schedule section. While the all-day list is up it presents the
+    /// details itself, so this is nil.
+    var scheduleDetailSheet: PresentedEventDetail? {
+        get { isChoosingAllDayEvent ? nil : presentedDetail }
+        set { if newValue == nil { dismissDetail() } }
+    }
+
+    /// Whether the all-day list's sheet is up.
+    var isAllDayChooserPresented: Bool {
+        get { isChoosingAllDayEvent }
+        set { if !newValue { dismissAllDayChooser() } }
+    }
 
     private func closeEventDetails() {
         presentedDetail = nil

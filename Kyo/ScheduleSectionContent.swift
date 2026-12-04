@@ -4,7 +4,7 @@ import SwiftUI
 /// access off, access unavailable), and Today's events once access is granted, compact until the user shows more.
 struct ScheduleSectionContent: View {
     @Environment(\.theme) private var theme
-    let schedule: ScheduleStore
+    @Bindable var schedule: ScheduleStore
 
     var body: some View {
         VStack(spacing: 0) {
@@ -76,16 +76,10 @@ struct ScheduleSectionContent: View {
         .animation(.default, value: schedule.isShowingMore)
         // The details of a timed row or a lone all-day event. Opened from the all-day list, they
         // show on top of that list instead.
-        .sheet(item: Binding(
-            get: { schedule.isChoosingAllDayEvent ? nil : schedule.presentedDetail },
-            set: { if $0 == nil { schedule.dismissDetail() } }
-        )) { detail in
+        .sheet(item: $schedule.scheduleDetailSheet) { detail in
             EventDetailSheet(detail: detail)
         }
-        .sheet(isPresented: Binding(
-            get: { schedule.isChoosingAllDayEvent },
-            set: { if !$0 { schedule.dismissAllDayChooser() } }
-        )) {
+        .sheet(isPresented: $schedule.isAllDayChooserPresented) {
             AllDayEventChooser(schedule: schedule)
         }
     }

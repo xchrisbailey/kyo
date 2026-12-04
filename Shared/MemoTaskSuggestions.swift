@@ -83,6 +83,13 @@ final class MemoTaskSuggestions: Identifiable {
         }
     }
 
+    /// A row's text, for its text field. Every write goes through `edit(rowID:text:)`; a row that
+    /// no longer exists reads as empty.
+    subscript(textOf rowID: UUID) -> String {
+        get { rows.first { $0.id == rowID }?.text ?? "" }
+        set { edit(rowID: rowID, text: newValue) }
+    }
+
     func edit(rowID: UUID, text: String) {
         update(rowID) { row in
             if !row.isAdded { row.text = text }

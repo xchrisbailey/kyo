@@ -7,7 +7,7 @@ import SwiftUI
 /// the sheet is open.
 struct MemoTaskSheet: View {
     @Environment(\.theme) private var theme
-    let suggestions: MemoTaskSuggestions
+    @Bindable var suggestions: MemoTaskSuggestions
 
     @Environment(\.dismiss) private var dismiss
     @FocusState private var focusedRow: UUID?
@@ -74,9 +74,9 @@ struct MemoTaskSheet: View {
                 }
                 SuggestedTaskRow(
                     row: row,
+                    text: $suggestions[textOf: row.id],
                     focusedRow: $focusedRow,
-                    onToggle: { suggestions.toggle(rowID: row.id) },
-                    onEdit: { suggestions.edit(rowID: row.id, text: $0) }
+                    onToggle: { suggestions.toggle(rowID: row.id) }
                 )
             }
         }
@@ -124,9 +124,9 @@ struct MemoTaskSheet: View {
 private struct SuggestedTaskRow: View {
     @Environment(\.theme) private var theme
     let row: MemoTaskSuggestions.Row
+    @Binding var text: String
     var focusedRow: FocusState<UUID?>.Binding
     let onToggle: () -> Void
-    let onEdit: (String) -> Void
     @ScaledMetric(relativeTo: .title2) private var tickSize: CGFloat = 24
     @ScaledMetric(relativeTo: .title2) private var targetSide: CGFloat = 44
 
@@ -155,7 +155,7 @@ private struct SuggestedTaskRow: View {
             } else {
                 TextField(
                     "Task",
-                    text: Binding(get: { row.text }, set: onEdit),
+                    text: $text,
                     axis: .vertical
                 )
                 .font(.body)

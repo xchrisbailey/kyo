@@ -7,7 +7,7 @@ import UIKit
 /// photos can be attached while recording; they're saved with the memo on **Stop**.
 struct VoiceRecorderView: View {
     @Environment(\.theme) private var theme
-    let session: VoiceRecordingSession
+    @Bindable var session: VoiceRecordingSession
     var projects: [Project] = []
     var initialProjectID: UUID? = nil
     let onFinish: () -> Void
@@ -24,10 +24,7 @@ struct VoiceRecorderView: View {
             }
             .accessibilityAddTraits(.isHeader)
 
-            MemoProjectPicker(projects: projects, projectID: Binding(
-                get: { session.projectID },
-                set: { session.selectProject($0) }
-            ))
+            MemoProjectPicker(projects: projects, projectID: $session.projectSelection)
             switch session.phase {
             case .microphoneDenied:
                 VoiceRecorderUnavailable(

@@ -45,9 +45,8 @@ struct HabitsList: View {
         }
         .confirmationDialog(
             "Delete this habit?",
-            isPresented: Binding(get: { pendingDelete != nil }, set: { if !$0 { pendingDelete = nil } }),
-            titleVisibility: .visible,
-            presenting: pendingDelete
+            item: $pendingDelete,
+            titleVisibility: .visible
         ) { habit in
             Button("Delete habit and log", role: .destructive) { habitList.deleteHabit(id: habit.id) }
             Button("Cancel", role: .cancel) {}

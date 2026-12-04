@@ -14,6 +14,27 @@ final class MemoAudioPlayer {
     private(set) var position: TimeInterval = 0
     private(set) var duration: TimeInterval = 0
     private(set) var canPlay = false
+    /// Whether the scrubber is being dragged. While it is, the scrubber shows `scrubPosition`
+    /// instead of playback, and nothing seeks until the drag ends.
+    private(set) var isScrubbing = false
+    private var scrubPosition: TimeInterval = 0
+
+    /// The scrubber's value: the dragged position while scrubbing, playback otherwise. A write moves
+    /// only the dragged position; `endScrubbing()` seeks to it.
+    var shownPosition: TimeInterval {
+        get { isScrubbing ? scrubPosition : position }
+        set { scrubPosition = newValue }
+    }
+
+    func beginScrubbing() {
+        scrubPosition = position
+        isScrubbing = true
+    }
+
+    func endScrubbing() {
+        seek(to: scrubPosition)
+        isScrubbing = false
+    }
 
     @ObservationIgnored private var player: AVAudioPlayer?
     @ObservationIgnored private var progressTask: Task<Void, Never>?
@@ -93,8 +114,6 @@ struct MemoAudioPlayerBar: View {
     let duration: TimeInterval
 
     @State private var player = MemoAudioPlayer()
-    @State private var isScrubbing = false
-    @State private var scrubPosition: TimeInterval = 0
     @ScaledMetric(relativeTo: .title3) private var solidSide: CGFloat = 44
     /// The glass button style pads its label, so the label is smaller than the circle drawn.
     @ScaledMetric(relativeTo: .title3) private var glassLabelSide: CGFloat = 30
@@ -105,27 +124,23 @@ struct MemoAudioPlayerBar: View {
 
             VStack(spacing: 2) {
                 Slider(
-                    value: Binding(
-                        get: { isScrubbing ? scrubPosition : player.position },
-                        set: { scrubPosition = $0 }
-                    ),
+                    value: $player.shownPosition,
                     in: 0...max(player.duration, 1)
                 ) { editing in
                     if editing {
-                        scrubPosition = player.position
+                        player.beginScrubbing()
                     } else {
-                        player.seek(to: scrubPosition)
+                        player.endScrubbing()
                     }
-                    isScrubbing = editing
                 }
                 .tint(theme.accent)
                 .disabled(!player.canPlay)
                 .accessibilityLabel("Playback position")
-                .accessibilityValue("\(Memo.formattedDuration(shownPosition)) of \(Memo.formattedDuration(player.duration))")
+                .accessibilityValue("\(Memo.formattedDuration(player.shownPosition)) of \(Memo.formattedDuration(player.duration))")
                 HStack {
-                    Text(Memo.formattedDuration(shownPosition))
+                    Text(Memo.formattedDuration(player.shownPosition))
                     Spacer()
-                    Text("-" + Memo.formattedDuration(max(0, player.duration - shownPosition)))
+                    Text("-" + Memo.formattedDuration(max(0, player.duration - player.shownPosition)))
                 }
                 .font(.caption)
                 .monospacedDigit()
@@ -187,9 +202,5 @@ struct MemoAudioPlayerBar: View {
                 .fill(theme.separator)
                 .frame(height: 1 / displayScale)
         }
-    }
-
-    private var shownPosition: TimeInterval {
-        isScrubbing ? scrubPosition : player.position
     }
 }

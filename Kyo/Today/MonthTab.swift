@@ -6,7 +6,7 @@ import SwiftUI
 struct MonthTab: View {
     @Environment(\.theme) private var theme
     let month: MonthModel
-    let schedule: ScheduleStore
+    @Bindable var schedule: ScheduleStore
     let selection: MainView
     let addItemButton: AddItemButton
     let openSettings: () -> Void
@@ -23,10 +23,7 @@ struct MonthTab: View {
             }
         }
         // The Schedule section, which shows these on Today, isn't on screen under Month.
-        .sheet(item: Binding(
-            get: { schedule.presentedDetail },
-            set: { if $0 == nil { schedule.dismissDetail() } }
-        )) { detail in
+        .sheet(item: $schedule.detailSheet) { detail in
             EventDetailSheet(detail: detail)
         }
     }

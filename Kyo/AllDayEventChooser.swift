@@ -3,7 +3,7 @@ import SwiftUI
 /// The titles of Today's all-day events, to choose which one to open. Its details show on top.
 struct AllDayEventChooser: View {
     @Environment(\.theme) private var theme
-    let schedule: ScheduleStore
+    @Bindable var schedule: ScheduleStore
 
     var body: some View {
         NavigationStack {
@@ -39,10 +39,7 @@ struct AllDayEventChooser: View {
             }
         }
         .presentationDetents([.medium])
-        .sheet(item: Binding(
-            get: { schedule.presentedDetail },
-            set: { if $0 == nil { schedule.dismissDetail() } }
-        )) { detail in
+        .sheet(item: $schedule.detailSheet) { detail in
             EventDetailSheet(detail: detail)
         }
     }

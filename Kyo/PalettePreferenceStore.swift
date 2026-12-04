@@ -47,6 +47,12 @@ final class PalettePreferenceStore {
         current = defaults.string(forKey: Self.storageKey).flatMap(PalettePreference.init(rawValue:)) ?? .system
     }
 
+    /// The palette control's selection: reads `current`, and every write goes through `select(_:)`.
+    var selection: PalettePreference {
+        get { current }
+        set { select(newValue) }
+    }
+
     /// Applies `preference` at once, in every window, and keeps the choice.
     func select(_ preference: PalettePreference) {
         current = preference

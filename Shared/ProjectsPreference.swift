@@ -91,6 +91,13 @@ final class ProjectsPreferenceStore: ProjectsPreferenceBehavior {
         self.init(defaults: defaults, hasExistingProjects: hasProjects, cloud: cloud, transport: transport)
     }
 
+    /// The Use Projects switch: reads `isEnabled`, and every write is an explicit choice through
+    /// `setEnabled(_:)`.
+    var useProjectsSwitch: Bool {
+        get { isEnabled }
+        set { setEnabled(newValue) }
+    }
+
     func setEnabled(_ enabled: Bool) {
         // iCloud may already have cached a peer's choice before its notification is delivered.
         // Observe that logical clock before creating the user's newer explicit choice.

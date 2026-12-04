@@ -10,6 +10,7 @@ final class ScreenshotUITests: XCTestCase {
     /// The screens this class knows, in the order `--screen all` captures them.
     static let screens = [
         "today", "month", "settings", "memos", "memo-detail", "memo-task", "recorder", "recorder-paused", "habit-form",
+        "memo-compose", "memo-compose-photos", "recorder-photos",
     ]
 
     /// The seeded Voice memo, `SeedFixture.voiceMemoID` in the app.
@@ -115,6 +116,14 @@ final class ScreenshotUITests: XCTestCase {
         case "recorder", "recorder-paused":
             reached = openAddItem("add-item-voice-memo", in: app)
                 && app.buttons[screen == "recorder" ? "recorder-stop" : "recorder-resume"].waitForExistence(timeout: 10)
+        case "memo-compose", "memo-compose-photos":
+            reached = openAddItem("add-item-written-memo", in: app)
+                && app.textFields["memo-compose-text"].waitForExistence(timeout: 10)
+                && (screen == "memo-compose" || addLibraryPhoto(in: app))
+        case "recorder-photos":
+            reached = openAddItem("add-item-voice-memo", in: app)
+                && app.buttons["recorder-stop"].waitForExistence(timeout: 10)
+                && addLibraryPhoto(in: app)
         case "habit-form":
             reached = openAddItem("add-item-habit", in: app)
                 && app.textFields["Habit name"].waitForExistence(timeout: 10) // label-query: the form's name field is found by its accessibility label, as the habit tests do
@@ -125,7 +134,7 @@ final class ScreenshotUITests: XCTestCase {
             _ = fail("\(name): couldn't reach the screen", in: app)
             return
         }
-        if screen == "memo-task" || screen == "habit-form" { dismissKeyboardTip(in: app) }
+        if ["memo-task", "habit-form", "memo-compose", "memo-compose-photos"].contains(screen) { dismissKeyboardTip(in: app) }
         // Let sheets, the keyboard and the recorder's waveform settle before the shot.
         Thread.sleep(forTimeInterval: screen.hasPrefix("recorder") ? 2.5 : 1.2)
         ScreenshotPlan.attachScreen(named: name, to: self)
@@ -134,6 +143,33 @@ final class ScreenshotUITests: XCTestCase {
     private func openVoiceMemo(in app: XCUIApplication) -> Bool {
         let row = app.buttons["memo-open-\(voiceMemoID)"]
         return reveal(row, in: app) && tapNearTop(row) && app.buttons["memo-audio-play"].waitForExistence(timeout: 10)
+    }
+
+    /// Attaches the simulator's first library photo through the photo menu and the system picker.
+    private func addLibraryPhoto(in app: XCUIApplication) -> Bool {
+        let menu = app.buttons["Add photo"] // label-query: the photo menu is named by its accessibility label and carries no identifier
+        guard menu.waitForExistence(timeout: 10) else { return fail("no Add photo menu", in: app) }
+        menu.tap()
+        let library = app.buttons["Choose from Library"] // label-query: the menu's items carry no identifiers
+        guard library.waitForExistence(timeout: 10) else { return fail("no Choose from Library item", in: app) }
+        let done = app.buttons["Done"] // label-query: the system photo picker's Done button carries no identifier
+        // Over the recorder's live waveform a tap can land while the menu is still opening and be
+        // lost, so tap the item again while it's still there.
+        for _ in 0..<3 where !done.exists {
+            if library.exists { library.tap() }
+            _ = done.waitForExistence(timeout: 8)
+        }
+        guard done.exists else { return fail("the photo picker never opened", in: app) }
+        // At the largest text sizes the picker's first-use banner covers the whole grid.
+        let banner = app.buttons["Close"] // label-query: the system photo picker's banner close button carries no identifier
+        if banner.waitForExistence(timeout: 3) { banner.tap() }
+        let photo = app.images.matching(identifier: "PXGGridLayout-Info").firstMatch // label-query: the system photo picker names its grid photos with this identifier
+        guard photo.waitForExistence(timeout: 20) else { return fail("the photo picker showed no photos", in: app) }
+        photo.tap()
+        guard waitForEnabled(done) else { return fail("the photo picker's Done never enabled", in: app) }
+        done.tap()
+        return app.buttons["Remove photo 1"].waitForExistence(timeout: 20) // label-query: the remove button is named by its photo's position
+            || fail("the photo never attached", in: app)
     }
 
     private func openAddItem(_ item: String, in app: XCUIApplication) -> Bool {
@@ -178,6 +214,11 @@ final class ScreenshotUITests: XCTestCase {
         let nearTop = min(22 / max(element.frame.height, 1), 0.5)
         element.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: nearTop)).tap()
         return true
+    }
+
+    private func waitForEnabled(_ element: XCUIElement, timeout: TimeInterval = 10) -> Bool {
+        let expectation = XCTNSPredicateExpectation(predicate: NSPredicate(format: "isEnabled == true"), object: element)
+        return XCTWaiter.wait(for: [expectation], timeout: timeout) == .completed
     }
 
     private func waitForSelected(_ element: XCUIElement, timeout: TimeInterval = 10) -> Bool {

@@ -20,7 +20,7 @@ set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
-phone_screens="today,month,settings,memos,memo-detail,memo-task,recorder,recorder-paused,habit-form"
+phone_screens="today,month,settings,memos,memo-detail,memo-task,recorder,recorder-paused,habit-form,memo-compose,memo-compose-photos,recorder-photos"
 watch_screens="watch-today,watch-recorder,watch-recorder-paused"
 themes="bedrock,kyo,neko,techo"
 palettes="light,dark"

@@ -3,7 +3,7 @@ import SwiftUI
 struct ProjectMemosSection: View {
     let projectID: UUID
     let projects: ProjectListStore
-    @ObservedObject var store: MemoStore
+    let store: MemoStore
     let onOpen: (UUID) -> Void
     let onWrite: () -> Void
     let onRecord: () -> Void

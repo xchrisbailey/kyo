@@ -7,7 +7,7 @@ import WatchKit
 /// microphone-denied and out-of-space messages. There's no live transcript: the phone
 /// transcribes the recording.
 struct WatchRecorderView: View {
-    @ObservedObject var session: VoiceRecordingSession
+    let session: VoiceRecordingSession
     let onFinish: () -> Void
 
     @Environment(\.scenePhase) private var scenePhase

@@ -1,4 +1,3 @@
-import Combine
 import SwiftData
 import XCTest
 
@@ -192,15 +191,14 @@ final class TranscriptionBehaviorTests: XCTestCase {
         let id = try await recordMemo(f)
         await f.store.transcriptionsSettled()
         let before = try XCTUnwrap(f.store.memo(id: id))
-        var changes = 0
-        let subscription = f.store.$memos.dropFirst().sink { _ in changes += 1 }
-        defer { subscription.cancel() }
+        let memos = ObservedValues { f.store.memos }
 
         transcriber.becomeReady()
         await eventually("the retry to run") { transcriber.transcribedIDs.count == 2 }
         await f.store.transcriptionsSettled()
 
-        XCTAssertEqual(changes, 0)
+        // Only the first read: Today's memos were never reassigned.
+        XCTAssertEqual(memos.values.count, 1)
         XCTAssertEqual(f.store.memo(id: id), before)
     }
 

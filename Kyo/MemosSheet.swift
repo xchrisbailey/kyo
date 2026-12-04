@@ -7,7 +7,7 @@ import SwiftUI
 /// list is scrolled, and a row never loads photo or audio bytes.
 struct MemosSheet: View {
     @Environment(\.theme) private var theme
-    @ObservedObject var memoStore: MemoStore
+    let memoStore: MemoStore
     let languageModel: any OnDeviceLanguageModel
     let taskList: TaskListStore
     var projects: [Project] = []

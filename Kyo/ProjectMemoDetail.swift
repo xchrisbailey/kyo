@@ -3,7 +3,7 @@ import SwiftUI
 struct ProjectMemoDetail: View {
     let id: UUID
     let projectID: UUID
-    @ObservedObject var store: MemoStore
+    let store: MemoStore
     let projects: ProjectListStore
     let languageModel: any OnDeviceLanguageModel
 

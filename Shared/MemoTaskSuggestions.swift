@@ -1,5 +1,5 @@
-import Combine
 import Foundation
+import Observation
 
 /// One open **Memo → Task** sheet: the **Suggested tasks** for a **Memo**'s text and what the user
 /// does with them. Suggestions are generated once, when the sheet opens, and aren't kept: opening
@@ -13,7 +13,8 @@ import Foundation
 /// Adding creates plain tasks on **Today** through the task store. Nothing links a task back to
 /// the memo.
 @MainActor
-final class MemoTaskSuggestions: ObservableObject, Identifiable {
+@Observable
+final class MemoTaskSuggestions: Identifiable {
     /// The most Suggested tasks a memo yields.
     static let maximumSuggestions = 5
 
@@ -35,8 +36,8 @@ final class MemoTaskSuggestions: ObservableObject, Identifiable {
         var isAdded: Bool
     }
 
-    @Published private(set) var phase: Phase
-    @Published private(set) var rows: [Row]
+    private(set) var phase: Phase
+    private(set) var rows: [Row]
 
     private let memoText: String
     private let model: any OnDeviceLanguageModel

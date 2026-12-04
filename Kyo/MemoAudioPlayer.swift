@@ -1,17 +1,22 @@
 import AVFoundation
 import Bedrock
+import Observation
 import SwiftUI
 
 /// Plays a **Voice memo**'s stored audio for the open memo's pinned player.
+///
+/// Building one does nothing, so the bar's `@State` can hold it however often it evaluates its
+/// initial value: the audio and its session are touched only from `load` and `togglePlayback`.
 @MainActor
-final class MemoAudioPlayer: ObservableObject {
-    @Published private(set) var isPlaying = false
-    @Published private(set) var position: TimeInterval = 0
-    @Published private(set) var duration: TimeInterval = 0
-    @Published private(set) var canPlay = false
+@Observable
+final class MemoAudioPlayer {
+    private(set) var isPlaying = false
+    private(set) var position: TimeInterval = 0
+    private(set) var duration: TimeInterval = 0
+    private(set) var canPlay = false
 
-    private var player: AVAudioPlayer?
-    private var progressTask: Task<Void, Never>?
+    @ObservationIgnored private var player: AVAudioPlayer?
+    @ObservationIgnored private var progressTask: Task<Void, Never>?
 
     func load(_ data: Data?, fallbackDuration: TimeInterval) {
         stop()
@@ -87,7 +92,7 @@ struct MemoAudioPlayerBar: View {
     let loadAudio: () -> Data?
     let duration: TimeInterval
 
-    @StateObject private var player = MemoAudioPlayer()
+    @State private var player = MemoAudioPlayer()
     @State private var isScrubbing = false
     @State private var scrubPosition: TimeInterval = 0
     @ScaledMetric(relativeTo: .title3) private var solidSide: CGFloat = 44

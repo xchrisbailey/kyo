@@ -1,11 +1,11 @@
-import Combine
 import Foundation
+import Observation
 
 /// Decides what quick capture does when an intent (a control, Siri, Shortcuts or Spotlight) asks
 /// for **Record memo** or **Write memo**, and hands that decision to the screen showing Today.
 ///
 /// The intent's `perform()` calls `perform(_:)` once the app is in the foreground. The router
-/// never touches UI: it reads the `Surface` Today reports and publishes one `Request` for Today
+/// never touches UI: it reads the `Surface` Today reports and holds one observable `Request` for Today
 /// to apply, so the rules live here and are testable. It's `@MainActor` and has no UIKit, so the
 /// Watch's quick capture can reuse it.
 ///
@@ -15,7 +15,8 @@ import Foundation
 /// The Watch uses it the same way, for **Record memo** only: its control calls it from the intent's
 /// `perform()`, and its complications' `widgetURL` arrives as `Action(url:)`.
 @MainActor
-final class QuickCaptureRouter: ObservableObject {
+@Observable
+final class QuickCaptureRouter {
     static let shared = QuickCaptureRouter()
 
     enum Action: Equatable, Sendable {
@@ -69,11 +70,12 @@ final class QuickCaptureRouter: ObservableObject {
     }
 
     /// The request Today hasn't applied yet.
-    @Published private(set) var pending: Request?
+    private(set) var pending: Request?
 
-    /// What Today is showing. Today keeps this up to date.
-    private(set) var surface: Surface = .none
-    private var sequence = 0
+    /// What Today is showing. Today keeps this up to date. Views never read it, so reporting it
+    /// redraws nothing.
+    @ObservationIgnored private(set) var surface: Surface = .none
+    @ObservationIgnored private var sequence = 0
 
     init() {}
 

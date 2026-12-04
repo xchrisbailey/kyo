@@ -9,6 +9,7 @@ struct WatchSectionHeader: View {
     /// What the section holds, such as "2/5". Only shown while the section is collapsed.
     let count: WatchCollapsedCount?
     @Environment(\.watchPalette) private var palette
+    @ScaledMetric(relativeTo: .body) private var chevronSize: CGFloat = 8
 
     private var isCollapsed: Bool { sections.isCollapsed(section) }
     private var shownCount: WatchCollapsedCount? { isCollapsed ? count : nil }
@@ -21,7 +22,7 @@ struct WatchSectionHeader: View {
                 Text(title)
                     .font(.headline.weight(.semibold))
                 Image(systemName: "chevron.down")
-                    .font(.system(size: 8, weight: .semibold))
+                    .font(.system(size: chevronSize, weight: .semibold))
                     .foregroundStyle(palette.secondaryText.style)
                     .rotationEffect(.degrees(isCollapsed ? -90 : 0))
                 Spacer(minLength: 4)

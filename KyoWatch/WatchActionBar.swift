@@ -3,14 +3,16 @@ import SwiftUI
 struct WatchActionBar: View {
     let openAdd: () -> Void
     @Environment(\.watchPalette) private var palette
+    @ScaledMetric(relativeTo: .body) private var glyphSize: CGFloat = 17
+    @ScaledMetric(relativeTo: .body) private var targetSide: CGFloat = 44
 
     var body: some View {
         HStack(spacing: 6) {
             Button(action: openAdd) {
                 Image(systemName: "plus")
-                    .font(.system(size: 17, weight: .semibold))
+                    .font(.system(size: glyphSize, weight: .semibold))
                     .foregroundStyle(palette.accent.style)
-                    .frame(width: 44, height: 44)
+                    .frame(width: max(44, targetSide), height: max(44, targetSide))
                     .contentShape(Circle())
             }
             .buttonStyle(.plain)

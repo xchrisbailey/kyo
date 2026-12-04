@@ -5,6 +5,7 @@ import SwiftUI
 struct VoiceRecorderPanel: View {
     @Environment(\.theme) private var theme
     let session: VoiceRecordingSession
+    @ScaledMetric(relativeTo: .largeTitle) private var elapsedSize: CGFloat = 64
 
     var body: some View {
         VStack(spacing: 24) {
@@ -26,8 +27,10 @@ struct VoiceRecorderPanel: View {
                 }
                 .frame(minHeight: 28)
                 Text(Memo.formattedDuration(session.elapsed))
-                    .font(.system(size: 64, weight: .semibold, design: .rounded))
+                    .font(.system(size: elapsedSize, weight: .semibold, design: .rounded))
                     .monospacedDigit()
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
                     .accessibilityLabel("\(session.phase == .paused ? "Paused" : "Recording"), \(Memo.formattedDuration(session.elapsed))")
                 if session.isNearCap {
                     Label("Ends in \(Memo.formattedDuration(session.remaining))", systemImage: "exclamationmark.triangle.fill")

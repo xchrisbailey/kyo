@@ -11,6 +11,7 @@ struct MemoCardHeader: View {
     @Binding var title: String
     var isTitleFocused: FocusState<Bool>.Binding
     let onDismiss: () -> Void
+    @ScaledMetric(relativeTo: .title) private var titleSize: CGFloat = 30
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -38,7 +39,7 @@ struct MemoCardHeader: View {
 
             if memo.kind == .voice && !isReadOnly {
                 TextField(Memo.voiceFallbackTitle, text: $title)
-                    .font(.system(size: 30, weight: .bold))
+                    .font(.system(size: titleSize, weight: .bold))
                     .tracking(-0.8)
                     .focused(isTitleFocused)
                     .submitLabel(.done)
@@ -47,7 +48,7 @@ struct MemoCardHeader: View {
             } else {
                 let writtenTitle = isReadOnly || memo.kind == .voice ? memo.title : Memo.title(ofWrittenText: text, photoCount: memo.photoCount)
                 Text(writtenTitle.isEmpty ? "Untitled" : writtenTitle)
-                    .font(.system(size: 30, weight: .bold))
+                    .font(.system(size: titleSize, weight: .bold))
                     .tracking(-0.8)
                     .foregroundStyle(writtenTitle.isEmpty ? theme.secondaryText : theme.primaryText)
                     .lineLimit(2)

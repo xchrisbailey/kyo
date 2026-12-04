@@ -5,6 +5,7 @@ struct WatchProjectHeader: View {
     let tasks: [DailyTask]
     let sections: CollapsedSections
     @Environment(\.watchPalette) private var palette
+    @ScaledMetric(relativeTo: .body) private var chevronSize: CGFloat = 8
 
     private var isCollapsed: Bool { sections.isProjectCollapsed(project.id) }
     private var done: Int { tasks.filter(\.isComplete).count }
@@ -18,7 +19,7 @@ struct WatchProjectHeader: View {
                     .font(.footnote.weight(.semibold))
                     .fixedSize(horizontal: false, vertical: true)
                 Image(systemName: "chevron.down")
-                    .font(.system(size: 8, weight: .semibold))
+                    .font(.system(size: chevronSize, weight: .semibold))
                     .rotationEffect(.degrees(isCollapsed ? -90 : 0))
                     .padding(.top, 4)
                 Spacer(minLength: 2)

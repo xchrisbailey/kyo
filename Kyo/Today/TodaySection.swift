@@ -52,7 +52,7 @@ struct TodaySection<Content: View>: View {
                 .headerStyle(.section)
                 .foregroundStyle(theme.primaryText)
             Image(systemName: "chevron.down")
-                .font(.system(size: 11, weight: .semibold))
+                .font(.caption2.weight(.semibold))
                 .foregroundStyle(theme.secondaryText)
                 .rotationEffect(.degrees(isCollapsed ? -90 : 0))
         }

@@ -9,6 +9,7 @@ struct WatchCheckRow: View {
     var onEdit: (() -> Void)? = nil
     var onDelete: (() -> Void)? = nil
     @Environment(\.watchPalette) private var palette
+    @ScaledMetric(relativeTo: .body) private var checkSize: CGFloat = 17
 
     var body: some View {
         if let onToggle {
@@ -36,7 +37,7 @@ struct WatchCheckRow: View {
     private var rowContent: some View {
         HStack(alignment: .top, spacing: 7) {
             Image(systemName: completed ? "checkmark.circle.fill" : "circle")
-                .font(.system(size: 17, weight: .regular))
+                .font(.system(size: checkSize, weight: .regular))
                 .foregroundStyle(completed ? palette.accent.color : palette.secondaryText.color)
                 .padding(.top, 1)
                 .accessibilityHidden(true)

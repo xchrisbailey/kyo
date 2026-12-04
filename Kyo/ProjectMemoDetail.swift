@@ -4,7 +4,7 @@ struct ProjectMemoDetail: View {
     let id: UUID
     let projectID: UUID
     @ObservedObject var store: MemoStore
-    @ObservedObject var projects: ProjectListStore
+    let projects: ProjectListStore
     let languageModel: any OnDeviceLanguageModel
 
     var body: some View {

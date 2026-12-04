@@ -6,7 +6,7 @@ struct TodayProjectGroup: View {
     let project: Project
     @ObservedObject var taskList: TaskListStore
     @ObservedObject var projects: ProjectListStore
-    @ObservedObject var sections: CollapsedSections
+    let sections: CollapsedSections
     let openProject: (UUID) -> Void
     let addProjectTask: (UUID) -> Void
     let doLater: (UUID) -> Void

@@ -4,7 +4,7 @@ import SwiftUI
 struct TodayHabitsSection: View {
     @Environment(\.theme) private var theme
     @ObservedObject var habitList: HabitListStore
-    @ObservedObject var sections: CollapsedSections
+    let sections: CollapsedSections
     let openAllHabits: () -> Void
     let editHabit: (UUID) -> Void
 

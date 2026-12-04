@@ -4,7 +4,7 @@ import SwiftUI
 struct TodayProjectsSection: View {
     @ObservedObject var taskList: TaskListStore
     @ObservedObject var projects: ProjectListStore
-    @ObservedObject var sections: CollapsedSections
+    let sections: CollapsedSections
     let projectsEnabled: Bool
     let openAllProjects: () -> Void
     let openProject: (UUID) -> Void

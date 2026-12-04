@@ -3,7 +3,7 @@ import SwiftUI
 struct WatchProjectHeader: View {
     let project: Project
     let tasks: [DailyTask]
-    @ObservedObject var sections: CollapsedSections
+    let sections: CollapsedSections
     @Environment(\.watchPalette) private var palette
 
     private var isCollapsed: Bool { sections.isProjectCollapsed(project.id) }

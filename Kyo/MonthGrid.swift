@@ -3,7 +3,7 @@ import SwiftUI
 /// The weekday titles over the month's days, seven to a row, which swipes between months.
 struct MonthGrid: View {
     @Environment(\.theme) private var theme
-    @ObservedObject var model: MonthModel
+    let model: MonthModel
 
     var body: some View {
         VStack(spacing: 4) {

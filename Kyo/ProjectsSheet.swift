@@ -3,7 +3,7 @@ import SwiftUI
 struct ProjectsSheet: View {
     @Environment(\.dismiss) private var dismiss
     @ObservedObject var projects: ProjectListStore
-    @ObservedObject var sections: CollapsedSections
+    let sections: CollapsedSections
     @State private var isCreating = false
     let languageModel: any OnDeviceLanguageModel
     let voiceRecording: VoiceRecordingSession?

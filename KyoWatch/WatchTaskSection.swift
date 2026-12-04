@@ -3,7 +3,7 @@ import SwiftUI
 /// The Tasks section's rows: its header, then today's tasks outside any project.
 struct WatchTaskSection: View {
     let tasks: [DailyTask]
-    @ObservedObject var sections: CollapsedSections
+    let sections: CollapsedSections
     let onToggle: (DailyTask) -> Void
     let onEdit: (DailyTask) -> Void
     let onDelete: (DailyTask) -> Void

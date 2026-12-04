@@ -5,7 +5,7 @@ import SwiftUI
 /// way back showing, doesn't fit beside them. That choice depends on the widest name and not on the
 /// shown month, so the chevrons stay put while the user pages.
 struct MonthHeader: View {
-    @ObservedObject var model: MonthModel
+    let model: MonthModel
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {

@@ -3,7 +3,7 @@ import SwiftUI
 /// Today's events, shown once Schedule has something to say.
 struct TodayScheduleSection: View {
     @ObservedObject var schedule: ScheduleStore
-    @ObservedObject var sections: CollapsedSections
+    let sections: CollapsedSections
 
     var body: some View {
         if schedule.showsSection {

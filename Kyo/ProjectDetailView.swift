@@ -8,7 +8,7 @@ struct ProjectDetailView: View {
     let languageModel: any OnDeviceLanguageModel
     let voiceRecording: VoiceRecordingSession?
     let onCaptureSurfaceChange: (QuickCaptureRouter.Surface?) -> Void
-    @ObservedObject var sections: CollapsedSections
+    let sections: CollapsedSections
     let onDone: () -> Void
     @State private var isWritingMemo = false
     @State private var isRecordingMemo = false

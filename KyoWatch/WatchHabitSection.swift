@@ -8,7 +8,7 @@ struct WatchHabitSection: View {
     let todayCount: Int
     /// Shown in place of the rows when no habit is due today.
     let emptyMessage: String
-    @ObservedObject var sections: CollapsedSections
+    let sections: CollapsedSections
     let onToggle: (TodayHabit) -> Void
 
     var body: some View {

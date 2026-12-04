@@ -4,7 +4,7 @@ import SwiftUI
 struct TodayTasksSection: View {
     @Environment(\.theme) private var theme
     @ObservedObject var taskList: TaskListStore
-    @ObservedObject var sections: CollapsedSections
+    let sections: CollapsedSections
     let projectsEnabled: Bool
     let projects: [Project]
     let scrollProxy: ScrollViewProxy

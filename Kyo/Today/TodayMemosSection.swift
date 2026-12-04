@@ -4,7 +4,7 @@ import SwiftUI
 struct TodayMemosSection: View {
     @Environment(\.theme) private var theme
     @ObservedObject var memoStore: MemoStore
-    @ObservedObject var sections: CollapsedSections
+    let sections: CollapsedSections
     let openAllMemos: () -> Void
     let openMemo: (UUID) -> Void
     let deleteMemo: (Memo) -> Void

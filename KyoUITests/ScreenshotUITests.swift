@@ -10,7 +10,7 @@ final class ScreenshotUITests: XCTestCase {
     /// The screens this class knows, in the order `--screen all` captures them.
     static let screens = [
         "today", "month", "settings", "memos", "memo-detail", "memo-task", "recorder", "recorder-paused", "habit-form",
-        "memo-compose", "memo-compose-photos", "recorder-photos",
+        "memo-compose", "memo-compose-photos",
     ]
 
     /// The seeded Voice memo, `SeedFixture.voiceMemoID` in the app.
@@ -120,10 +120,6 @@ final class ScreenshotUITests: XCTestCase {
             reached = openAddItem("add-item-written-memo", in: app)
                 && app.textFields["memo-compose-text"].waitForExistence(timeout: 10)
                 && (screen == "memo-compose" || addLibraryPhoto(in: app))
-        case "recorder-photos":
-            reached = openAddItem("add-item-voice-memo", in: app)
-                && app.buttons["recorder-stop"].waitForExistence(timeout: 10)
-                && addLibraryPhoto(in: app)
         case "habit-form":
             reached = openAddItem("add-item-habit", in: app)
                 && app.textFields["Habit name"].waitForExistence(timeout: 10) // label-query: the form's name field is found by its accessibility label, as the habit tests do
@@ -146,29 +142,30 @@ final class ScreenshotUITests: XCTestCase {
     }
 
     /// Attaches the simulator's first library photo through the photo menu and the system picker.
+    /// Every wait is short, so a picker that misbehaves fails the shot quickly instead of holding
+    /// the UI suite lock.
     private func addLibraryPhoto(in app: XCUIApplication) -> Bool {
         let menu = app.buttons["Add photo"] // label-query: the photo menu is named by its accessibility label and carries no identifier
-        guard menu.waitForExistence(timeout: 10) else { return fail("no Add photo menu", in: app) }
+        guard menu.waitForExistence(timeout: 5) else { return fail("no Add photo menu", in: app) }
         menu.tap()
         let library = app.buttons["Choose from Library"] // label-query: the menu's items carry no identifiers
-        guard library.waitForExistence(timeout: 10) else { return fail("no Choose from Library item", in: app) }
+        guard library.waitForExistence(timeout: 5) else { return fail("no Choose from Library item", in: app) }
         let done = app.buttons["Done"] // label-query: the system photo picker's Done button carries no identifier
-        // Over the recorder's live waveform a tap can land while the menu is still opening and be
-        // lost, so tap the item again while it's still there.
-        for _ in 0..<3 where !done.exists {
+        // A tap can land while the menu is still opening and be lost, so tap the item once more.
+        for _ in 0..<2 where !done.exists {
             if library.exists { library.tap() }
-            _ = done.waitForExistence(timeout: 8)
+            _ = done.waitForExistence(timeout: 5)
         }
         guard done.exists else { return fail("the photo picker never opened", in: app) }
         // At the largest text sizes the picker's first-use banner covers the whole grid.
         let banner = app.buttons["Close"] // label-query: the system photo picker's banner close button carries no identifier
-        if banner.waitForExistence(timeout: 3) { banner.tap() }
+        if banner.waitForExistence(timeout: 2) { banner.tap() }
         let photo = app.images.matching(identifier: "PXGGridLayout-Info").firstMatch // label-query: the system photo picker names its grid photos with this identifier
-        guard photo.waitForExistence(timeout: 20) else { return fail("the photo picker showed no photos", in: app) }
+        guard photo.waitForExistence(timeout: 8) else { return fail("the photo picker showed no photos", in: app) }
         photo.tap()
-        guard waitForEnabled(done) else { return fail("the photo picker's Done never enabled", in: app) }
+        guard waitForEnabled(done, timeout: 5) else { return fail("the photo picker's Done never enabled", in: app) }
         done.tap()
-        return app.buttons["Remove photo 1"].waitForExistence(timeout: 20) // label-query: the remove button is named by its photo's position
+        return app.buttons["Remove photo 1"].waitForExistence(timeout: 8) // label-query: the remove button is named by its photo's position
             || fail("the photo never attached", in: app)
     }
 

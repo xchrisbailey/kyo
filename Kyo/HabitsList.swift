@@ -1,5 +1,7 @@
 import SwiftUI
 
+/// The Habits sheet's list: every habit in habit order, with the empty state, swipe-to-delete behind a
+/// confirmation and drag-to-reorder in edit mode.
 struct HabitsList: View {
     @Environment(\.theme) private var theme
     @ObservedObject var habitList: HabitListStore

@@ -5,10 +5,12 @@ import SwiftUI
 /// each time it's shown, except that + → Task from Month lands Today on the task draft.
 struct MainScroll<Content: View>: View {
     @Environment(\.theme) private var theme
-    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     let tab: MainView
     let selection: MainView
     let addItemButton: AddItemButton
+    /// Today only: TodayView's size class, read above the tab view as it was before the split, so
+    /// two columns turn on exactly when they did.
+    var horizontalSizeClass: UserInterfaceSizeClass?
     /// Today only: whether the task draft row is showing, so a new draft scrolls into view.
     var isShowingTaskDraft = false
     /// Today only: takes a pending reveal of the task draft as Today is shown again, returning

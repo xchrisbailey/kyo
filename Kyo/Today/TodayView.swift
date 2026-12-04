@@ -15,6 +15,7 @@ struct TodayView: View {
     /// Where **Record memo** and **Write memo** (controls, Siri, Shortcuts) land.
     @ObservedObject private var quickCapture: QuickCaptureRouter
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @State private var activeSheet: TodayPreviewSheet?
     @State private var sheetAfterDismissal: TodayPreviewSheet?
     /// Which tab is selected. Kyo always launches into Today.
@@ -286,6 +287,7 @@ struct TodayView: View {
             tab: .today,
             selection: mainView,
             addItemButton: addItemButton,
+            horizontalSizeClass: horizontalSizeClass,
             isShowingTaskDraft: isShowingTaskDraft,
             takeTaskDraftReveal: {
                 guard revealTaskDraftWhenShown, isShowingTaskDraft else { return false }

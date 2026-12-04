@@ -38,33 +38,45 @@
       "count": 2
     },
     {
-      "path": "Kyo/TodayView.swift",
+      "path": "Kyo/Today/AddItemButton.swift",
       "rule": "font-size",
-      "code": ".font(.system(size: 11, weight: .bold))",
-      "count": 3
+      "code": ".font(.system(size: 24, weight: .semibold))",
+      "count": 1
     },
     {
-      "path": "Kyo/TodayView.swift",
+      "path": "Kyo/Today/CheckRow.swift",
+      "rule": "font-size",
+      "code": ".font(.system(size: 11, weight: .bold))",
+      "count": 1
+    },
+    {
+      "path": "Kyo/Today/HabitRow.swift",
+      "rule": "font-size",
+      "code": ".font(.system(size: 11, weight: .bold))",
+      "count": 1
+    },
+    {
+      "path": "Kyo/Today/TaskRow.swift",
+      "rule": "font-size",
+      "code": ".font(.system(size: 11, weight: .bold))",
+      "count": 1
+    },
+    {
+      "path": "Kyo/Today/TodaySection.swift",
       "rule": "font-size",
       "code": ".font(.system(size: 11, weight: .semibold))",
       "count": 1
     },
     {
-      "path": "Kyo/TodayView.swift",
+      "path": "Kyo/Today/TopBar.swift",
       "rule": "font-size",
       "code": ".font(.system(size: 17, weight: .regular))",
       "count": 1
     },
     {
-      "path": "Kyo/TodayView.swift",
+      "path": "Kyo/Today/TopBar.swift",
       "rule": "font-size",
       "code": ".font(.system(size: 17, weight: .semibold, design: .rounded))",
-      "count": 1
-    },
-    {
-      "path": "Kyo/TodayView.swift",
-      "rule": "font-size",
-      "code": ".font(.system(size: 24, weight: .semibold))",
       "count": 1
     },
     {

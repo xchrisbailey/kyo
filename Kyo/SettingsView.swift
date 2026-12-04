@@ -2,7 +2,7 @@ import SwiftUI
 
 /// App appearance, optional Projects organization, and Schedule preferences.
 struct SettingsSheet: View {
-    @ObservedObject var schedule: ScheduleStore
+    let schedule: ScheduleStore
     let themes: ThemeStore
     let palette: PalettePreferenceStore
     let projectsPreference: ProjectsPreferenceStore

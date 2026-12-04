@@ -6,7 +6,7 @@ import SwiftUI
 struct MonthTab: View {
     @Environment(\.theme) private var theme
     let month: MonthModel
-    @ObservedObject var schedule: ScheduleStore
+    let schedule: ScheduleStore
     let selection: MainView
     let addItemButton: AddItemButton
     let openSettings: () -> Void

@@ -3,7 +3,7 @@ import SwiftUI
 /// The titles of Today's all-day events, to choose which one to open. Its details show on top.
 struct AllDayEventChooser: View {
     @Environment(\.theme) private var theme
-    @ObservedObject var schedule: ScheduleStore
+    let schedule: ScheduleStore
 
     var body: some View {
         NavigationStack {

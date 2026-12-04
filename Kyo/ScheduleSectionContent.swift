@@ -4,7 +4,7 @@ import SwiftUI
 /// access off, access unavailable), and Today's events once access is granted, compact until the user shows more.
 struct ScheduleSectionContent: View {
     @Environment(\.theme) private var theme
-    @ObservedObject var schedule: ScheduleStore
+    let schedule: ScheduleStore
 
     var body: some View {
         VStack(spacing: 0) {

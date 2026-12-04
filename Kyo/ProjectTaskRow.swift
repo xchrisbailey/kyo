@@ -6,7 +6,7 @@ struct ProjectTaskRow: View {
     @Environment(\.theme) private var theme
     let task: DailyTask
     let isArchived: Bool
-    @ObservedObject var projects: ProjectListStore
+    let projects: ProjectListStore
     let taskList: TaskListStore
     let onDoLater: (DailyTask) -> Void
 

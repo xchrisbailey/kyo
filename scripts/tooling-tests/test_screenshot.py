@@ -33,7 +33,7 @@ class ScreenshotArguments(unittest.TestCase):
                                         '--text-size', 'l,accessibility-xxxl')
         self.assertEqual(runner['TEST_RUNNER_KYO_SCREENSHOT_THEMES'], 'bedrock,techo')
         self.assertEqual(runner['TEST_RUNNER_KYO_SCREENSHOT_PALETTES'], 'light,dark')
-        self.assertEqual(len(expected), 9 * 2 * 2 * 2)
+        self.assertEqual(len(expected), 11 * 2 * 2 * 2)
         self.assertEqual(len(set(expected)), len(expected))
         self.assertIn('recorder-paused-techo-dark-accessibility-xxxl.png', expected)
 

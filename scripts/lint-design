@@ -15,7 +15,7 @@ import sys
 PRODUCTION = ("Kyo", "KyoWatch", "KyoWidgets", "KyoWatchWidgets", "Shared")
 BASELINE = 'scripts/design-lint.baseline.json'
 NOTE = ("Design violations that predate scripts/lint-design. Only these occurrences are allowed; "
-        "fix one and shrink this file with --update-baseline. The font-size entries are tracked in #293.")
+        "fix one and shrink this file with --update-baseline.")
 
 RULES = {
     'font-size': "literal font size; use a text style so Dynamic Type works (Bedrock B6)",

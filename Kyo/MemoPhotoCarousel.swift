@@ -13,6 +13,7 @@ struct MemoPhotoCarousel: View {
     var isReadOnly: Bool = false
 
     private let tile: CGFloat = 150
+    @ScaledMetric(relativeTo: .title2) private var addGlyphSize: CGFloat = 24
 
     var body: some View {
         ScrollView(.horizontal, showsIndicators: false) {
@@ -33,7 +34,7 @@ struct MemoPhotoCarousel: View {
                     MemoPhotoMenu(remaining: Memo.maximumPhotos - photoIDs.count, onAdd: onAdd) {
                         VStack(spacing: 6) {
                             Image(systemName: "photo.badge.plus")
-                                .font(.system(size: 24))
+                                .font(.system(size: addGlyphSize))
                             Text("Add photo")
                                 .font(.footnote.weight(.semibold))
                         }

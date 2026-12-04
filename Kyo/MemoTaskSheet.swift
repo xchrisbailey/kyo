@@ -127,14 +127,16 @@ private struct SuggestedTaskRow: View {
     var focusedRow: FocusState<UUID?>.Binding
     let onToggle: () -> Void
     let onEdit: (String) -> Void
+    @ScaledMetric(relativeTo: .title2) private var tickSize: CGFloat = 24
+    @ScaledMetric(relativeTo: .title2) private var targetSide: CGFloat = 44
 
     var body: some View {
         HStack(spacing: 12) {
             Button(action: onToggle) {
                 Image(systemName: row.isTicked || row.isAdded ? "checkmark.circle.fill" : "circle")
-                    .font(.system(size: 24))
+                    .font(.system(size: tickSize))
                     .foregroundStyle(row.isTicked || row.isAdded ? theme.accent : theme.secondaryText)
-                    .frame(width: 44, height: 44)
+                    .frame(width: max(44, targetSide), height: max(44, targetSide))
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)

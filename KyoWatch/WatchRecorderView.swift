@@ -12,6 +12,7 @@ struct WatchRecorderView: View {
 
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.watchPalette) private var palette
+    @ScaledMetric(relativeTo: .title) private var elapsedSize: CGFloat = 38
 
     var body: some View {
         Group {
@@ -85,8 +86,10 @@ struct WatchRecorderView: View {
                 }
             }
             Text(Memo.formattedDuration(session.elapsed))
-                .font(.system(size: 38, weight: .semibold, design: .rounded))
+                .font(.system(size: elapsedSize, weight: .semibold, design: .rounded))
                 .monospacedDigit()
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
                 .accessibilityLabel("\(session.phase == .paused ? "Paused" : "Recording"), \(Memo.formattedDuration(session.elapsed))")
             if session.isNearCap {
                 Label("Ends in \(Memo.formattedDuration(session.remaining))", systemImage: "exclamationmark.triangle.fill")

@@ -2,6 +2,9 @@ import SwiftUI
 
 private struct CheckRow: View {
     @Environment(\.theme) private var theme
+    @ScaledMetric(relativeTo: .body) private var checkboxSide: CGFloat = 23
+    @ScaledMetric(relativeTo: .body) private var checkmarkSize: CGFloat = 11
+    @ScaledMetric(relativeTo: .body) private var targetSide: CGFloat = 44
     let title: String
     var trailing: String? = nil
     let isComplete: Bool
@@ -50,7 +53,7 @@ private struct CheckRow: View {
         if let onToggle {
             Button(action: onToggle) {
                 checkboxGlyph
-                    .frame(width: 44, height: 44)
+                    .frame(width: max(44, targetSide), height: max(44, targetSide))
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -68,10 +71,10 @@ private struct CheckRow: View {
             Circle()
                 .strokeBorder(isComplete ? theme.accent : theme.tertiaryText, lineWidth: 1.5)
                 .background(Circle().fill(isComplete ? theme.accent : .clear))
-                .frame(width: 23, height: 23)
+                .frame(width: checkboxSide, height: checkboxSide)
             if isComplete {
                 Image(systemName: "checkmark")
-                    .font(.system(size: 11, weight: .bold))
+                    .font(.system(size: checkmarkSize, weight: .bold))
                     .foregroundStyle(theme.onAccent)
             }
         }

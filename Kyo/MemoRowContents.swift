@@ -13,13 +13,16 @@ struct MemoRowContents: View {
     let onOpen: () -> Void
     let onShare: () -> Void
     let onDelete: () -> Void
+    @ScaledMetric(relativeTo: .body) private var iconSize: CGFloat = 19
+    @ScaledMetric(relativeTo: .body) private var iconWidth: CGFloat = 28
+    @ScaledMetric(relativeTo: .body) private var iconHeight: CGFloat = 24
 
     var body: some View {
         HStack(alignment: .top, spacing: 10) {
             Image(systemName: MemoPresentation.icon(for: memo))
-                .font(.system(size: 19, weight: .medium))
+                .font(.system(size: iconSize, weight: .medium))
                 .foregroundStyle(theme.accent)
-                .frame(width: 28, height: 24)
+                .frame(width: iconWidth, height: iconHeight)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 3) {
                 Text(MemoHighlight.attributed(memo.title, matching: highlight, theme: theme))

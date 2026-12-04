@@ -4,20 +4,21 @@ import SwiftUI
 struct TopBar: View {
     @Environment(\.theme) private var theme
     let openSettings: () -> Void
+    @ScaledMetric(relativeTo: .body) private var targetSide: CGFloat = 44
 
     var body: some View {
         HStack {
             Text("kyo")
-                .font(.system(size: 17, weight: .semibold, design: .rounded))
+                .font(.system(.headline, design: .rounded, weight: .semibold))
                 .tracking(-0.4)
                 .foregroundStyle(theme.secondaryText)
                 .accessibilityLabel("Kyo")
             Spacer()
             Button(action: openSettings) {
                 Image(systemName: "gearshape")
-                    .font(.system(size: 17, weight: .regular))
+                    .font(.body)
                     .foregroundStyle(theme.secondaryText)
-                    .frame(width: 44, height: 44)
+                    .frame(width: max(44, targetSide), height: max(44, targetSide))
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)

@@ -7,12 +7,13 @@ struct VoiceRecorderUnavailable: View {
     let message: String
     let showsSettings: Bool
     let onClose: () -> Void
+    @ScaledMetric(relativeTo: .largeTitle) private var glyphSize: CGFloat = 44
 
     var body: some View {
         VStack(spacing: 18) {
             Spacer(minLength: 0)
             Image(systemName: "mic.slash")
-                .font(.system(size: 44))
+                .font(.system(size: glyphSize))
                 .foregroundStyle(theme.secondaryText)
                 .accessibilityHidden(true)
             Text(message)

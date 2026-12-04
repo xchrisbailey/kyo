@@ -15,6 +15,8 @@ struct CarouselPhoto: View {
 
     @State private var image: UIImage?
     @Environment(\.displayScale) private var displayScale
+    @ScaledMetric(relativeTo: .title2) private var removeGlyphSize: CGFloat = 24
+    @ScaledMetric(relativeTo: .title2) private var removeTargetSide: CGFloat = 44
 
     var body: some View {
         Group {
@@ -32,10 +34,10 @@ struct CarouselPhoto: View {
             if !isReadOnly {
                 Button(action: onRemove) {
                     Image(systemName: "xmark.circle.fill")
-                        .font(.system(size: 24))
+                        .font(.system(size: removeGlyphSize))
                         .symbolRenderingMode(.palette)
                         .foregroundStyle(theme.onScrim, theme.scrim)
-                        .frame(width: 44, height: 44, alignment: .center)
+                        .frame(width: max(44, removeTargetSide), height: max(44, removeTargetSide), alignment: .center)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)

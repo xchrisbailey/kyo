@@ -3,6 +3,9 @@ import SwiftUI
 struct TaskRow: View {
     @Environment(\.projectsEnabled) private var projectsEnabled
     @Environment(\.theme) private var theme
+    @ScaledMetric(relativeTo: .body) private var checkboxSide: CGFloat = 23
+    @ScaledMetric(relativeTo: .body) private var checkmarkSize: CGFloat = 11
+    @ScaledMetric(relativeTo: .body) private var targetSide: CGFloat = 44
     let task: DailyTask
     let onToggle: () -> Void
     let onEdit: (String) -> Bool
@@ -101,7 +104,7 @@ struct TaskRow: View {
                     checkboxGlyph
                 }
             }
-                .frame(width: 44, height: 44)
+                .frame(width: max(44, targetSide), height: max(44, targetSide))
                 .contentShape(Rectangle())
                 .onTapGesture(perform: onToggle)
                 .accessibilityElement(children: .ignore)
@@ -152,10 +155,10 @@ struct TaskRow: View {
             Circle()
                 .strokeBorder(task.isComplete ? theme.accent : theme.tertiaryText, lineWidth: 1.5)
                 .background(Circle().fill(task.isComplete ? theme.accent : .clear))
-                .frame(width: 23, height: 23)
+                .frame(width: checkboxSide, height: checkboxSide)
             if task.isComplete {
                 Image(systemName: "checkmark")
-                    .font(.system(size: 11, weight: .bold))
+                    .font(.system(size: checkmarkSize, weight: .bold))
                     .foregroundStyle(theme.onAccent)
             }
         }

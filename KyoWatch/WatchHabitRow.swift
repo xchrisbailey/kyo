@@ -6,6 +6,8 @@ struct WatchHabitRow: View {
     let entry: TodayHabit
     let onToggle: () -> Void
     @Environment(\.watchPalette) private var palette
+    @ScaledMetric(relativeTo: .footnote) private var checkSize: CGFloat = 17
+    @ScaledMetric(relativeTo: .caption2) private var flameSize: CGFloat = 9
 
     var body: some View {
         Button(action: onToggle) {
@@ -22,7 +24,7 @@ struct WatchHabitRow: View {
     private var rowContent: some View {
         HStack(alignment: .top, spacing: 7) {
             Image(systemName: entry.isCheckedOffToday ? "checkmark.circle.fill" : "circle")
-                .font(.system(size: 17, weight: .regular))
+                .font(.system(size: checkSize, weight: .regular))
                 .foregroundStyle(entry.isCheckedOffToday ? palette.accent.color : palette.secondaryText.color)
                 .padding(.top, 1)
                 .accessibilityHidden(true)
@@ -51,7 +53,7 @@ struct WatchHabitRow: View {
                     .font(.caption2.monospacedDigit())
             } icon: {
                 Image(systemName: "flame.fill")
-                    .font(.system(size: 9))
+                    .font(.system(size: flameSize))
             }
             .labelStyle(.titleAndIcon)
             .foregroundStyle(style)

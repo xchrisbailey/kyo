@@ -7,6 +7,8 @@ struct AddItemButton: View {
     let addHabit: () -> Void
     let addWrittenMemo: () -> Void
     let addVoiceMemo: () -> Void
+    @ScaledMetric(relativeTo: .title2) private var glyphSize: CGFloat = 24
+    @ScaledMetric(relativeTo: .title2) private var side: CGFloat = 56
 
     var body: some View {
         Menu {
@@ -20,9 +22,9 @@ struct AddItemButton: View {
                 .accessibilityIdentifier("add-item-voice-memo")
         } label: {
             Image(systemName: "plus")
-                .font(.system(size: 24, weight: .semibold))
+                .font(.system(size: glyphSize, weight: .semibold))
                 .foregroundStyle(theme.accent)
-                .frame(width: 56, height: 56)
+                .frame(width: max(56, side), height: max(56, side))
                 .contentShape(Circle())
         }
         .buttonStyle(.plain)

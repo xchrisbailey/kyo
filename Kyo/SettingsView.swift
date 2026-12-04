@@ -3,9 +3,9 @@ import SwiftUI
 /// App appearance, optional Projects organization, and Schedule preferences.
 struct SettingsSheet: View {
     @ObservedObject var schedule: ScheduleStore
-    @ObservedObject var themes: ThemeStore
-    @ObservedObject var palette: PalettePreferenceStore
-    @ObservedObject var projectsPreference: ProjectsPreferenceStore
+    let themes: ThemeStore
+    let palette: PalettePreferenceStore
+    let projectsPreference: ProjectsPreferenceStore
     var onOpenProjects: () -> Void
     @Environment(\.dismiss) private var dismiss
 

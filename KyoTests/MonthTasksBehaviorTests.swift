@@ -1,3 +1,4 @@
+import Combine
 import XCTest
 
 /// Planned tasks and completion history in Month, driven through the Month model with real in-memory
@@ -34,6 +35,33 @@ final class MonthTasksBehaviorTests: MonthTestCase {
 
     private func taskRows(in model: MonthModel) -> [String] {
         model.selectedSummary.sections.first { $0.kind == .tasks }?.rows.map(\.text) ?? []
+    }
+
+    /// Month refreshes as soon as it hears of a change, so by then the rows must already follow the
+    /// new preference, and each toggle is one change.
+    func testEachProjectsToggleIsOneChangeThatAlreadyShowsTheNewPreference() throws {
+        let suite = "kyo.projectsMonthChanges.tests.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let container = try KyoModelContainer.make(inMemory: true)
+        let list = TaskListStore(modelContainer: container, now: { self.harness.now }, calendar: harness.calendar)
+        let projects = ProjectListStore(modelContainer: container, taskList: list)
+        let project = try XCTUnwrap(projects.createProject(name: "Kyo"))
+        let day = harness.date(2026, 10, 9)
+        _ = try XCTUnwrap(projects.addTask(text: "Widgets", to: project.id, plannedFor: day))
+        let preference = ProjectsPreferenceStore(defaults: defaults, hasExistingProjects: true)
+        let content = TaskMonthContent(taskList: list, projectsPreference: preference)
+        var projectNamesAtEachChange: [String?] = []
+        let subscription = content.changes.sink {
+            projectNamesAtEachChange.append(content.content(on: [day])[day]?.rows.first?.projectName)
+        }
+        defer { subscription.cancel() }
+
+        preference.setEnabled(false)
+        preference.setEnabled(true)
+        preference.setEnabled(false)
+
+        XCTAssertEqual(projectNamesAtEachChange, [nil, "Kyo", nil])
     }
 
     func testUnscheduledProjectTasksDoNotMarkMonthOrAppearInDaySummary() throws {

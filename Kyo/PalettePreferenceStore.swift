@@ -32,14 +32,15 @@ enum PalettePreference: String, CaseIterable {
 /// synced and isn't in the SwiftData store. The preference is System until the user picks another,
 /// and again when the stored value names no current preference.
 @MainActor
-final class PalettePreferenceStore: ObservableObject {
+@Observable
+final class PalettePreferenceStore {
     static let storageKey = "kyo.palettePreference.v1"
 
     /// The store the app and all its windows share, kept where this launch keeps the choice.
     static let shared = ThemeSelection.makePalettePreferenceStore()
 
-    @Published private(set) var current: PalettePreference
-    private let defaults: UserDefaults
+    private(set) var current: PalettePreference
+    @ObservationIgnored private let defaults: UserDefaults
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults

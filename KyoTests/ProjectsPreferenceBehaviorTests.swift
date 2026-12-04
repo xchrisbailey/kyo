@@ -219,7 +219,38 @@ final class ProjectsPreferenceBehaviorTests: XCTestCase {
         XCTAssertTrue(ProjectsPreferenceStore(defaults: defaults).isEnabled)
     }
 
+    /// TodayView's @State takes its value on every init, so each new TodayView value asks the
+    /// selection again; only the first may build a store, publish to the Watch and register with iCloud.
+    func testASecondTodayViewInitReusesThePreferenceWithoutPublishingOrRegisteringAgain() throws {
+        let suite = "kyo.projectsSelection.tests.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let cloud = ControllableProjectsPreferenceCloud()
+        let transport = RecordingProjectsPreferenceTransport()
+        var builds = 0
+        let build = {
+            builds += 1
+            return ProjectsPreferenceStore(defaults: defaults, cloud: cloud, transport: transport)
+        }
+        // Its own cache, so the result doesn't depend on what earlier tests put in the app's.
+        let cache = ProjectsPreferenceCache()
+        let first = cache.store(orBuild: build)
+        let publishedByFirst = transport.published.count
+        let second = cache.store(orBuild: build)
+        XCTAssertTrue(first === second)
+        XCTAssertEqual(builds, 1)
+        XCTAssertEqual(transport.published.count, publishedByFirst)
+        XCTAssertEqual(cloud.changeHandlerRegistrations, 1)
+    }
+
     private func decode(_ data: Data?) throws -> ProjectsPreferenceRecord {
         try JSONDecoder().decode(ProjectsPreferenceRecord.self, from: XCTUnwrap(data))
     }
+}
+
+@MainActor
+private final class RecordingProjectsPreferenceTransport: ProjectsPreferenceTransport {
+    private(set) var published: [WatchProjectsPreference] = []
+    func publish(projectsPreference: WatchProjectsPreference) { published.append(projectsPreference) }
+    func setProjectsPreferenceHandler(_ handler: @escaping @MainActor (WatchProjectsPreference) -> Void) {}
 }

@@ -1,5 +1,6 @@
 import Combine
 import Foundation
+import Observation
 
 /// Incomplete planned tasks and completion-day history for Month. A task has only its current
 /// state here: completing it removes its planned row and adds the actual completion-day row.
@@ -10,18 +11,16 @@ final class TaskMonthContent: MonthContentSource {
     private var projectsEnabled = true
     private var projects: [Project]
     private var subscriptions = Set<AnyCancellable>()
+    private let changeSubject = PassthroughSubject<Void, Never>()
     let changes: AnyPublisher<Void, Never>
 
     init(taskList: TaskListStore, projectsPreference: ProjectsPreferenceStore? = nil) {
         self.taskList = taskList
         projects = taskList.projectCatalog
         projectsEnabled = projectsPreference?.isEnabled ?? true
-        let subject = PassthroughSubject<Void, Never>()
+        let subject = changeSubject
         changes = subject.eraseToAnyPublisher()
-        projectsPreference?.$isEnabled.dropFirst().sink { [weak self] enabled in
-            self?.projectsEnabled = enabled
-            subject.send()
-        }.store(in: &subscriptions)
+        if let projectsPreference { observe(projectsPreference) }
         taskList.$tasks.dropFirst()
             .sink { _ in subject.send() }
             .store(in: &subscriptions)
@@ -32,6 +31,21 @@ final class TaskMonthContent: MonthContentSource {
                 subject.send()
             }
             .store(in: &subscriptions)
+    }
+
+    /// Month refreshes synchronously on each change, so the new value is kept here before Month is told.
+    /// Tracking is one-shot, so each change tracks the next.
+    private func observe(_ preference: ProjectsPreferenceStore) {
+        withObservationTracking(options: .didSet) {
+            _ = preference.isEnabled
+        } onChange: { [weak self, weak preference] _ in
+            MainActor.assumeIsolated {
+                guard let self, let preference else { return }
+                self.projectsEnabled = preference.isEnabled
+                self.changeSubject.send()
+                self.observe(preference)
+            }
+        }
     }
 
     func content(on days: [Date]) -> [Date: MonthKindDay] {

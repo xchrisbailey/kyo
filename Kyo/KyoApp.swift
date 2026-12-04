@@ -7,9 +7,9 @@ struct KyoApp: App {
     /// open-failure screen; Kyo never substitutes an empty store for one it couldn't open.
     @State private var storeResult = KyoApp.openStore()
     /// The one theme every window shows.
-    @ObservedObject private var themeStore = ThemeStore.shared
+    private let themeStore = ThemeStore.shared
     /// The one palette preference every window follows.
-    @ObservedObject private var palettePreference = PalettePreferenceStore.shared
+    private let palettePreference = PalettePreferenceStore.shared
 
     var body: some Scene {
         WindowGroup {

@@ -18,6 +18,21 @@ final class ThemeChoiceBehaviorTests: XCTestCase {
         return UserDefaults(suiteName: name)!
     }
 
+    /// Every window's theme follows the store through Observation.
+    func testAPickNotifiesWhatIsObservingTheTheme() {
+        let store = ThemeStore(defaults: makeDefaults())
+        var shownAtChange: [String] = []
+        withObservationTracking(options: .didSet) {
+            _ = store.current
+        } onChange: { _ in
+            MainActor.assumeIsolated { shownAtChange.append(store.current.id) }
+        }
+
+        store.select(.neko)
+
+        XCTAssertEqual(shownAtChange, [Theme.neko.id])
+    }
+
     func testTheThemeIsBedrockWhenNothingIsStored() {
         let store = ThemeStore(defaults: makeDefaults())
 

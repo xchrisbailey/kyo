@@ -19,6 +19,21 @@ final class PalettePreferenceBehaviorTests: XCTestCase {
         return UserDefaults(suiteName: name)!
     }
 
+    /// Every window's palette follows the store through Observation.
+    func testAPickNotifiesWhatIsObservingThePreference() {
+        let store = PalettePreferenceStore(defaults: makeDefaults())
+        var shownAtChange: [PalettePreference] = []
+        withObservationTracking(options: .didSet) {
+            _ = store.current
+        } onChange: { _ in
+            MainActor.assumeIsolated { shownAtChange.append(store.current) }
+        }
+
+        store.select(.dark)
+
+        XCTAssertEqual(shownAtChange, [.dark])
+    }
+
     func testThePreferenceIsSystemWhenNothingIsStored() {
         let store = PalettePreferenceStore(defaults: makeDefaults())
 

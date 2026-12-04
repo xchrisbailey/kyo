@@ -10,15 +10,16 @@ import SwiftUI
 /// The theme is Bedrock until the user picks another, and again when the stored value names no
 /// theme the app ships.
 @MainActor
-final class ThemeStore: ObservableObject {
+@Observable
+final class ThemeStore {
     static let storageKey = "kyo.theme.v1"
 
     /// The store the app and all its windows share, kept where this launch keeps the choice.
     static let shared = ThemeSelection.make()
 
-    @Published private(set) var current: Theme
-    private let defaults: UserDefaults
-    private let transport: (any ThemeIDTransport)?
+    private(set) var current: Theme
+    @ObservationIgnored private let defaults: UserDefaults
+    @ObservationIgnored private let transport: (any ThemeIDTransport)?
 
     /// With a `transport`, the current theme's id is published at once. Without one, such as in a
     /// test or a launch that keeps its store in memory, nothing is.

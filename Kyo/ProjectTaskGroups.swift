@@ -6,7 +6,7 @@ struct ProjectTaskGroups: View {
     @Environment(\.theme) private var theme
     let projectID: UUID
     @ObservedObject var projects: ProjectListStore
-    @ObservedObject var taskList: TaskListStore
+    let taskList: TaskListStore
     let sections: CollapsedSections
     let isArchived: Bool
     let onAddTask: () -> Void

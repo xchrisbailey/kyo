@@ -2,7 +2,7 @@ import SwiftUI
 
 struct LaterSheet: View {
     @Environment(\.dismiss) private var dismiss
-    @ObservedObject var taskList: TaskListStore
+    let taskList: TaskListStore
     var languageModel: any OnDeviceLanguageModel = FoundationOnDeviceLanguageModel()
     @State private var editingTask: DailyTask?
     @State private var reschedulingTask: DailyTask?

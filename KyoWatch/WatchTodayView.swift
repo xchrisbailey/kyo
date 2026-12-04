@@ -4,7 +4,7 @@ import WatchKit
 struct WatchTodayView: View {
     // Owned by `WatchAppModel`, so a background launch can apply snapshots without this view.
     @ObservedObject private var projectsPreference = WatchAppModel.shared.projectsPreference
-    @ObservedObject private var taskList = WatchAppModel.shared.taskList
+    private let taskList = WatchAppModel.shared.taskList
     @ObservedObject private var habitList = WatchAppModel.shared.habitList
     @ObservedObject private var memoList = WatchAppModel.shared.memoList
     /// Which sections are collapsed, kept on the watch and separate from the phone's.

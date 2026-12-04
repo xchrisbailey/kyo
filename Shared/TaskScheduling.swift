@@ -1,5 +1,5 @@
-import Combine
 import Foundation
+import Observation
 
 /// Calendar intent resolved against local Today. Weekdays use Calendar's 1...7 numbering;
 /// nextWeekday selects that weekday in the following calendar week, rather than its next occurrence.
@@ -15,23 +15,26 @@ enum TaskSchedulingIntent: Equatable, Sendable {
 /// A scheduling draft: preview and correction never change a saved task. Every entry point
 /// confirms through this workflow, including a fresh clock check when a picker spans midnight.
 @MainActor
-final class TaskSchedulingWorkflow: ObservableObject {
-    @Published var proposedDate: Date {
+@Observable
+final class TaskSchedulingWorkflow {
+    /// Its `didSet` runs on every set, an equal date included, so choosing the day already shown
+    /// still makes it a valid choice again.
+    var proposedDate: Date {
         didSet {
             invalidateRequest()
             hasValidChoice = true
             message = nil
         }
     }
-    @Published var schedulingDescription = "" {
+    var schedulingDescription = "" {
         didSet {
             invalidateRequest()
             hasValidChoice = false
             message = nil
         }
     }
-    @Published private(set) var isInterpreting = false
-    @Published private(set) var message: String?
+    private(set) var isInterpreting = false
+    private(set) var message: String?
     private var requestID: UUID?
     private let languageModel: any OnDeviceLanguageModel
     private let localeProvider: () -> Locale

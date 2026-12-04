@@ -270,6 +270,7 @@
 		8231F69C8C7348925E10A9CB /* SeedFixture.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3E16077D45BC287DA39CF64B /* SeedFixture.swift */; };
 		840EBA0A1B3B10274A899F7E /* WatchPalette.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88EEB0B1D04AA7F5E26D0AF0 /* WatchPalette.swift */; };
 		842CAA497561ECB0DADD70E5 /* MonthView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9306E716C155B8E896399CF2 /* MonthView.swift */; };
+		84BCF1EAD449634F87DD90D2 /* TaskListObservationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3421F3C6661AA55A3BCFA3AF /* TaskListObservationTests.swift */; };
 		85390F6294F4673815B59434 /* QuickCaptureRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63CF2F78994555897298356A /* QuickCaptureRouter.swift */; };
 		85929C985385833523709444 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 2A5964490D82EA105C6B4794 /* PrivacyInfo.xcprivacy */; };
 		86EE0D252FB97BC7D79D41F7 /* TodayHeader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F274B3606988AB35380DA55 /* TodayHeader.swift */; };
@@ -654,6 +655,7 @@
 		330B3C23DAF56B40C778098B /* PalettePreferenceStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PalettePreferenceStore.swift; sourceTree = "<group>"; };
 		33876581759BBC6B5D9964AF /* MemoRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemoRow.swift; sourceTree = "<group>"; };
 		342081A7605DAD2D75B49C86 /* MemoRowThumbnails.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemoRowThumbnails.swift; sourceTree = "<group>"; };
+		3421F3C6661AA55A3BCFA3AF /* TaskListObservationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskListObservationTests.swift; sourceTree = "<group>"; };
 		34B3DA56E85D0A4CA00BD632 /* WatchProjectSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchProjectSection.swift; sourceTree = "<group>"; };
 		35523860ECACBD7958269B0C /* TaskMonthContent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskMonthContent.swift; sourceTree = "<group>"; };
 		35891766EEBF22993AE48CCD /* WatchRowDivider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchRowDivider.swift; sourceTree = "<group>"; };
@@ -1197,6 +1199,7 @@
 				6ABE7FF102ACC118370443DD /* ScheduleEventDetailBehaviorTests.swift */,
 				BFE3F13446CA6310D042CC65 /* SeedFixtureTests.swift */,
 				EF7A22E1B36EAB24DFB8F5E8 /* TaskListBehaviorTests.swift */,
+				3421F3C6661AA55A3BCFA3AF /* TaskListObservationTests.swift */,
 				F0613FBBEC1B0028EDC9226D /* TaskListSyncTests.swift */,
 				AB0D78CD912C86DDFA328759 /* TaskSchedulingBehaviorTests.swift */,
 				ABE0B8704475321AB42BB057 /* TaskShareBehaviorTests.swift */,
@@ -2069,6 +2072,7 @@
 				486329A7A044DB3BBCB53FEA /* SeedFixtureTests.swift in Sources */,
 				03F1B39C5A19187A8DF4CA16 /* TaskContentPersistence.swift in Sources */,
 				082E14F13F86306A188D7A92 /* TaskListBehaviorTests.swift in Sources */,
+				84BCF1EAD449634F87DD90D2 /* TaskListObservationTests.swift in Sources */,
 				34C0009E41C9DB8518716D4D /* TaskListSyncTests.swift in Sources */,
 				6695401F3FE9E8CAC5F9D45D /* TaskMonthContent.swift in Sources */,
 				34BA858B3B6C3DCF98A6BDE0 /* TaskRecord.swift in Sources */,

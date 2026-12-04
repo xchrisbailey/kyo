@@ -3,7 +3,9 @@ import SwiftUI
 import UIKit
 
 struct TodayView: View {
-    @StateObject private var taskList: TaskListStore
+    /// Built when first read, so a new TodayView value made while the view is on screen builds nothing.
+    @State private var taskListHolder: BuiltOnce<TaskListStore>
+    private var taskList: TaskListStore { taskListHolder.value }
     @State private var projectsPreference: ProjectsPreferenceStore
     @StateObject private var projects: ProjectListStore
     @StateObject private var habitList: HabitListStore
@@ -47,9 +49,10 @@ struct TodayView: View {
         // real WatchConnectivity delivery.
         let isInMemory = KyoModelContainer.isInMemoryRequested
         let sync: TaskListSync? = isInMemory ? nil : .publish(to: WatchConnectivityTaskTransport.shared)
-        // Built on first use, once, so a new TodayView value made while the view is on screen builds nothing.
+        // Built on first use, once, so a new TodayView value made while the view is on screen builds
+        // nothing. Its init registers with the transport and publishes a snapshot (ADR 0001, 0002).
         lazy var taskList = TaskListStore(modelContainer: modelContainer, sync: sync)
-        _taskList = StateObject(wrappedValue: taskList)
+        taskListHolder = BuiltOnce { taskList }
         // State has no autoclosure, so this runs for every TodayView value; the selection hands each
         // one the store it built first, and Month reads that same store.
         lazy var preference = ProjectsPreferenceSelection.make(modelContainer: modelContainer)

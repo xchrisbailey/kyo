@@ -10,7 +10,6 @@ final class TaskMonthContent: MonthContentSource {
     private let taskList: TaskListStore
     private var projectsEnabled = true
     private var projects: [Project]
-    private var subscriptions = Set<AnyCancellable>()
     private let changeSubject = PassthroughSubject<Void, Never>()
     let changes: AnyPublisher<Void, Never>
 
@@ -18,19 +17,37 @@ final class TaskMonthContent: MonthContentSource {
         self.taskList = taskList
         projects = taskList.projectCatalog
         projectsEnabled = projectsPreference?.isEnabled ?? true
-        let subject = changeSubject
-        changes = subject.eraseToAnyPublisher()
+        changes = changeSubject.eraseToAnyPublisher()
         if let projectsPreference { observe(projectsPreference) }
-        taskList.$tasks.dropFirst()
-            .sink { _ in subject.send() }
-            .store(in: &subscriptions)
-        // Published values arrive before the store updates, so retain the received catalog.
-        taskList.$projectCatalog.dropFirst()
-            .sink { [weak self] projects in
-                self?.projects = projects
-                subject.send()
+        observeTasks()
+        observeProjectCatalog()
+    }
+
+    /// The store reports every refresh of its tasks, equal or not, and each is one change for Month.
+    private func observeTasks() {
+        withObservationTracking(options: .didSet) {
+            _ = taskList.tasks
+        } onChange: { [weak self] _ in
+            MainActor.assumeIsolated {
+                guard let self else { return }
+                self.changeSubject.send()
+                self.observeTasks()
             }
-            .store(in: &subscriptions)
+        }
+    }
+
+    /// The catalog is read once it's stored, and kept here before Month is told.
+    private func observeProjectCatalog() {
+        withObservationTracking(options: .didSet) {
+            _ = taskList.projectCatalog
+        } onChange: { [weak self] _ in
+            MainActor.assumeIsolated {
+                guard let self else { return }
+                self.projects = self.taskList.projectCatalog
+                self.changeSubject.send()
+                self.observeProjectCatalog()
+            }
+        }
     }
 
     /// Month refreshes synchronously on each change, so the new value is kept here before Month is told.

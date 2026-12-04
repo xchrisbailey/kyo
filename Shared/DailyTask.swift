@@ -1,5 +1,5 @@
-import Combine
 import Foundation
+import Observation
 import SwiftData
 
 struct TaskCompletionDay: Codable, Hashable, Sendable {
@@ -125,15 +125,38 @@ protocol TaskListBehavior: AnyObject {
 }
 
 @MainActor
-final class TaskListStore: ObservableObject, TaskListBehavior {
+@Observable
+final class TaskListStore: TaskListBehavior {
     static let storageKey = "kyo.dailyTasks.v1"
     static let projectStorageKey = "kyo.taskProjectCatalog.v1"
 
-    @Published private(set) var tasks: [DailyTask] = []
-    @Published private(set) var projectCatalog: [Project] = []
+    /// Today's tasks. Every refresh reports a change, even one that leaves this list equal: Month and
+    /// the project views read the full list (later and unscheduled tasks too) and hear of its changes
+    /// through this one. Observation would skip an equal value.
+    private(set) var tasks: [DailyTask] {
+        get {
+            access(keyPath: \.tasks)
+            return storedTasks
+        }
+        set {
+            withMutation(keyPath: \.tasks) { storedTasks = newValue }
+        }
+    }
+    @ObservationIgnored private var storedTasks: [DailyTask] = []
+    /// Every load or snapshot reports a change, equal or not, so Month hears of each as before.
+    private(set) var projectCatalog: [Project] {
+        get {
+            access(keyPath: \.projectCatalog)
+            return storedProjectCatalog
+        }
+        set {
+            withMutation(keyPath: \.projectCatalog) { storedProjectCatalog = newValue }
+        }
+    }
+    @ObservationIgnored private var storedProjectCatalog: [Project] = []
     private let projectCatalogKey: String
-    @Published private(set) var laterTasks: [DailyTask] = []
-    @Published private(set) var currentDate: Date
+    private(set) var laterTasks: [DailyTask] = []
+    private(set) var currentDate: Date
 
     /// The phone's (and any standalone store's) authoritative persisted list. Unused by a
     /// `.mirror` store, which keeps `baseTasks` + `outbox` instead. See

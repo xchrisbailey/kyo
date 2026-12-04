@@ -8,7 +8,7 @@ struct MemosSheet: View {
     @Environment(\.theme) private var theme
     @ObservedObject var memoStore: MemoStore
     let languageModel: any OnDeviceLanguageModel
-    @ObservedObject var taskList: TaskListStore
+    let taskList: TaskListStore
     var projects: [Project] = []
 
     @Environment(\.dismiss) private var dismiss

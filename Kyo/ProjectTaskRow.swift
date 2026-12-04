@@ -7,7 +7,7 @@ struct ProjectTaskRow: View {
     let task: DailyTask
     let isArchived: Bool
     @ObservedObject var projects: ProjectListStore
-    @ObservedObject var taskList: TaskListStore
+    let taskList: TaskListStore
     let onDoLater: (DailyTask) -> Void
 
     var body: some View {

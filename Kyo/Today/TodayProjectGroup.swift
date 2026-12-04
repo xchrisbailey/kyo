@@ -4,7 +4,7 @@ import SwiftUI
 struct TodayProjectGroup: View {
     @Environment(\.theme) private var theme
     let project: Project
-    @ObservedObject var taskList: TaskListStore
+    let taskList: TaskListStore
     @ObservedObject var projects: ProjectListStore
     let sections: CollapsedSections
     let openProject: (UUID) -> Void

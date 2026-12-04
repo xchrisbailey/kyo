@@ -3,7 +3,7 @@ import SwiftUI
 /// Today's everyday tasks, with the new task row while a draft is open.
 struct TodayTasksSection: View {
     @Environment(\.theme) private var theme
-    @ObservedObject var taskList: TaskListStore
+    let taskList: TaskListStore
     let sections: CollapsedSections
     let projectsEnabled: Bool
     let projects: [Project]

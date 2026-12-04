@@ -1,3 +1,4 @@
+import Bedrock
 import SwiftData
 import SwiftUI
 import UIKit
@@ -337,7 +338,7 @@ struct TodayView: View {
             habitsDone: habitList.doneCount, habitCount: habitList.todayCount
         )
         if twoColumns {
-            HStack(alignment: .top, spacing: 28) {
+            HStack(alignment: .top, spacing: Space.s6) {
                 VStack(alignment: .leading, spacing: 0) {
                     todayPlanSections(scrollProxy: scrollProxy)
                 }

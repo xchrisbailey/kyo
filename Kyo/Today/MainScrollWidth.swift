@@ -4,7 +4,7 @@ import CoreGraphics
 /// How wide the main scroll view is, in the bands its layout changes at. MainScroll stores this
 /// rather than the raw width, so only crossing a band re-evaluates the tab's content.
 enum MainScrollWidth: Equatable {
-    /// Under 360 points, such as iPhone Duo's outer display.
+    /// Under 360 points, such as a narrow iPad window.
     case compact
     /// 360 to 680 points: an iPhone.
     case regular

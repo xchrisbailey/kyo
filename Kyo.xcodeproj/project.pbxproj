@@ -411,6 +411,7 @@
 		CD021A402966615D906557CB /* ProjectDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B36F647B45398EE37A58A403 /* ProjectDetailView.swift */; };
 		CE09256962C24489FDDC36C9 /* ProjectMemoUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC3C566193F149B2BC5912A5 /* ProjectMemoUITests.swift */; };
 		CE44164FC8FCF0D7BB349C12 /* MemoTaskSuggestions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1088EDCCB7C23CC15B5D85FB /* MemoTaskSuggestions.swift */; };
+		CE560EFCA303F9158261E887 /* SwipeTapGuard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C3BD7E3437E08C0B2807415 /* SwipeTapGuard.swift */; };
 		CEC521F9E5E85AFE1273FF27 /* HabitSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B97E11A696463E64F14D0E4 /* HabitSync.swift */; };
 		CFABA21249F5D34BD870E591 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 5B3969547B09464204F0BFDB /* Assets.xcassets */; };
 		CFCA650FD4959B7FDE832F7A /* MonthTasksBehaviorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB9A3A6F407499643C968FF7 /* MonthTasksBehaviorTests.swift */; };
@@ -782,6 +783,7 @@
 		8ADC8AAE29780E48CEC4B438 /* ProjectsEnvironment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProjectsEnvironment.swift; sourceTree = "<group>"; };
 		8B3E850B22540B9760D2F31A /* MonthContentBehaviorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MonthContentBehaviorTests.swift; sourceTree = "<group>"; };
 		8B4AD627F1E55123E7407F61 /* ProjectTaskCaptureSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProjectTaskCaptureSheet.swift; sourceTree = "<group>"; };
+		8C3BD7E3437E08C0B2807415 /* SwipeTapGuard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SwipeTapGuard.swift; sourceTree = "<group>"; };
 		8D3CC1B9DEEAAB13DB5EA218 /* RemovableMemoPhoto.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemovableMemoPhoto.swift; sourceTree = "<group>"; };
 		8D5F2976EF353177D267B123 /* MonthWeekdayRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MonthWeekdayRow.swift; sourceTree = "<group>"; };
 		8D675B2D7FB3F8100064DCC7 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
@@ -1123,6 +1125,7 @@
 				40D8F527FB1F922DE2B275B6 /* ShareSheet.swift */,
 				A1AC1B160A330EACC207AC90 /* SpeechSupport.swift */,
 				6818C0B3B4E2FDD1CBC53ADF /* SpeechVoiceTranscriber.swift */,
+				8C3BD7E3437E08C0B2807415 /* SwipeTapGuard.swift */,
 				F89B765DB1BB9B547266E595 /* TaskCaptureProjectPicker.swift */,
 				35523860ECACBD7958269B0C /* TaskMonthContent.swift */,
 				19310C216CBBCE2E7320AC52 /* TaskProjectAssignmentMenu.swift */,
@@ -1922,6 +1925,7 @@
 				64270841CB78986B2B965631 /* SpeechSupport.swift in Sources */,
 				4D4A07911015CE6E1054984F /* SpeechVoiceTranscriber.swift in Sources */,
 				2415065F6290F9646FE7E14E /* SummaryStat.swift in Sources */,
+				CE560EFCA303F9158261E887 /* SwipeTapGuard.swift in Sources */,
 				C14CEBECCFA67185777D732D /* TaskCaptureProjectPicker.swift in Sources */,
 				25C965897A80753F8277B35E /* TaskContentPersistence.swift in Sources */,
 				8DB31E5E440BF345262F40DC /* TaskDraftRow.swift in Sources */,

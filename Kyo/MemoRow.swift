@@ -21,6 +21,7 @@ struct MemoRow: View {
 
     @State private var isDeleteRevealed = false
     @State private var shareItems: ShareItems?
+    @State private var swipeGuard = SwipeTapGuard()
 
     private let deleteWidth: CGFloat = 84
 
@@ -32,14 +33,16 @@ struct MemoRow: View {
                 highlight: highlight,
                 snippet: snippet,
                 canShare: canShare,
-                onOpen: onOpen,
+                onOpen: open,
                 onShare: share,
                 onDelete: onDelete
             )
             .offset(x: isDeleteRevealed ? -deleteWidth : 0)
             .simultaneousGesture(
                 DragGesture(minimumDistance: 12)
+                    .onChanged { _ in swipeGuard.recordDrag() }
                     .onEnded { value in
+                        swipeGuard.recordDrag()
                         guard abs(value.translation.width) > abs(value.translation.height) else { return }
                         if value.translation.width < -40 {
                             withAnimation(.easeOut(duration: 0.2)) { isDeleteRevealed = true }
@@ -78,6 +81,10 @@ struct MemoRow: View {
                 .presentationDetents([.medium, .large])
                 .presentationCompactAdaptation(.sheet)
         }
+    }
+
+    private func open() {
+        swipeGuard.tap(onOpen)
     }
 
     private var canShare: Bool { MemoSharePayload.canShare(memo) }

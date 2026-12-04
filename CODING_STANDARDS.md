@@ -35,10 +35,19 @@ Names, comments, test names, and on-screen text use the terms in `GLOSSARY.md`. 
 
 ## Stores in a view's initializer
 
-- A store whose initializer has side effects (registering a handler with a transport, publishing a snapshot, starting observation) is built at most once for the life of the view: inside the autoclosure of `StateObject(wrappedValue:)`, or as a local `lazy var` when a second state object needs the same instance, as `TodayView` does for the stores Month reads.
-- An `@Observable` store in `@State` is built once only when it is the `private` property's initial value at its declaration, as `CollapsedSectionsSelection.make()` is. A value assigned to `@State` in `init` is built on every init. When the store needs the initializer's arguments, keep a `BuiltOnce` holder in `@State` instead, as `TodayView` does for `MonthModel`.
-- A plain `let store = Store(...)` in a view's `init` is a finding. SwiftUI may run that initializer again, and the extra store would take over from the live one and then be discarded.
+SwiftUI can run a view's `init` many times and keeps only the first value of each `@State`, but anything the initializer builds is built every time. A store whose initializer has side effects (registering with a transport, publishing a snapshot, starting observation, registering with iCloud) must be built at most once for the life of the view. Choose by what the store needs:
 
+- **No initializer arguments:** make it the `private` `@State` property's initial value at its declaration, as `@State private var sections = CollapsedSectionsSelection.make()` does. With Xcode 27, `@State` evaluates that expression once only when the property is `private`.
+- **The initializer's arguments:** keep a `BuiltOnce` holder (`Shared/BuiltOnce.swift`) in `@State` and read `holder.value`, as `TodayView` and `TaskSchedulingSheet` do. Making a holder builds nothing, so the holders from later inits are discarded unread.
+- **One store behind several holders:** build it in a local `lazy var` that each holder's closure captures, as `TodayView` does for the stores Month reads. Building it eagerly as a `let` first would build it on every init.
+- **One store for every window and view value:** let its selection type keep a process-wide cache that builds once, as `ProjectsPreferenceCache` does for the Projects preference. Use this only for a store the app has exactly one of.
+
+These are findings:
+
+- a plain `let store = Store(...)` in a view's `init`;
+- a side-effecting store assigned to `@State` in `init` (`_store = State(initialValue: Store(...))`) without one of the patterns above.
+
+A test of build-once behaviour must not depend on a process-wide cache that an earlier test or the host app may already have filled. Reset or inject the cache so the test can fail.
 ## Shared domain policies
 
 When a diff touches phone and mirror behavior, compare their ordering, project assignment and task reopening paths early in source review. Equivalent operations use one canonical domain policy unless the spec or ADR names a difference. A finding needs a scenario showing how the duplicated policies can drift; matching syntax alone is not the criterion.

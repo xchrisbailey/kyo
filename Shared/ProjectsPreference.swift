@@ -1,4 +1,3 @@
-import Combine
 import Foundation
 import Observation
 import SwiftData
@@ -145,11 +144,13 @@ final class ProjectsPreferenceStore: ProjectsPreferenceBehavior {
 }
 
 @MainActor
-final class WatchProjectsPreferenceStore: ObservableObject {
+@Observable
+final class WatchProjectsPreferenceStore {
     static let storageKey = "kyo.watchProjectsPreference.v1"
-    @Published private(set) var isEnabled: Bool
-    private var state: WatchProjectsPreference?
-    private let defaults: UserDefaults
+    private(set) var isEnabled: Bool
+    // Only isEnabled is observable, as it was the one published value before Observation.
+    @ObservationIgnored private var state: WatchProjectsPreference?
+    @ObservationIgnored private let defaults: UserDefaults
 
     init(defaults: UserDefaults = .standard, transport: (any ProjectsPreferenceTransport)? = nil) {
         self.defaults = defaults

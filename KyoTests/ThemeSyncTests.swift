@@ -1,4 +1,4 @@
-import Combine
+import Observation
 import WatchConnectivity
 import XCTest
 
@@ -305,12 +305,15 @@ final class ThemeSyncTests: XCTestCase {
         XCTAssertEqual(model.palette.themeID, "neko")
 
         let changed = expectation(description: "palette changed")
-        let observation = model.$palette.dropFirst().sink { _ in changed.fulfill() }
+        withObservationTracking {
+            _ = model.palette
+        } onChange: {
+            changed.fulfill()
+        }
         transport.session(WCSession.default, didReceiveApplicationContext: [
             WatchConnectivityTaskTransport.themeIDKey: Data("techo".utf8),
         ])
         await fulfillment(of: [changed], timeout: 5)
-        observation.cancel()
 
         XCTAssertEqual(model.palette.themeID, "techo")
     }

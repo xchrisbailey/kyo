@@ -1,4 +1,5 @@
 import Foundation
+import Observation
 
 /// Carries the id of the theme chosen on the phone to the Watch, in the application context that
 /// carries the snapshots (see `docs/adr/0007-watch-follows-the-phone-theme.md`). The phone
@@ -19,11 +20,13 @@ protocol ThemeIDTransport: AnyObject {
 /// Bedrock theme until the phone has sent an id, and for an id it has no palette for, which stays
 /// stored so the Watch switches once its app knows that theme.
 @MainActor
-final class WatchThemeStore: ObservableObject {
+@Observable
+final class WatchThemeStore {
     static let storageKey = "kyo.watchTheme.v1"
 
-    @Published private(set) var palette: WatchPalette
-    private let defaults: UserDefaults
+    /// `WatchPalette` isn't `Equatable`, so every `receive` reports a change, as it did when published.
+    private(set) var palette: WatchPalette
+    @ObservationIgnored private let defaults: UserDefaults
 
     /// With a `transport`, ids the phone sends are adopted as they arrive, including one that
     /// arrived before this model existed.

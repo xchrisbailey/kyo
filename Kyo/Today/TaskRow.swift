@@ -31,8 +31,9 @@ struct TaskRow: View {
                 .contentShape(Rectangle())
                 .simultaneousGesture(
                     DragGesture(minimumDistance: 12)
-                        .onChanged { _ in swipeGuard.dragChanged() }
+                        .onChanged { _ in swipeGuard.recordDrag() }
                         .onEnded { value in
+                            swipeGuard.recordDrag()
                             guard abs(value.translation.width) > abs(value.translation.height) else { return }
                             if value.translation.width < -40 {
                                 withAnimation(.easeOut(duration: 0.2)) { isDeleteRevealed = true }

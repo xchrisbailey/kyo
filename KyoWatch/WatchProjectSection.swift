@@ -6,7 +6,7 @@ struct WatchProjectSection: View {
     let projects: [Project]
     /// Every task on Today; each project shows the ones assigned to it.
     let tasks: [DailyTask]
-    @ObservedObject var sections: CollapsedSections
+    let sections: CollapsedSections
     let onToggle: (DailyTask) -> Void
     let onEdit: (DailyTask) -> Void
     let onDelete: (DailyTask) -> Void

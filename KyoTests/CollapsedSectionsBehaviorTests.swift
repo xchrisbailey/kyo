@@ -143,4 +143,46 @@ final class CollapsedSectionsBehaviorTests: XCTestCase {
             XCTAssertFalse(sections.isCollapsed(section), "\(section)")
         }
     }
+
+    // MARK: Telling views and storing
+
+    func testEachChangeReachesWhatReadsItAndIsStoredUnderItsOwnKey() {
+        let defaults = makeDefaults()
+        let sections = CollapsedSections(defaults: defaults)
+        let projectID = UUID()
+
+        let section = ObservationProbe.track { _ = sections.isCollapsed(.habits) }
+        sections.toggle(.habits)
+        XCTAssertTrue(section.hasFired)
+        XCTAssertEqual(defaults.stringArray(forKey: CollapsedSections.storageKey), ["habits"])
+
+        let project = ObservationProbe.track { _ = sections.isProjectCollapsed(projectID) }
+        sections.toggleProject(projectID)
+        XCTAssertTrue(project.hasFired)
+        XCTAssertEqual(defaults.stringArray(forKey: CollapsedSections.projectStorageKey), [projectID.uuidString])
+
+        let completed = ObservationProbe.track { _ = sections.isCompletedCollapsed(projectID) }
+        sections.toggleCompleted(projectID)
+        XCTAssertTrue(completed.hasFired)
+        XCTAssertEqual(defaults.stringArray(forKey: CollapsedSections.completedStorageKey), [projectID.uuidString])
+
+        let draft = ObservationProbe.track { _ = sections.isCollapsed(.tasks) }
+        sections.toggle(.tasks)
+        XCTAssertTrue(draft.hasFired)
+        let expanding = ObservationProbe.track { _ = sections.isCollapsed(.tasks) }
+        sections.startTaskDraft()
+        XCTAssertTrue(expanding.hasFired)
+        XCTAssertEqual(defaults.stringArray(forKey: CollapsedSections.storageKey), ["habits"])
+    }
+
+    func testStartingATaskDraftWithTasksExpandedTellsNoViewAndStoresNothing() {
+        let defaults = makeDefaults()
+        let sections = CollapsedSections(defaults: defaults)
+        let probe = ObservationProbe.track { _ = sections.isCollapsed(.tasks) }
+
+        sections.startTaskDraft()
+
+        XCTAssertFalse(probe.hasFired)
+        XCTAssertNil(defaults.object(forKey: CollapsedSections.storageKey))
+    }
 }

@@ -8,7 +8,7 @@ struct WatchMemoSection: View {
     let hasSynced: Bool
     /// False until the recording session exists.
     let canRecord: Bool
-    @ObservedObject var sections: CollapsedSections
+    let sections: CollapsedSections
     let onRecord: () -> Void
     @Environment(\.watchPalette) private var palette
 

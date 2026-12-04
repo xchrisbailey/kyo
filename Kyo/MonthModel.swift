@@ -1,32 +1,35 @@
 import Combine
 import Foundation
+import Observation
 
 /// The month Month shows: its grid, each day's marks, which day is Today and which is selected,
 /// and the selected day's Day summary. The view reads only this; each kind's content arrives
 /// through a `MonthContentSource`.
 @MainActor
-final class MonthModel: ObservableObject {
+@Observable
+final class MonthModel {
     typealias Sleep = @MainActor (TimeInterval) async throws -> Void
 
-    @Published private(set) var shownMonth: Date
+    private(set) var shownMonth: Date
     /// The day the user last chose, which may lie outside the shown month.
-    @Published private var chosenDay: Date
-    @Published private(set) var today: Date
+    private var chosenDay: Date
+    private(set) var today: Date
     /// What each source reported for the shown month's days.
-    @Published private var contents: [Date: [MonthKind: MonthKindDay]] = [:]
+    private var contents: [Date: [MonthKind: MonthKindDay]] = [:]
 
-    private let now: () -> Date
-    private let calendarProvider: () -> Calendar
-    private var previousCalendar: Calendar
+    @ObservationIgnored private let now: () -> Date
+    @ObservationIgnored private let calendarProvider: () -> Calendar
+    @ObservationIgnored private var previousCalendar: Calendar
     private var calendar: Calendar {
         var calendar = calendarProvider()
         calendar.locale = locale
         return calendar
     }
-    private let locale: Locale
-    private let sources: [any MonthContentSource]
-    private let sleep: Sleep
-    private var subscriptions = Set<AnyCancellable>()
+    @ObservationIgnored private let locale: Locale
+    @ObservationIgnored private let sources: [any MonthContentSource]
+    @ObservationIgnored private let sleep: Sleep
+    // Sources still signal through Combine; each store's own migration swaps how its `changes` fires.
+    @ObservationIgnored private var subscriptions = Set<AnyCancellable>()
 
     init(
         now: @escaping () -> Date = Date.init,

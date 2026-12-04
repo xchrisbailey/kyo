@@ -36,6 +36,7 @@ Names, comments, test names, and on-screen text use the terms in `GLOSSARY.md`. 
 ## Stores in a view's initializer
 
 - A store whose initializer has side effects (registering a handler with a transport, publishing a snapshot, starting observation) is built at most once for the life of the view: inside the autoclosure of `StateObject(wrappedValue:)`, or as a local `lazy var` when a second state object needs the same instance, as `TodayView` does for the stores Month reads.
+- An `@Observable` store in `@State` is built once only when it is the `private` property's initial value at its declaration, as `CollapsedSectionsSelection.make()` is. A value assigned to `@State` in `init` is built on every init. When the store needs the initializer's arguments, keep a `BuiltOnce` holder in `@State` instead, as `TodayView` does for `MonthModel`.
 - A plain `let store = Store(...)` in a view's `init` is a finding. SwiftUI may run that initializer again, and the extra store would take over from the live one and then be discarded.
 
 ## Shared domain policies

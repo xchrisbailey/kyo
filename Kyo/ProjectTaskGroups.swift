@@ -7,7 +7,7 @@ struct ProjectTaskGroups: View {
     let projectID: UUID
     @ObservedObject var projects: ProjectListStore
     @ObservedObject var taskList: TaskListStore
-    @ObservedObject var sections: CollapsedSections
+    let sections: CollapsedSections
     let isArchived: Bool
     let onAddTask: () -> Void
     let onDoLater: (DailyTask) -> Void

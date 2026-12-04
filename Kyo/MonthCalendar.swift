@@ -2,7 +2,7 @@ import SwiftUI
 
 /// The header, the grid and the legend under it.
 struct MonthCalendar: View {
-    @ObservedObject var model: MonthModel
+    let model: MonthModel
 
     var body: some View {
         MonthHeader(model: model)

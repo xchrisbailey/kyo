@@ -13,7 +13,7 @@ struct MonthView: View {
         case day
     }
 
-    @ObservedObject var model: MonthModel
+    let model: MonthModel
     var part: Part = .all
     /// Called when a Day summary row that has a target is tapped.
     var onOpen: (MonthSummaryTarget) -> Void = { _ in }

@@ -9,8 +9,8 @@ struct TodayView: View {
     @StateObject private var habitList: HabitListStore
     @StateObject private var memoStore: MemoStore
     @StateObject private var schedule: ScheduleStore
-    /// Which sections are collapsed, kept on this device.
-    @StateObject private var sections: CollapsedSections
+    /// Which sections are collapsed, kept on this device. Its initial value is evaluated once.
+    @State private var sections = CollapsedSectionsSelection.make()
     private let languageModel: any OnDeviceLanguageModel
     /// Where **Record memo** and **Write memo** (controls, Siri, Shortcuts) land.
     @ObservedObject private var quickCapture: QuickCaptureRouter
@@ -20,7 +20,9 @@ struct TodayView: View {
     @State private var sheetAfterDismissal: TodayPreviewSheet?
     /// Which tab is selected. Kyo always launches into Today.
     @State private var mainView: MainView = .today
-    @StateObject private var month: MonthModel
+    /// Built when first read, so a new TodayView value made while the view is on screen builds nothing.
+    @State private var monthHolder: BuiltOnce<MonthModel>
+    private var month: MonthModel { monthHolder.value }
     /// Created when Today first appears, once the memo store exists.
     @State private var voiceRecording: VoiceRecordingSession?
     @State private var isShowingRecorder = false
@@ -73,13 +75,14 @@ struct TodayView: View {
         // Built on first use, once, because Month reads events through it as well.
         lazy var schedule = CalendarServiceSelection.makeScheduleStore()
         _schedule = StateObject(wrappedValue: schedule)
-        _sections = StateObject(wrappedValue: CollapsedSectionsSelection.make())
-        _month = StateObject(wrappedValue: MonthModel(sources: [
-            TaskMonthContent(taskList: taskList, projectsPreference: preference),
-            MemoMonthContent(store: memoStore),
-            HabitMonthContent(habits: habits),
-            EventMonthContent(schedule: schedule, calendar: .current),
-        ]))
+        monthHolder = BuiltOnce {
+            MonthModel(sources: [
+                TaskMonthContent(taskList: taskList, projectsPreference: preference),
+                MemoMonthContent(store: memoStore),
+                HabitMonthContent(habits: habits),
+                EventMonthContent(schedule: schedule, calendar: .current),
+            ])
+        }
         self.languageModel = languageModel
     }
 

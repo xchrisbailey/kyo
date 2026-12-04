@@ -169,6 +169,40 @@ final class MonthContentBehaviorTests: MonthTestCase {
         XCTAssertEqual(try day(6, in: model).marks, [.empty, .filled, .empty, .empty])
         XCTAssertEqual(model.selectedSummary.sections.map(\.kind), [.tasks])
     }
+
+    // MARK: When the model asks and tells
+
+    func testBuildingTheModelAsksEverySourceOnce() {
+        let tasks = standIn(.tasks, [:])
+        let memos = standIn(.memos, [:])
+
+        _ = harness.makeModel(sources: [tasks, memos])
+
+        XCTAssertEqual(tasks.requests.count, 1)
+        XCTAssertEqual(memos.requests.count, 1)
+    }
+
+    func testOneSourceChangeAsksEverySourceOnceMoreAndReachesWhatReadsTheGrid() {
+        let tasks = standIn(.tasks, [:])
+        let memos = standIn(.memos, [:])
+        let model = harness.makeModel(sources: [tasks, memos])
+        let probe = ObservationProbe.track { _ = model.weeks }
+
+        tasks.content = [harness.date(2026, 10, 6, hour: 0): MonthKindDay(mark: .filled, rows: [row("Pay rent")])]
+
+        XCTAssertTrue(probe.hasFired)
+        XCTAssertEqual(tasks.requests.count, 2)
+        XCTAssertEqual(memos.requests.count, 2)
+    }
+
+    func testMovingToAnotherMonthReachesWhatReadsTheHeader() {
+        let model = harness.makeModel()
+        let probe = ObservationProbe.track { _ = model.headerText }
+
+        model.showNextMonth()
+
+        XCTAssertTrue(probe.hasFired)
+    }
 }
 
 /// A source that answers with fixed content whatever it is asked, even for days nobody asked about.

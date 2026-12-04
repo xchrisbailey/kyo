@@ -8,7 +8,7 @@ struct TodaySection<Content: View>: View {
     /// Shown in place of `note` while the section is collapsed, such as "2 of 5 done".
     var collapsedSummary: String?
     let section: TodaySectionID
-    @ObservedObject var sections: CollapsedSections
+    let sections: CollapsedSections
     /// A link at the right of the header, such as **See all**. It stays when the section is collapsed.
     var linkTitle: String?
     /// What VoiceOver says about where the link leads.

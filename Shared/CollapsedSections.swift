@@ -1,4 +1,5 @@
 import Foundation
+import Observation
 
 /// One of the titled groups Today is divided into. The watch has no Schedule section and ignores that one.
 enum TodaySectionID: String, CaseIterable, Sendable {
@@ -14,15 +15,16 @@ enum TodaySectionID: String, CaseIterable, Sendable {
 /// The state is kept in the device's own `UserDefaults`, so each device remembers its own layout.
 /// It isn't synced and isn't tied to a day. Every section is expanded until the user collapses it.
 @MainActor
-final class CollapsedSections: ObservableObject {
+@Observable
+final class CollapsedSections {
     static let storageKey = "kyo.collapsedSections"
     static let projectStorageKey = "kyo.collapsedProjects.v1"
     static let completedStorageKey = "kyo.collapsedProjectCompleted.v1"
 
-    @Published private(set) var collapsed: Set<TodaySectionID>
-    @Published private var collapsedProjects: Set<UUID>
-    @Published private var collapsedCompleted: Set<UUID>
-    private let defaults: UserDefaults
+    private(set) var collapsed: Set<TodaySectionID>
+    private var collapsedProjects: Set<UUID>
+    private var collapsedCompleted: Set<UUID>
+    @ObservationIgnored private let defaults: UserDefaults
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults

@@ -2,7 +2,7 @@ import SwiftUI
 
 /// The chevrons beside the month header and, when `showsWayBack` is set, the way back to their left.
 struct MonthHeaderControls: View {
-    @ObservedObject var model: MonthModel
+    let model: MonthModel
     let showsWayBack: Bool
 
     var body: some View {

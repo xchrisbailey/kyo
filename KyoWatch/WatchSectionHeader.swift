@@ -5,7 +5,7 @@ import SwiftUI
 struct WatchSectionHeader: View {
     let title: String
     let section: TodaySectionID
-    @ObservedObject var sections: CollapsedSections
+    let sections: CollapsedSections
     /// What the section holds, such as "2/5". Only shown while the section is collapsed.
     let count: WatchCollapsedCount?
     @Environment(\.watchPalette) private var palette

@@ -17,3 +17,25 @@ final class ObservationProbe: Sendable {
         return probe
     }
 }
+
+/// Every value `read` has given, the way a view would see them: the first, then one per change,
+/// read after the change is stored.
+@MainActor
+final class ObservedValues<Value> {
+    private(set) var values: [Value] = []
+    private let read: () -> Value
+
+    init(_ read: @escaping () -> Value) {
+        self.read = read
+        record()
+    }
+
+    private func record() {
+        let value = withObservationTracking(options: .didSet) {
+            read()
+        } onChange: { [weak self] _ in
+            MainActor.assumeIsolated { self?.record() }
+        }
+        values.append(value)
+    }
+}

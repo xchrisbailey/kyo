@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Projects with tasks for today, each a group that collapses on its own.
 struct TodayProjectsSection: View {
-    @ObservedObject var taskList: TaskListStore
+    let taskList: TaskListStore
     @ObservedObject var projects: ProjectListStore
     let sections: CollapsedSections
     let projectsEnabled: Bool

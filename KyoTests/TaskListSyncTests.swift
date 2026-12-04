@@ -29,13 +29,11 @@ final class TaskListSyncTests: XCTestCase {
         let phone = try makePhone(transport: transport, now: { now }, calendar: calendar)
         let defaults = try makeDefaults()
         let watch = try makeWatch(defaults: defaults, transport: transport, now: { now }, calendar: calendar)
-        var visibleTasks: [DailyTask] = []
-        let observation = watch.$tasks.sink { visibleTasks.append(contentsOf: $0) }
-        defer { observation.cancel() }
+        let visibleTasks = ObservedValues { watch.tasks }
 
         let planned = try XCTUnwrap(phone.addTask(text: "Call Friday", plannedFor: friday))
 
-        XCTAssertTrue(visibleTasks.isEmpty)
+        XCTAssertTrue(visibleTasks.values.allSatisfy(\.isEmpty))
         XCTAssertTrue(phone.tasks.isEmpty)
         XCTAssertTrue(watch.tasks.isEmpty)
         XCTAssertEqual(watch.laterTasks, [planned])

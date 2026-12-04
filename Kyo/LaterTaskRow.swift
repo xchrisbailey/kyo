@@ -5,7 +5,7 @@ struct LaterTaskRow: View {
     @Environment(\.projectsEnabled) private var projectsEnabled
     @Environment(\.theme) private var theme
     let task: DailyTask
-    @ObservedObject var taskList: TaskListStore
+    let taskList: TaskListStore
     let onEdit: () -> Void
     let onReschedule: () -> Void
 

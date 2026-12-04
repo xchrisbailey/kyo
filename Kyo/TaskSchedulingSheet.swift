@@ -2,13 +2,15 @@ import SwiftUI
 
 struct TaskSchedulingSheet: View {
     @Environment(\.dismiss) private var dismiss
-    @StateObject private var workflow: TaskSchedulingWorkflow
+    /// Built when first read, so a new sheet value made while it's on screen keeps the draft in progress.
+    @State private var workflowHolder: BuiltOnce<TaskSchedulingWorkflow>
+    private var workflow: TaskSchedulingWorkflow { workflowHolder.value }
     @State private var interpretationTask: Task<Void, Never>?
     @FocusState private var isDescriptionFocused: Bool
     let onConfirm: (Date) -> Bool
 
     init(date: Date? = nil, languageModel: any OnDeviceLanguageModel = FoundationOnDeviceLanguageModel(), onConfirm: @escaping (Date) -> Bool) {
-        _workflow = StateObject(wrappedValue: TaskSchedulingWorkflow(date: date, languageModel: languageModel))
+        workflowHolder = BuiltOnce { TaskSchedulingWorkflow(date: date, languageModel: languageModel) }
         self.onConfirm = onConfirm
     }
 

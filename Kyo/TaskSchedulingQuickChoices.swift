@@ -2,7 +2,7 @@ import SwiftUI
 
 /// One-tap planned days: a weekday, one week out, or one month out.
 struct TaskSchedulingQuickChoices: View {
-    @ObservedObject var workflow: TaskSchedulingWorkflow
+    let workflow: TaskSchedulingWorkflow
 
     var body: some View {
         Section("Quick choices") {

@@ -2,7 +2,7 @@ import SwiftUI
 
 /// The planned day being chosen, on a wheel, with what choosing it means and a way back to Today.
 struct TaskSchedulingPlannedDay: View {
-    @ObservedObject var workflow: TaskSchedulingWorkflow
+    @Bindable var workflow: TaskSchedulingWorkflow
 
     var body: some View {
         Section("Planned day") {

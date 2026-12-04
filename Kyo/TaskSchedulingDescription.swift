@@ -2,7 +2,7 @@ import SwiftUI
 
 /// A planned day described in words, which the on-device model interprets.
 struct TaskSchedulingDescription: View {
-    @ObservedObject var workflow: TaskSchedulingWorkflow
+    @Bindable var workflow: TaskSchedulingWorkflow
     var isFocused: FocusState<Bool>.Binding
     let onInterpret: () -> Void
 

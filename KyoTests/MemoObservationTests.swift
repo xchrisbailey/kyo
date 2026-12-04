@@ -92,6 +92,30 @@ final class MemoObservationTests: XCTestCase {
         XCTAssertEqual(rowsAtEachChange, [1, 0])
     }
 
+    /// An open card reads its memo, and a project's memo list reads the project's memos, straight
+    /// from storage; a change to the memo redraws both, as every store change did when it was published.
+    func testAChangeToAMemoRedrawsWhatReadsItOrItsProjectsMemos() throws {
+        let container = try KyoModelContainer.make(inMemory: true)
+        let store = MemoStore(modelContainer: container, now: { self.now }, calendar: calendar)
+        let projects = ProjectListStore(modelContainer: container, taskList: TaskListStore(modelContainer: container), memoStore: store)
+        let project = try XCTUnwrap(projects.createProject(name: "Kyo"))
+        let memo = try XCTUnwrap(store.addWrittenMemo(text: "Call the dentist", photos: [], projectID: project.id))
+        let card = ObservationProbe.track { _ = store.memo(id: memo.id) }
+        let projectMemos = ObservationProbe.track { _ = store.memos(in: project.id) }
+
+        store.assignMemo(id: memo.id, to: nil)
+
+        XCTAssertTrue(card.hasFired)
+        XCTAssertTrue(projectMemos.hasFired)
+        XCTAssertNil(store.memo(id: memo.id)?.projectID)
+        XCTAssertTrue(store.memos(in: project.id).isEmpty)
+        let edited = ObservationProbe.track { _ = store.memo(id: memo.id) }
+
+        store.editMemo(id: memo.id, text: "Call the dentist today")
+
+        XCTAssertTrue(edited.hasFired)
+    }
+
     // MARK: Quick capture
 
     /// An intent's request reaches Today, and applying it clears it; what Today reports showing

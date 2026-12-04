@@ -222,8 +222,12 @@ final class MemoStore: MemoStoreBehavior {
         }
     }
 
+    /// Any memo, read from storage. A view reading it is redrawn on every re-read of the saved
+    /// memos, as it was when the store was published, so an open card shows a new Transcript, title
+    /// or project.
     func memo(id: UUID) -> Memo? {
-        records(withID: id).first?.memo
+        access(keyPath: \.revision)
+        return records(withID: id).first?.memo
     }
 
     func memos(on date: Date) -> [Memo] {
@@ -307,7 +311,10 @@ final class MemoStore: MemoStoreBehavior {
         return MemoGroupsPage(query: term, groups: groups, hasMore: hasMore)
     }
 
+    /// A project's memos, read from storage. A view reading them is redrawn on every re-read of the
+    /// saved memos, as it was when the store was published.
     func memos(in projectID: UUID) -> [Memo] {
+        access(keyPath: \.revision)
         let descriptor = FetchDescriptor<MemoRecord>(predicate: #Predicate { $0.projectID == projectID })
         return uniqueByID((try? context.fetch(descriptor)) ?? []).map(\.memo).sorted(by: Self.isNewer)
     }

@@ -51,11 +51,9 @@ struct MainScroll<Content: View>: View {
                     .padding(.trailing, width.horizontalPadding)
                     .padding(.bottom, Space.s3)
             }
-            // The width inside the side safe areas, as the GeometryReader this replaced measured it, so
-            // the bands switch at the same widths in landscape.
-            .onGeometryChange(for: MainScrollWidth.self) { geometry in
-                MainScrollWidth(geometry.size.width - geometry.safeAreaInsets.leading - geometry.safeAreaInsets.trailing)
-            } action: { width = $0 }
+            // The scroll view's own frame already sits inside the safe areas, the sidebar's included, so
+            // its width is the one the GeometryReader this replaced measured.
+            .onGeometryChange(for: MainScrollWidth.self) { MainScrollWidth($0.size.width) } action: { width = $0 }
             .onChange(of: isShowingTaskDraft) { _, isShowing in
                 guard tab == .today, isShowing else { return }
                 withAnimation { scrollProxy.scrollTo("task-draft", anchor: .center) }

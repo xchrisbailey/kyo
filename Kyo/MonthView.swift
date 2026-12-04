@@ -194,7 +194,6 @@ struct MonthView: View {
                 VStack(alignment: .leading, spacing: 4) { legendItems }
             }
             Text("Tasks: hollow planned, filled completed, split both")
-                .font(.caption2)
         }
         .font(.caption)
         .foregroundStyle(theme.secondaryText)

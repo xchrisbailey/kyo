@@ -5,7 +5,7 @@ struct WatchProjectHeader: View {
     let tasks: [DailyTask]
     let sections: CollapsedSections
     @Environment(\.watchPalette) private var palette
-    @ScaledMetric(relativeTo: .footnote) private var chevronSize: CGFloat = 8
+    @ScaledMetric(relativeTo: .body) private var chevronSize: CGFloat = 8
 
     private var isCollapsed: Bool { sections.isProjectCollapsed(project.id) }
     private var done: Int { tasks.filter(\.isComplete).count }

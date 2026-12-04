@@ -3,8 +3,8 @@ import SwiftUI
 struct WatchMemoRow: View {
     let memo: WatchListedMemo
     @Environment(\.watchPalette) private var palette
-    @ScaledMetric(relativeTo: .footnote) private var iconSize: CGFloat = 14
-    @ScaledMetric(relativeTo: .footnote) private var iconWidth: CGFloat = 16
+    @ScaledMetric(relativeTo: .body) private var iconSize: CGFloat = 14
+    @ScaledMetric(relativeTo: .body) private var iconWidth: CGFloat = 16
 
     var body: some View {
         HStack(alignment: .top, spacing: 7) {

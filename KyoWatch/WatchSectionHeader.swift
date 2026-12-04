@@ -9,7 +9,7 @@ struct WatchSectionHeader: View {
     /// What the section holds, such as "2/5". Only shown while the section is collapsed.
     let count: WatchCollapsedCount?
     @Environment(\.watchPalette) private var palette
-    @ScaledMetric(relativeTo: .headline) private var chevronSize: CGFloat = 8
+    @ScaledMetric(relativeTo: .body) private var chevronSize: CGFloat = 8
 
     private var isCollapsed: Bool { sections.isCollapsed(section) }
     private var shownCount: WatchCollapsedCount? { isCollapsed ? count : nil }

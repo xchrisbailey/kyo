@@ -6,8 +6,8 @@ struct WatchHabitRow: View {
     let entry: TodayHabit
     let onToggle: () -> Void
     @Environment(\.watchPalette) private var palette
-    @ScaledMetric(relativeTo: .footnote) private var checkSize: CGFloat = 17
-    @ScaledMetric(relativeTo: .caption2) private var flameSize: CGFloat = 9
+    @ScaledMetric(relativeTo: .body) private var checkSize: CGFloat = 17
+    @ScaledMetric(relativeTo: .body) private var flameSize: CGFloat = 9
 
     var body: some View {
         Button(action: onToggle) {

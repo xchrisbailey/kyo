@@ -9,7 +9,7 @@ struct WatchCheckRow: View {
     var onEdit: (() -> Void)? = nil
     var onDelete: (() -> Void)? = nil
     @Environment(\.watchPalette) private var palette
-    @ScaledMetric(relativeTo: .footnote) private var checkSize: CGFloat = 17
+    @ScaledMetric(relativeTo: .body) private var checkSize: CGFloat = 17
 
     var body: some View {
         if let onToggle {

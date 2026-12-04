@@ -1,3 +1,4 @@
+import Bedrock
 import SwiftUI
 
 struct MonthDaySummaryView: View {
@@ -32,8 +33,8 @@ struct MonthDaySummaryView: View {
                                 .opening(row, with: onOpen)
                         }
                     }
-                    .background(theme.listRow, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-                    .cardHairline(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                    .background(theme.listRow, in: .rect(cornerRadius: Radius.xl))
+                    .cardHairline(.rect(cornerRadius: Radius.xl))
                 }
                 .accessibilityElement(children: .contain)
                 .accessibilityIdentifier("month-summary-section-\(section.kind.rawValue)")

@@ -41,12 +41,12 @@ struct MemoPhotoCarousel: View {
                         .padding(.horizontal, Space.s2)
                         // A square like the photos, until a larger text size needs more room for the label.
                         .frame(minWidth: tile, minHeight: tile)
-                        .background(theme.accent.opacity(0.10), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                        .background(theme.accent.opacity(0.10), in: .rect(cornerRadius: Radius.lg))
                         .overlay {
-                            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                            RoundedRectangle(cornerRadius: Radius.lg)
                                 .strokeBorder(theme.accent.opacity(0.4), style: StrokeStyle(lineWidth: 1, dash: [5, 4]))
                         }
-                        .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                        .contentShape(.rect(cornerRadius: Radius.lg))
                     }
                     .accessibilityLabel("Add photo")
                     .accessibilityHint("Take a photo or choose from your library")

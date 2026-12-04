@@ -1,3 +1,4 @@
+import Bedrock
 import SwiftUI
 
 /// The weekday titles over the month's days, seven to a row, which swipes between months.
@@ -26,8 +27,8 @@ struct MonthGrid: View {
         // Seven columns can't hold accessibility-size text, so the grid stops growing at the largest
         // standard size. The header, legend and Day summary keep scaling.
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-        .background(theme.listRow, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-        .cardHairline(RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .background(theme.listRow, in: .rect(cornerRadius: Radius.xl))
+        .cardHairline(.rect(cornerRadius: Radius.xl))
         .contentShape(Rectangle())
         .simultaneousGesture(swipe)
         .accessibilityElement(children: .contain)

@@ -1,3 +1,4 @@
+import Bedrock
 import SwiftUI
 
 /// A Voice memo's Transcript: Transcribing…, No transcript with **Try again**, or the editable Transcript.
@@ -42,7 +43,7 @@ struct MemoTranscriptArea: View {
                 .focused(isFocused)
                 .padding(14)
                 .frame(maxWidth: .infinity, minHeight: 160, alignment: .topLeading)
-                .background(theme.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .background(theme.card, in: .rect(cornerRadius: Radius.lg))
                 .accessibilityLabel("Transcript")
         }
     }

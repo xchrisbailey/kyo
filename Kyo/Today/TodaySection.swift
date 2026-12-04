@@ -1,3 +1,4 @@
+import Bedrock
 import SwiftUI
 
 struct TodaySection<Content: View>: View {
@@ -38,8 +39,8 @@ struct TodaySection<Content: View>: View {
             if !isCollapsed {
                 content
                     .background(theme.card)
-                    .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-                    .cardHairline(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                    .clipShape(.rect(cornerRadius: Radius.xl))
+                    .cardHairline(.rect(cornerRadius: Radius.xl))
                     .accessibilityElement(children: .contain)
             }
         }

@@ -5,7 +5,7 @@ struct TodayProjectGroup: View {
     @Environment(\.theme) private var theme
     let project: Project
     let taskList: TaskListStore
-    @ObservedObject var projects: ProjectListStore
+    let projects: ProjectListStore
     let sections: CollapsedSections
     let openProject: (UUID) -> Void
     let addProjectTask: (UUID) -> Void

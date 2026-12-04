@@ -1,5 +1,5 @@
-import Combine
 import Foundation
+import Observation
 import SwiftData
 
 struct Project: Identifiable, Codable, Equatable, Sendable {
@@ -78,8 +78,20 @@ protocol ProjectListBehavior: AnyObject {
 }
 
 @MainActor
-final class ProjectListStore: ObservableObject, ProjectListBehavior {
-    @Published private(set) var projects: [Project] = []
+@Observable
+final class ProjectListStore: ProjectListBehavior {
+    /// Every project, in project order. Every reload reports a change, even one that leaves the list
+    /// equal, as it did when it was published. Observation would skip an equal value.
+    private(set) var projects: [Project] {
+        get {
+            access(keyPath: \.projects)
+            return storedProjects
+        }
+        set {
+            withMutation(keyPath: \.projects) { storedProjects = newValue }
+        }
+    }
+    @ObservationIgnored private var storedProjects: [Project] = []
     let taskList: TaskListStore
     let memoStore: MemoStore?
     private let context: ModelContext

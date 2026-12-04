@@ -20,7 +20,7 @@ final class TaskListObservationTests: XCTestCase {
     /// The state `TodayView.init` makes, which SwiftUI may make again while the view is on screen.
     private struct TodayState {
         let taskList: BuiltOnce<TaskListStore>
-        let projects: () -> ProjectListStore
+        let projects: BuiltOnce<ProjectListStore>
         let month: BuiltOnce<MonthModel>
     }
 
@@ -28,7 +28,7 @@ final class TaskListObservationTests: XCTestCase {
         lazy var taskList = TaskListStore(modelContainer: container, sync: .publish(to: transport))
         return TodayState(
             taskList: BuiltOnce { taskList },
-            projects: { ProjectListStore(modelContainer: container, taskList: taskList) },
+            projects: BuiltOnce { ProjectListStore(modelContainer: container, taskList: taskList) },
             month: BuiltOnce { MonthModel(sources: [TaskMonthContent(taskList: taskList)]) }
         )
     }
@@ -41,7 +41,7 @@ final class TaskListObservationTests: XCTestCase {
         let kept = makeTodayState(container: container, transport: transport)
 
         let taskList = kept.taskList.value
-        let projects = kept.projects()
+        let projects = kept.projects.value
         _ = kept.month.value
         _ = makeTodayState(container: container, transport: transport)
 

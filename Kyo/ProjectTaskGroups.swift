@@ -5,7 +5,7 @@ import SwiftUI
 struct ProjectTaskGroups: View {
     @Environment(\.theme) private var theme
     let projectID: UUID
-    @ObservedObject var projects: ProjectListStore
+    let projects: ProjectListStore
     let taskList: TaskListStore
     let sections: CollapsedSections
     let isArchived: Bool

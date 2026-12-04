@@ -7,7 +7,9 @@ struct TodayView: View {
     @State private var taskListHolder: BuiltOnce<TaskListStore>
     private var taskList: TaskListStore { taskListHolder.value }
     @State private var projectsPreference: ProjectsPreferenceStore
-    @StateObject private var projects: ProjectListStore
+    /// Built when first read, so a new TodayView value made while the view is on screen builds nothing.
+    @State private var projectsHolder: BuiltOnce<ProjectListStore>
+    private var projects: ProjectListStore { projectsHolder.value }
     /// Built when first read, so a new TodayView value made while the view is on screen builds nothing.
     @State private var habitListHolder: BuiltOnce<HabitListStore>
     private var habitList: HabitListStore { habitListHolder.value }
@@ -78,7 +80,8 @@ struct TodayView: View {
             watchRecordings: isInMemory ? nil : WatchConnectivityTaskTransport.shared
         )
         _memoStore = StateObject(wrappedValue: memoStore)
-        _projects = StateObject(wrappedValue: ProjectListStore(modelContainer: modelContainer, taskList: taskList, memoStore: memoStore))
+        // Built on first use, once, with the task list and memo store this view keeps.
+        projectsHolder = BuiltOnce { ProjectListStore(modelContainer: modelContainer, taskList: taskList, memoStore: memoStore) }
         // UI tests pick a fake calendar service; the live one never prompts until Connect is tapped.
         // Built on first use, once, because Month reads events through it as well.
         lazy var schedule = CalendarServiceSelection.makeScheduleStore()

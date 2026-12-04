@@ -3,7 +3,7 @@ import SwiftUI
 struct ProjectDetailView: View {
     @Environment(\.projectsEnabled) private var projectsEnabled
     let projectID: UUID
-    @ObservedObject var projects: ProjectListStore
+    let projects: ProjectListStore
     let taskList: TaskListStore
     let languageModel: any OnDeviceLanguageModel
     let voiceRecording: VoiceRecordingSession?

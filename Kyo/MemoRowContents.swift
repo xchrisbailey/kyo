@@ -1,8 +1,7 @@
 import SwiftUI
 
-/// What a memo row shows, opened with a tap gesture rather than a `Button`: the row's swipe is a
-/// simultaneous gesture, which doesn't cancel a button, so a `Button` would also open the memo when
-/// a swipe ends.
+/// What a memo row shows, as a button that opens the memo. The row's swipe doesn't cancel the button,
+/// so `MemoRow` passes an `onOpen` that ignores a press ending a swipe.
 struct MemoRowContents: View {
     @Environment(\.theme) private var theme
     let memo: Memo
@@ -18,6 +17,22 @@ struct MemoRowContents: View {
     @ScaledMetric(relativeTo: .body) private var iconHeight: CGFloat = 24
 
     var body: some View {
+        Button(action: onOpen) {
+            label
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(accessibilityLabel)
+        .accessibilityIdentifier("memo-open-\(memo.id.uuidString)")
+        .accessibilityHint("Opens this memo")
+        .accessibilityActions {
+            if canShare {
+                Button("Share", action: onShare)
+            }
+            Button("Delete", action: onDelete)
+        }
+    }
+
+    private var label: some View {
         HStack(alignment: .top, spacing: 10) {
             Image(systemName: MemoPresentation.icon(for: memo))
                 .font(.system(size: iconSize, weight: .medium))
@@ -71,19 +86,6 @@ struct MemoRowContents: View {
         .frame(maxWidth: .infinity)
         .background(theme.card)
         .contentShape(Rectangle())
-        .onTapGesture(perform: onOpen)
-        .accessibilityElement(children: .ignore)
-        .accessibilityAddTraits(.isButton)
-        .accessibilityLabel(accessibilityLabel)
-        .accessibilityIdentifier("memo-open-\(memo.id.uuidString)")
-        .accessibilityHint("Opens this memo")
-        .accessibilityAction { onOpen() }
-        .accessibilityActions {
-            if canShare {
-                Button("Share", action: onShare)
-            }
-            Button("Delete", action: onDelete)
-        }
     }
 
     /// Kind, title and time, then the duration (Voice memo), the detail line when there is one,

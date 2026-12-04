@@ -19,6 +19,7 @@ struct TaskRow: View {
     @State private var draft = ""
     @State private var isDeleteRevealed = false
     @State private var shareItems: ShareItems?
+    @State private var swipeGuard = SwipeTapGuard()
     @FocusState private var isEditorFocused: Bool
 
     private let deleteWidth: CGFloat = 84
@@ -30,6 +31,7 @@ struct TaskRow: View {
                 .contentShape(Rectangle())
                 .simultaneousGesture(
                     DragGesture(minimumDistance: 12)
+                        .onChanged { _ in swipeGuard.dragChanged() }
                         .onEnded { value in
                             guard abs(value.translation.width) > abs(value.translation.height) else { return }
                             if value.translation.width < -40 {
@@ -94,27 +96,26 @@ struct TaskRow: View {
 
     private var rowContents: some View {
         HStack(spacing: 10) {
-            // Tap gestures rather than `Button`s on this row: the swipe is a simultaneous gesture, which
-            // doesn't cancel a button, so a `Button` would also fire when a swipe ends on it.
-            Group {
-                if task.isUnscheduled && !task.isComplete {
-                    Image(systemName: "sun.max")
-                        .foregroundStyle(theme.accent)
-                } else {
-                    checkboxGlyph
+            // The swipe doesn't cancel these buttons, so `swipeGuard` keeps a swipe that ends on one
+            // from pressing it.
+            Button(action: toggle) {
+                Group {
+                    if task.isUnscheduled && !task.isComplete {
+                        Image(systemName: "sun.max")
+                            .foregroundStyle(theme.accent)
+                    } else {
+                        checkboxGlyph
+                    }
                 }
-            }
                 .frame(width: max(44, targetSide), height: max(44, targetSide))
                 .contentShape(Rectangle())
-                .onTapGesture(perform: onToggle)
-                .accessibilityElement(children: .ignore)
-                .accessibilityAddTraits(.isButton)
-                .accessibilityLabel(task.isUnscheduled && !task.isComplete ? "Do today: \(task.text)" : task.text)
-                .accessibilityValue(task.isUnscheduled && !task.isComplete ? "Unscheduled" : task.isComplete ? "Completed" : "Not completed")
-                .accessibilityHint(task.isUnscheduled && !task.isComplete ? "Chooses this project task for Today" : task.isComplete ? "Reopens this task" : "Marks this task complete")
-                .accessibilityIdentifier("\(task.isUnscheduled && !task.isComplete ? "task-do-today" : "task-checkbox")-\(task.id.uuidString)")
-                .accessibilityAction { onToggle() }
-                .accessibilityAction(named: "Share", share)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(task.isUnscheduled && !task.isComplete ? "Do today: \(task.text)" : task.text)
+            .accessibilityValue(task.isUnscheduled && !task.isComplete ? "Unscheduled" : task.isComplete ? "Completed" : "Not completed")
+            .accessibilityHint(task.isUnscheduled && !task.isComplete ? "Chooses this project task for Today" : task.isComplete ? "Reopens this task" : "Marks this task complete")
+            .accessibilityIdentifier("\(task.isUnscheduled && !task.isComplete ? "task-do-today" : "task-checkbox")-\(task.id.uuidString)")
+            .accessibilityAction(named: "Share", share)
 
             if isEditing {
                 TextField("Edit task", text: $draft)
@@ -127,21 +128,20 @@ struct TaskRow: View {
                     .accessibilityIdentifier("task-editor-\(task.id.uuidString)")
                     .accessibilityAction(named: "Share", share)
             } else {
-                Text(task.text)
-                    .font(.body)
-                    .foregroundStyle(task.isComplete ? theme.secondaryText : theme.primaryText)
-                    .strikethrough(task.isComplete, color: theme.secondaryText)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .contentShape(Rectangle())
-                    .onTapGesture { isEditing = true }
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityAddTraits(.isButton)
-                    .accessibilityIdentifier("task-edit-\(task.id.uuidString)")
-                    .accessibilityLabel("Edit task: \(task.text)")
-                    .accessibilityHint("Edits this task")
-                    .accessibilityAction { isEditing = true }
-                    .accessibilityAction(named: "Share", share)
+                Button(action: startEditing) {
+                    Text(task.text)
+                        .font(.body)
+                        .foregroundStyle(task.isComplete ? theme.secondaryText : theme.primaryText)
+                        .strikethrough(task.isComplete, color: theme.secondaryText)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("task-edit-\(task.id.uuidString)")
+                .accessibilityLabel("Edit task: \(task.text)")
+                .accessibilityHint("Edits this task")
+                .accessibilityAction(named: "Share", share)
             }
         }
         .padding(.vertical, 12)
@@ -163,6 +163,14 @@ struct TaskRow: View {
             }
         }
         .accessibilityHidden(true)
+    }
+
+    private func toggle() {
+        swipeGuard.tap(onToggle)
+    }
+
+    private func startEditing() {
+        swipeGuard.tap { isEditing = true }
     }
 
     private func saveEdit() {

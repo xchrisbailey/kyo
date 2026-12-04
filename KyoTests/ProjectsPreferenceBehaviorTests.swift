@@ -232,13 +232,15 @@ final class ProjectsPreferenceBehaviorTests: XCTestCase {
             builds += 1
             return ProjectsPreferenceStore(defaults: defaults, cloud: cloud, transport: transport)
         }
-        let first = ProjectsPreferenceSelection.shared(orBuild: build)
+        // Its own cache, so the result doesn't depend on what earlier tests put in the app's.
+        let cache = ProjectsPreferenceCache()
+        let first = cache.store(orBuild: build)
         let publishedByFirst = transport.published.count
-        let second = ProjectsPreferenceSelection.shared(orBuild: build)
+        let second = cache.store(orBuild: build)
         XCTAssertTrue(first === second)
-        XCTAssertLessThanOrEqual(builds, 1)
+        XCTAssertEqual(builds, 1)
         XCTAssertEqual(transport.published.count, publishedByFirst)
-        XCTAssertLessThanOrEqual(cloud.changeHandlerRegistrations, 1)
+        XCTAssertEqual(cloud.changeHandlerRegistrations, 1)
     }
 
     private func decode(_ data: Data?) throws -> ProjectsPreferenceRecord {

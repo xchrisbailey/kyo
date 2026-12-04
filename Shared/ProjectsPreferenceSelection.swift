@@ -59,26 +59,32 @@ private final class BackgroundProjectsPreferenceCloud: ProjectsPreferenceCloud {
 
 #endif
 
+/// The first store built, for every window and every new TodayView value. `build` runs only
+/// when none exists yet, because a store publishes to the Watch and registers with iCloud as it starts.
+@MainActor
+final class ProjectsPreferenceCache {
+    private var built: ProjectsPreferenceStore?
+
+    func store(orBuild build: () -> ProjectsPreferenceStore) -> ProjectsPreferenceStore {
+        if let built { return built }
+        let store = build()
+        built = store
+        return store
+    }
+}
+
 /// One preference for every window. Isolated launches never construct a cloud adapter.
 @MainActor
 enum ProjectsPreferenceSelection {
     static let disableAfterBackgroundEnvironmentKey = "KYO_PROJECTS_DISABLE_AFTER_BACKGROUND"
     static let enabledEnvironmentKey = "KYO_PROJECTS_ENABLED"
     static let suiteEnvironmentKey = "KYO_PROJECTS_PREFERENCE_SUITE"
-    private static var shared: ProjectsPreferenceStore?
 
     #if os(iOS)
-    static func make(modelContainer: ModelContainer) -> ProjectsPreferenceStore {
-        shared { build(modelContainer: modelContainer) }
-    }
+    private static let cache = ProjectsPreferenceCache()
 
-    /// The first store built, for every window and every new TodayView value. `build` runs only
-    /// when none exists yet, because a store publishes to the Watch and registers with iCloud as it starts.
-    static func shared(orBuild build: () -> ProjectsPreferenceStore) -> ProjectsPreferenceStore {
-        if let shared { return shared }
-        let store = build()
-        shared = store
-        return store
+    static func make(modelContainer: ModelContainer) -> ProjectsPreferenceStore {
+        cache.store { build(modelContainer: modelContainer) }
     }
 
     private static func build(modelContainer: ModelContainer) -> ProjectsPreferenceStore {

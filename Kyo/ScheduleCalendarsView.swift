@@ -4,7 +4,7 @@ import SwiftUI
 /// and a checkmark while its events are shown. Without full access it shows Today's access line.
 struct ScheduleCalendarsView: View {
     @Environment(\.theme) private var theme
-    @ObservedObject var schedule: ScheduleStore
+    let schedule: ScheduleStore
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {

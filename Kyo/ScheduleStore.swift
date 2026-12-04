@@ -1,5 +1,6 @@
 import Combine
 import Foundation
+import Observation
 import UIKit
 
 /// Where a timed event stands against the clock: it has ended, is running, or is still to come.
@@ -25,23 +26,24 @@ struct ScheduleRowPresentation: Identifiable, Equatable {
 /// Today's events as the Schedule section shows them. It reads through a `CalendarService`, never
 /// stores events, and keeps the rows as plain data so presentation can be derived from a clock.
 @MainActor
-final class ScheduleStore: ObservableObject {
+@Observable
+final class ScheduleStore {
     typealias Sleep = @MainActor (TimeInterval) async throws -> Void
 
     /// `nil` until the first read, so the section doesn't flash a prompt before the status is known.
-    @Published private(set) var access: CalendarAccess?
+    private(set) var access: CalendarAccess?
     /// Today's events, all-day and timed, sorted by start. Empty without full access.
-    @Published private(set) var events: [ScheduleEvent] = []
-    @Published private(set) var currentDate: Date
+    private(set) var events: [ScheduleEvent] = []
+    private(set) var currentDate: Date
     /// The Show schedule switch, kept on this device. Off hides the section and stops reading.
-    @Published private(set) var showsSchedule: Bool
+    private(set) var showsSchedule: Bool
     /// The device's event calendars, empty without full access. Read with Today's events.
-    @Published private(set) var calendars: [ScheduleCalendar] = []
+    private(set) var calendars: [ScheduleCalendar] = []
     /// The calendars the user hid, by id. Kept on this device only; a calendar that isn't here is
     /// shown, so new ones appear by default. Ids of calendars that no longer exist are ignored.
-    @Published private(set) var hiddenCalendarIDs: Set<String>
+    private(set) var hiddenCalendarIDs: Set<String>
     /// How many times Open Settings has been tapped.
-    @Published private(set) var settingsOpenRequests = 0
+    private(set) var settingsOpenRequests = 0
     /// Whether the Open Settings control reports a tap to accessibility. UI tests turn this on,
     /// because they can't watch the Settings app open without leaving Kyo.
     let reportsSettingsRequests: Bool
@@ -53,21 +55,21 @@ final class ScheduleStore: ObservableObject {
 
     /// The clock reading that presentation (Now, past, the compact set) is derived from. It moves
     /// on every refresh and at each event boundary, so views re-render exactly when something changes.
-    @Published private(set) var asOf: Date {
+    private(set) var asOf: Date {
         didSet {
             if asOf != oldValue { presentationDidChange.send() }
         }
     }
     /// Whether the section shows every event. In memory only: it resets on relaunch and at midnight.
-    @Published private(set) var isShowingMore = false
+    private(set) var isShowingMore = false
 
     /// The most in-progress or upcoming timed events the compact section shows.
     static let compactLimit = 3
 
     /// The event whose details are on screen, if any.
-    @Published private(set) var presentedDetail: PresentedEventDetail?
+    private(set) var presentedDetail: PresentedEventDetail?
     /// Whether the list of all-day events to choose from is on screen.
-    @Published private(set) var isChoosingAllDayEvent = false
+    private(set) var isChoosingAllDayEvent = false
 
     /// Fires when what `visibleEvents(from:to:)` would answer may have changed: after a read lands, and
     /// when Show schedule or the calendar selection changes. Month refetches on it.
@@ -83,9 +85,9 @@ final class ScheduleStore: ObservableObject {
     private let defaults: UserDefaults
     private let openSettingsAction: @MainActor () -> Void
     /// Orders overlapping refreshes: only the latest one may apply its result.
-    private var refreshGeneration = 0
+    @ObservationIgnored private var refreshGeneration = 0
     /// Today's events before the hidden calendars are filtered out.
-    private var fetchedEvents: [ScheduleEvent] = []
+    @ObservationIgnored private var fetchedEvents: [ScheduleEvent] = []
 
     init(
         service: any CalendarService,

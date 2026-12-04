@@ -10,7 +10,9 @@ struct TodayView: View {
     @StateObject private var projects: ProjectListStore
     @StateObject private var habitList: HabitListStore
     @StateObject private var memoStore: MemoStore
-    @StateObject private var schedule: ScheduleStore
+    /// Built when first read, so a new TodayView value made while the view is on screen builds nothing.
+    @State private var scheduleHolder: BuiltOnce<ScheduleStore>
+    private var schedule: ScheduleStore { scheduleHolder.value }
     /// Which sections are collapsed, kept on this device. Its initial value is evaluated once.
     @State private var sections = CollapsedSectionsSelection.make()
     private let languageModel: any OnDeviceLanguageModel
@@ -77,7 +79,7 @@ struct TodayView: View {
         // UI tests pick a fake calendar service; the live one never prompts until Connect is tapped.
         // Built on first use, once, because Month reads events through it as well.
         lazy var schedule = CalendarServiceSelection.makeScheduleStore()
-        _schedule = StateObject(wrappedValue: schedule)
+        scheduleHolder = BuiltOnce { schedule }
         monthHolder = BuiltOnce {
             MonthModel(sources: [
                 TaskMonthContent(taskList: taskList, projectsPreference: preference),

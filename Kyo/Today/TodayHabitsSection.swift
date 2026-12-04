@@ -3,7 +3,7 @@ import SwiftUI
 /// Habits due today, checked off from their rows.
 struct TodayHabitsSection: View {
     @Environment(\.theme) private var theme
-    @ObservedObject var habitList: HabitListStore
+    let habitList: HabitListStore
     let sections: CollapsedSections
     let openAllHabits: () -> Void
     let editHabit: (UUID) -> Void

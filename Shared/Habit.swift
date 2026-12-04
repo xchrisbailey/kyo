@@ -1,5 +1,5 @@
-import Combine
 import Foundation
+import Observation
 import SwiftData
 
 /// The rule that decides which days a habit is due.
@@ -431,25 +431,38 @@ extension HabitListBehavior {
 }
 
 @MainActor
-final class HabitListStore: ObservableObject, HabitListBehavior {
+@Observable
+final class HabitListStore: HabitListBehavior {
     static let storageKey = "kyo.habits.v1"
 
     /// Every habit, in habit order. For a Watch mirror, `baseHabits` with the outbox replayed.
-    @Published private(set) var habits: [Habit] = []
-    @Published private(set) var todayHabits: [TodayHabit] = []
-    @Published private(set) var habitOverviews: [HabitOverview] = []
+    /// Every assignment reports a change, even one that leaves the list equal, as it did when it was
+    /// published: Month hears of each, and a Watch snapshot or acknowledgement always redraws.
+    /// Observation would skip an equal value.
+    private(set) var habits: [Habit] {
+        get {
+            access(keyPath: \.habits)
+            return storedHabits
+        }
+        set {
+            withMutation(keyPath: \.habits) { storedHabits = newValue }
+        }
+    }
+    @ObservationIgnored private var storedHabits: [Habit] = []
+    private(set) var todayHabits: [TodayHabit] = []
+    private(set) var habitOverviews: [HabitOverview] = []
 
     /// A `.mirror` (Watch) store's habits as of the last applied snapshot, before replaying its
     /// own unacknowledged commands. Stored under `storageKey`. Unused by other stores.
-    private var baseHabits: [Habit] = []
+    @ObservationIgnored private var baseHabits: [Habit] = []
     /// A `.mirror` store's ordered, unacknowledged commands (ADR 0002).
-    private var outbox: [HabitCommand] = []
+    @ObservationIgnored private var outbox: [HabitCommand] = []
     /// A `.publish` (phone) store's ids of deleted habits, so a late command can't touch or
     /// recreate one. Bounded to the most recent `maxBoundedSetSize`.
-    private var tombstonedHabitIDs: [UUID] = []
+    @ObservationIgnored private var tombstonedHabitIDs: [UUID] = []
     /// A `.publish` store's ids of commands already processed, for idempotency under retry and
     /// duplicate delivery. Bounded to the most recent `maxBoundedSetSize`.
-    private var processedCommandIDs: [UUID] = []
+    @ObservationIgnored private var processedCommandIDs: [UUID] = []
 
     /// Persisted sets keep this many most-recent entries (insertion order), as in ADR 0002.
     private static let maxBoundedSetSize = 500
@@ -465,6 +478,8 @@ final class HabitListStore: ObservableObject, HabitListBehavior {
     private let outboxKey: String
     private let tombstonesKey: String
     private let processedCommandIDsKey: String
+    /// Tracked, because `hasSynced` reads it: the Watch's first snapshot may leave its habits as
+    /// they were (none) yet still has to replace "Open Kyo on iPhone".
     private var revision: Int64?
 
     var todayCount: Int { todayHabits.count }
@@ -588,10 +603,10 @@ final class HabitListStore: ObservableObject, HabitListBehavior {
             userDefaults.set(NSNumber(value: snapshot.revision), forKey: revisionKey)
         }
 
+        // Views redraw from `habits`, which reports every assignment, and from `revision` for `hasSynced`.
         if isNewer || outboxChanged {
             recomputeHabits()
             refreshForCurrentDay()
-            objectWillChange.send()
         }
     }
 

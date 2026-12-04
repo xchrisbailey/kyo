@@ -4,7 +4,7 @@ import SwiftUI
 /// confirmation and drag-to-reorder in edit mode.
 struct HabitsList: View {
     @Environment(\.theme) private var theme
-    @ObservedObject var habitList: HabitListStore
+    let habitList: HabitListStore
     @Environment(\.dismiss) private var dismiss
     @State private var editMode = EditMode.inactive
     @State private var pendingDelete: Habit?

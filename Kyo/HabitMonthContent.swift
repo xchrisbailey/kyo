@@ -1,5 +1,6 @@
 import Combine
 import Foundation
+import Observation
 
 /// Month's habits: the habit slot's mark, its spoken phrase, and the habit rows of the Day summary,
 /// worked out from the habit list's log and the schedule each habit had on each day.
@@ -9,22 +10,29 @@ final class HabitMonthContent: MonthContentSource {
     let changes: AnyPublisher<Void, Never>
 
     private let calendar: Calendar
-    /// The habits as of the last change, since the list publishes before it has stored them.
-    private var habits: [Habit]
-    private var subscriptions = Set<AnyCancellable>()
+    private let list: HabitListStore
+    private let changeSubject = PassthroughSubject<Void, Never>()
 
     init(habits list: HabitListStore, calendar: Calendar = .current) {
         self.calendar = calendar
-        self.habits = list.habits
-        let subject = PassthroughSubject<Void, Never>()
-        self.changes = subject.eraseToAnyPublisher()
-        list.$habits
-            .dropFirst()
-            .sink { [weak self] habits in
-                self?.habits = habits
-                subject.send()
+        self.list = list
+        changes = changeSubject.eraseToAnyPublisher()
+        observeHabits()
+    }
+
+    /// Month refreshes synchronously on each change, so it's told once the habits are stored, and
+    /// reads them from the list. The list reports every assignment, equal or not, and each is one
+    /// change for Month. Tracking is one-shot, so each change tracks the next.
+    private func observeHabits() {
+        withObservationTracking(options: .didSet) {
+            _ = list.habits
+        } onChange: { [weak self] _ in
+            MainActor.assumeIsolated {
+                guard let self else { return }
+                self.changeSubject.send()
+                self.observeHabits()
             }
-            .store(in: &subscriptions)
+        }
     }
 
     func content(on days: [Date]) -> [Date: MonthKindDay] {
@@ -36,7 +44,7 @@ final class HabitMonthContent: MonthContentSource {
         for day in days {
             let checkOffDay = TaskCompletionDay(date: day, calendar: calendar)
             // A habit has a row when it was due or was checked off, and a check-off counts wherever it falls.
-            let entries = habits.compactMap { habit -> (habit: Habit, isDue: Bool, isChecked: Bool)? in
+            let entries = list.habits.compactMap { habit -> (habit: Habit, isDue: Bool, isChecked: Bool)? in
                 let isDue = habit.countedAsDue(on: day, calendar: calendar)
                 let isChecked = habit.checkOffs.contains(checkOffDay)
                 return isDue || isChecked ? (habit, isDue, isChecked) : nil

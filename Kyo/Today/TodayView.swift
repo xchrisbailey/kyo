@@ -8,7 +8,9 @@ struct TodayView: View {
     private var taskList: TaskListStore { taskListHolder.value }
     @State private var projectsPreference: ProjectsPreferenceStore
     @StateObject private var projects: ProjectListStore
-    @StateObject private var habitList: HabitListStore
+    /// Built when first read, so a new TodayView value made while the view is on screen builds nothing.
+    @State private var habitListHolder: BuiltOnce<HabitListStore>
+    private var habitList: HabitListStore { habitListHolder.value }
     @StateObject private var memoStore: MemoStore
     /// Built when first read, so a new TodayView value made while the view is on screen builds nothing.
     @State private var scheduleHolder: BuiltOnce<ScheduleStore>
@@ -60,9 +62,10 @@ struct TodayView: View {
         lazy var preference = ProjectsPreferenceSelection.make(modelContainer: modelContainer)
         _projectsPreference = State(initialValue: preference)
         let habitSync: HabitListSync? = isInMemory ? nil : .publish(to: WatchConnectivityTaskTransport.shared)
-        // Built on first use, once, so a new TodayView value made while the view is on screen builds nothing.
+        // Built on first use, once, so a new TodayView value made while the view is on screen builds
+        // nothing. Its init registers with the transport and publishes a snapshot (ADR 0003).
         lazy var habits = HabitListStore(modelContainer: modelContainer, sync: habitSync)
-        _habitList = StateObject(wrappedValue: habits)
+        habitListHolder = BuiltOnce { habits }
         // The Simulator can't transcribe, and UI tests shouldn't touch the speech model.
         let transcriber: any VoiceTranscriber = isInMemory ? NoTranscriber() : SpeechVoiceTranscriber(support: .shared)
         // UI tests have no Apple Intelligence, so Memo → Task takes its manual path and a Voice

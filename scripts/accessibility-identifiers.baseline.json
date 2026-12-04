@@ -1,42 +1,42 @@
 [
   {
-    "path": "Kyo/MonthView.swift",
+    "path": "Kyo/MonthControl.swift",
     "argument": "identifier",
     "reason": "dynamic identifier expression requires review",
     "count": 1
   },
   {
-    "path": "Kyo/MonthView.swift",
+    "path": "Kyo/MonthSummaryRowView.swift",
     "argument": "row.accessibilityIdentifier",
     "reason": "dynamic identifier expression requires review",
     "count": 1
   },
   {
-    "path": "Kyo/ProjectsSheet.swift",
+    "path": "Kyo/ProjectTextForm.swift",
     "argument": "\"\\(identifier)-cancel\"",
     "reason": "identifier needs a stable kebab-case literal prefix",
     "count": 1
   },
   {
-    "path": "Kyo/ProjectsSheet.swift",
+    "path": "Kyo/ProjectTextForm.swift",
     "argument": "\"\\(identifier)-editor\"",
     "reason": "identifier needs a stable kebab-case literal prefix",
     "count": 1
   },
   {
-    "path": "Kyo/ProjectsSheet.swift",
+    "path": "Kyo/ProjectTextForm.swift",
     "argument": "\"\\(identifier)-save\"",
     "reason": "identifier needs a stable kebab-case literal prefix",
     "count": 1
   },
   {
-    "path": "Kyo/ScheduleViews.swift",
+    "path": "Kyo/SchedulePromptLine.swift",
     "argument": "buttonID",
     "reason": "dynamic identifier expression requires review",
     "count": 1
   },
   {
-    "path": "Kyo/ScheduleViews.swift",
+    "path": "Kyo/ScheduleToggleLine.swift",
     "argument": "identifier",
     "reason": "dynamic identifier expression requires review",
     "count": 1

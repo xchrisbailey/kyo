@@ -158,6 +158,17 @@ targets:
       - Kyo/ScheduleStore.swift
       - Kyo/FakeCalendarService.swift
       - Kyo/MonthModel.swift
+      - Kyo/MonthKind.swift
+      - Kyo/MonthMark.swift
+      - Kyo/MonthSummaryTarget.swift
+      - Kyo/MonthSummaryRow.swift
+      - Kyo/MonthKindDay.swift
+      - Kyo/MonthContentSource.swift
+      - Kyo/MonthDay.swift
+      - Kyo/MonthCell.swift
+      - Kyo/MonthWeek.swift
+      - Kyo/MonthSummarySection.swift
+      - Kyo/MonthDaySummary.swift
       - Kyo/HabitMonthContent.swift
       - Kyo/TaskMonthContent.swift
       - Kyo/MemoMonthContent.swift

@@ -6,3 +6,5 @@ xcuserdata/
 .claude/worktrees
 __pycache__/
 .taste-skill/
+site/public/
+site/.marrow/

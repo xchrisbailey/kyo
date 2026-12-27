@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{ $page.title }}</title>
 <meta name="theme-color" content="#F4EFE4">
-<marrow:seo />
-<link rel="icon" type="image/png" href="<marrow:asset src='favicon.png' />">
-<link rel="apple-touch-icon" href="<marrow:asset src='apple-touch-icon.png' />">
+<rubric:seo />
+<link rel="icon" type="image/png" href="<rubric:asset src='favicon.png' />">
+<link rel="apple-touch-icon" href="<rubric:asset src='apple-touch-icon.png' />">
 {{#if $page.params.interactive}}<script>document.documentElement.classList.add('js');setTimeout(function(){if(!window.__kyo)document.documentElement.classList.add('js-late')},3000)</script>{{/if}}
-<marrow:style src="styles.css" />
+<rubric:style src="styles.css" />
 </head>
 <body>
 {{{ $page.content }}}
-{{#if $page.params.interactive}}<marrow:script src="main.js" />{{/if}}
+{{#if $page.params.interactive}}<rubric:script src="main.js" />{{/if}}
 </body>
 </html>

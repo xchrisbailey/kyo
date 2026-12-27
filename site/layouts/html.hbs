@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="{{ $site.lang }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ $page.title }}</title>
+<meta name="theme-color" content="#F4EFE4">
+<rubric:seo />
+<link rel="icon" type="image/png" href="<rubric:asset src='favicon.png' />">
+<link rel="apple-touch-icon" href="<rubric:asset src='apple-touch-icon.png' />">
+{{#if $page.params.interactive}}<script>document.documentElement.classList.add('js');setTimeout(function(){if(!window.__kyo)document.documentElement.classList.add('js-late')},3000)</script>{{/if}}
+<rubric:style src="styles.css" />
+</head>
+<body>
+{{{ $page.content }}}
+{{#if $page.params.interactive}}<rubric:script src="main.js" />{{/if}}
+</body>
+</html>

@@ -1,0 +1,21 @@
+[site]
+title = "Kyo"
+url = "https://kyo.srcery.computer/"
+lang = "en"
+description = "Kyo (今日, “today”) is a daily planner for iPhone, iPad and Apple Watch. It shows one day at a time, and what you don’t finish carries forward to tomorrow."
+repo = "https://github.com/xchrisbailey/kyo"
+
+[build]
+out_dir = "public"
+minify = false
+drafts = false
+
+[sitemap]
+enabled = true
+path = "/sitemap.xml"
+
+[robots]
+enabled = true
+sitemap = true
+allow = ["/"]
+disallow = []
